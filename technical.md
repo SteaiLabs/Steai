@@ -9,8 +9,8 @@
 Hệ thống có 3 tác nhân chính:
 
 - **Buyer (AI Agent)**: Dùng 1 ví Stellar có USDC (tài khoản `G...` hoặc smart account `C...`), tìm dịch vụ, gọi dịch vụ và trả tiền tự động qua x402. Không cần XLM vì facilitator trả phí mạng.
-- **Gateway (nền tảng)**: Quản lý catalog, proxy request, xác minh và settle thanh toán, thu phí sàn (take-rate), rồi chi trả (payout) cho Provider.
-- **Seller / Provider (bên thứ 3)**: Đăng ký endpoint API, khai báo schema, định giá USDC/request và địa chỉ ví Stellar `G...` để nhận tiền.
+- **Gateway (nền tảng)**: Backend NestJS. Quản lý catalog, proxy request, xác minh và settle thanh toán, thu phí sàn (take-rate), rồi chi trả (payout) cho Provider. Web app Next.js cung cấp Provider Portal và Service Explorer.
+- **Seller / Provider (bên thứ 3)**: Đăng nhập Provider Portal bằng ví Stellar, đăng ký endpoint API, khai báo schema, định giá USDC/request và địa chỉ ví Stellar `G...` để nhận tiền.
 
 ```
  ┌──────────── Agent host (Claude, Cursor, LangGraph, OpenAI Agents SDK...) ────────────┐
@@ -19,10 +19,11 @@ Hệ thống có 3 tác nhân chính:
                                      │ 1. Discovery: MCP (Streamable HTTP) / REST / Bazaar
                                      │ 2. Invoke + x402 payment payload (auth entry đã ký)
                                      ▼
- ┌──────────────────────────── Gateway ───────────────────────────┐
- │ Catalog & Search ─ Payment Guard (verify → claim) ─ Proxy       │
- │ Ledger (double-entry) ─ Payout worker ─ Reconciler (Stellar RPC)│
- └──────┬─────────────────────────┬──────────────────────┬─────────┘
+ ┌──────────────────────── Gateway (NestJS) ───────────────────────┐    ┌──── Web (Next.js) ────┐
+ │ api:    Catalog & Search ─ Payment Guard (verify → claim) ─     │◄───│ Provider Portal       │
+ │         Proxy ─ MCP endpoint ─ Discovery (OpenAPI, Bazaar)      │REST│ Service Explorer      │
+ │ worker: Ledger (double-entry) ─ Payout ─ Reconciler (RPC)       │    │ Agent onboarding docs │
+ └──────┬─────────────────────────┬──────────────────────┬─────────┘    └───────────────────────┘
         │ 3. Forward request       │ 5. /verify, /settle   │ 6. Payout theo lô
         │    (ký RFC 9421)         ▼                       ▼
         ▼                   x402 Facilitator ──► Stellar ──► Ví Provider (G...)
@@ -44,16 +45,38 @@ Nguyên tắc thiết kế:
 | Tầng | Lựa chọn | Ghi chú |
 | --- | --- | --- |
 | Runtime / ngôn ngữ | TypeScript, Node.js 24 LTS | SDK x402, MPP và MCP đều ưu tiên TypeScript |
-| HTTP framework | Hono | Chạy được trên Node, Bun, Cloudflare Workers; có `@x402/hono` |
-| Thanh toán | `@x402/core`, `@x402/hono`, `@x402/stellar`, `@x402/fetch` (v2.27.x, cùng major) | Scheme `exact`, network `stellar:testnet` / `stellar:pubnet` (CAIP-2) |
+| Monorepo | pnpm workspaces + Turborepo | `apps/api`, `apps/web`, `packages/*` dùng chung type và Zod schema |
+| Backend | NestJS 12 (`@nestjs/platform-express`, Express 5) | Module hoá theo domain, DI, guard/pipe/filter. Chạy 2 process từ cùng codebase: `api` (HTTP) và `worker` (`NestFactory.createApplicationContext`) |
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS + shadcn/ui, TanStack Query | Provider Portal, Service Explorer, trang hướng dẫn cho agent developer |
+| Ví trên web | Stellar Wallets Kit (`@creit.tech/stellar-wallets-kit`), Freighter | Provider đăng nhập bằng chữ ký ví (challenge → JWT do NestJS cấp), ví đăng nhập mặc định là ví nhận payout |
+| Thanh toán | `@x402/core`, `@x402/express`, `@x402/stellar`, `@x402/fetch` (v2.28.x, cùng minor) | Chưa có adapter NestJS chính thức, nên bọc `paymentMiddleware` của `@x402/express` thành `NestMiddleware` (mục 3.C). Scheme `exact`, network `stellar:testnet` / `stellar:pubnet` (CAIP-2) |
 | Facilitator | OpenZeppelin Channels (Built on Stellar) | Có testnet và mainnet, cần API key, tài trợ phí. `x402.org/facilitator` chỉ hỗ trợ testnet |
-| MCP | MCP spec `2026-07-28`, TypeScript SDK v2 (`@modelcontextprotocol/server`, `@modelcontextprotocol/client`), `@x402/mcp` | SDK v1 (`@modelcontextprotocol/sdk`) chỉ hỗ trợ tới spec `2025-11-25` |
+| MCP | MCP spec `2026-07-28`, TypeScript SDK v2 (`@modelcontextprotocol/server`, `@modelcontextprotocol/express`), `@x402/mcp` | Endpoint MCP chạy trong NestJS (`McpModule`). SDK v1 (`@modelcontextprotocol/sdk`) chỉ hỗ trợ tới spec `2025-11-25`. Lưu ý: `@x402/mcp` 2.28.x vẫn phụ thuộc SDK v1 (`createx402MCPClient` nhận `Client` của v1), cần kiểm tra tương thích trước khi chốt |
 | Stellar | `@stellar/stellar-sdk`, Stellar RPC | Dùng RPC `getEvents` để đối soát, Horizon chỉ cho classic payout nếu cần |
 | Database | PostgreSQL 17 + `pgvector`, Drizzle ORM | Catalog, ledger, idempotency; hybrid search (full-text + vector) |
-| Queue / job | `pg-boss` (chạy trên Postgres) | Payout, đối soát, health-check provider. Không cần Redis ở MVP |
-| Validation | Zod 4 + JSON Schema 2020-12 | Chuẩn schema mặc định của MCP hiện tại |
+| Queue / job | `pg-boss` (chạy trên Postgres), bọc thành provider NestJS | Payout, đối soát, health-check provider chạy trong process `worker`. Không cần Redis ở MVP |
+| Validation | Zod 4 + JSON Schema 2020-12 | Chuẩn schema mặc định của MCP hiện tại. Cùng một Zod schema dùng cho `ZodValidationPipe` (NestJS) và form (react-hook-form) trên Next.js |
+| API docs nội bộ | `@nestjs/swagger` tại `/docs` | Cho Provider Portal và provider tích hợp. Tách biệt với `/openapi.json` dành cho agent (mục 3.D) |
+| Hosting (testnet) | Next.js trên Vercel; NestJS `api` + `worker` dạng container (Railway / Fly.io / Render); Postgres managed có `pgvector` (Neon / Supabase) | Có thể đổi, không phụ thuộc nhà cung cấp |
 
 MPP (`@stellar/mpp` 0.7.x + `mppx` 0.6.x) để giai đoạn sau. Hai gói này đang pin peer dependency chặt, dễ lỗi `ERESOLVE` nếu cài chung với bản mới nhất.
+
+**Cấu trúc monorepo**
+
+```
+apps/
+  api/            NestJS: ProvidersModule, AuthModule (wallet sign-in), CatalogModule (search),
+                  PaymentModule (x402), ProxyModule (RFC 9421 + schema validation),
+                  LedgerModule, McpModule, DiscoveryModule (/openapi.json, /discovery/resources)
+                  src/main.ts        → process api (HTTP)
+                  src/worker.ts      → process worker: PayoutModule, ReconcilerModule, HealthCheckModule (pg-boss)
+  web/            Next.js: /explore (Service Explorer), /providers/* (Provider Portal), /docs (agent onboarding)
+packages/
+  shared/         Zod schema, DTO, hằng số network/USDC dùng chung api + web
+  db/             Drizzle schema + migration
+  mcp-bridge/     `npx @stellar-gateway/mcp` (Local Wallet Bridge, stdio)
+  provider-verify/ middleware verify RFC 9421 cho Provider (Express/Nest, kèm ví dụ Python)
+```
 
 ---
 
@@ -61,7 +84,7 @@ MPP (`@stellar/mpp` 0.7.x + `mppx` 0.6.x) để giai đoạn sau. Hai gói này 
 
 #### A. Provider Onboarding
 
-REST API `POST /v1/providers/services` và một web form tối giản. Mỗi service gồm:
+REST API `POST /v1/providers/services` (NestJS `ProvidersModule`) và **Provider Portal** trên Next.js. Provider đăng nhập bằng ví Stellar: NestJS phát challenge, ví (Freighter / Stellar Wallets Kit) ký message, NestJS kiểm tra chữ ký và cấp JWT (httpOnly cookie). Portal gồm: form đăng ký service (dùng chung Zod schema với API), trạng thái xác minh domain và trustline, danh sách service, số dư chờ trả, lịch sử payout có link Stellar Expert. Mỗi service gồm:
 
 1. **Metadata**: tên, mô tả (viết cho LLM đọc), danh mục (LLM, Search, Image, Data, Code Execution...), tags, ví dụ gọi.
 2. **Endpoint**: URL HTTPS của Provider, method, timeout tối đa.
@@ -122,60 +145,120 @@ State machine của một request: `RECEIVED → VERIFIED → CLAIMED → UPSTRE
 
 **Chất lượng**: HTTP 200 không có nghĩa là kết quả tốt. Theo dõi tỉ lệ lỗi, latency p95 và khiếu nại của Agent (`POST /v1/requests/:id/dispute`) để tính reputation score hiển thị trong catalog. Hoàn tiền thủ công từ Treasury trong MVP.
 
-Phác thảo route proxy với Hono. API cần kiểm tra lại theo phiên bản `@x402/*` khi triển khai:
+Phác thảo route proxy với NestJS. Chưa có adapter x402 cho NestJS, nên bọc `paymentMiddleware` của `@x402/express` trong một `NestMiddleware` và gắn đúng route invoke. API cần kiểm tra lại theo phiên bản `@x402/*` khi triển khai:
 
 ```ts
-import { Hono } from "hono";
-import { paymentMiddleware } from "@x402/hono";
+// apps/api/src/payment/payment.module.ts
+import { Module } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { HTTPFacilitatorClient, x402ResourceServer } from "@x402/core/server";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
 
-const NETWORK = process.env.STELLAR_NETWORK ?? "stellar:testnet";
-const TREASURY = process.env.GATEWAY_TREASURY_ADDRESS!; // G... đã có trustline USDC
+export const X402_SERVER = Symbol("X402_SERVER");
 
-const facilitator = new HTTPFacilitatorClient({
-  url: process.env.FACILITATOR_URL!, // đặt tường minh, tránh fallback sang facilitator mặc định
-  createAuthHeaders: async () => {
-    const h = { Authorization: `Bearer ${process.env.OZ_API_KEY}` };
-    return { verify: h, settle: h, supported: h };
-  },
-});
-const resourceServer = new x402ResourceServer(facilitator)
-  .register(NETWORK, new ExactStellarScheme());
-
-const app = new Hono();
-
-app.use(
-  paymentMiddleware(
+@Module({
+  providers: [
     {
-      "POST /v1/services/:serviceId/invoke": {
-        accepts: {
-          scheme: "exact",
-          network: NETWORK,
-          payTo: TREASURY,
-          // Giá lấy từ DB theo serviceId (giá gốc + take-rate), phải ổn định
-          // giữa lần 402 và lần retry có payment, nên không dựa vào input của client.
-          price: async (ctx) => getListedPrice(ctx.adapter.getPath()),
-          maxTimeoutSeconds: 60,
-        },
-        description: "Invoke a marketplace service",
+      provide: X402_SERVER,
+      inject: [ConfigService],
+      useFactory: (cfg: ConfigService) => {
+        const facilitator = new HTTPFacilitatorClient({
+          url: cfg.getOrThrow("FACILITATOR_URL"), // đặt tường minh, tránh fallback sang facilitator mặc định
+          createAuthHeaders: async () => {
+            const h = { Authorization: `Bearer ${cfg.getOrThrow("OZ_API_KEY")}` };
+            return { verify: h, settle: h, supported: h };
+          },
+        });
+        return new x402ResourceServer(facilitator).register(
+          cfg.getOrThrow("STELLAR_NETWORK"), // "stellar:testnet"
+          new ExactStellarScheme(),
+        );
       },
     },
-    resourceServer,
-  ),
-);
+  ],
+  exports: [X402_SERVER],
+})
+export class PaymentModule {}
+```
 
-app.post("/v1/services/:serviceId/invoke", async (c) => {
-  // claim idempotency → forward (RFC 9421) → validate schema
-  // Trả status >= 400 khi upstream lỗi để middleware bỏ qua settle.
-  return proxyToProvider(c);
-});
+```ts
+// apps/api/src/gateway/x402-payment.middleware.ts
+import { Inject, Injectable, NestMiddleware } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import type { NextFunction, Request, Response } from "express";
+import { paymentMiddleware, x402ResourceServer } from "@x402/express";
+import { X402_SERVER } from "../payment/payment.module";
+import { PricingService } from "../catalog/pricing.service";
+
+@Injectable()
+export class X402PaymentMiddleware implements NestMiddleware {
+  private readonly handler: ReturnType<typeof paymentMiddleware>;
+
+  constructor(
+    @Inject(X402_SERVER) server: x402ResourceServer,
+    cfg: ConfigService,
+    pricing: PricingService,
+  ) {
+    this.handler = paymentMiddleware(
+      {
+        "POST /v1/services/:serviceId/invoke": {
+          accepts: {
+            scheme: "exact",
+            network: cfg.getOrThrow("STELLAR_NETWORK"),
+            payTo: cfg.getOrThrow("GATEWAY_TREASURY_ADDRESS"), // G... đã có trustline USDC
+            // Giá lấy từ DB theo serviceId (giá gốc + take-rate), phải ổn định
+            // giữa lần 402 và lần retry có payment, nên không dựa vào input của client.
+            price: async (ctx) => pricing.getListedPriceByPath(ctx.path),
+            maxTimeoutSeconds: 60,
+          },
+          description: "Invoke a marketplace service",
+        },
+      },
+      server,
+    );
+  }
+
+  use(req: Request, res: Response, next: NextFunction) {
+    return this.handler(req, res, next);
+  }
+}
+```
+
+```ts
+// apps/api/src/gateway/gateway.module.ts
+@Module({
+  imports: [PaymentModule, CatalogModule, ProxyModule],
+  controllers: [InvokeController],
+})
+export class GatewayModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    // Gắn theo method + path cụ thể để req.path giữ nguyên đường dẫn đầy đủ.
+    consumer
+      .apply(X402PaymentMiddleware)
+      .forRoutes({ path: "v1/services/:serviceId/invoke", method: RequestMethod.POST });
+  }
+}
+
+// apps/api/src/gateway/invoke.controller.ts
+@Controller("v1/services")
+export class InvokeController {
+  constructor(private readonly proxy: ProxyService) {}
+
+  @Post(":serviceId/invoke")
+  async invoke(@Param("serviceId") serviceId: string, @Req() req: Request) {
+    // claim idempotency → forward (RFC 9421) → validate output schema.
+    // Upstream lỗi thì throw HttpException (vd. BadGatewayException): Nest trả
+    // status >= 400 nên middleware x402 bỏ qua settle.
+    return this.proxy.forward(serviceId, req);
+  }
+}
 ```
 
 #### D. Tầng khám phá cho Agent (Discovery)
 
 **1. Remote MCP Server (kênh chính)**
 
+- Chạy trong NestJS (`McpModule`, route `POST /mcp`), dùng chung service với REST (Catalog, Proxy, Payment) nên không trùng logic.
 - Theo spec MCP `2026-07-28`: stateless, Streamable HTTP một endpoint POST, không sticky session, nên scale ngang sau load balancer thông thường. Dùng cache hint (`ttlMs`) và danh sách tool có thứ tự cố định để tận dụng prompt cache.
 - Không đẩy hàng trăm tool ra cùng lúc (tốn context, agent chọn sai tool). Chỉ expose vài **meta-tool**:
   - `search_services(query, category?, max_price?)`: hybrid search (full-text + `pgvector`), trả tên, mô tả, giá, reputation.
@@ -194,7 +277,8 @@ Claude Desktop, Cursor và phần lớn MCP host không tự ký thanh toán x40
 
 **3. HTTP Catalog (cho framework tự code: LangGraph, OpenAI Agents SDK, script)**
 
-- `GET /openapi.json`: OpenAPI 3.1, mỗi operation có phí mang `x-payment-info` (chuẩn discovery của MPP, validate bằng `npx mppx discover validate`).
+- **Service Explorer (Next.js, `/explore`)**: trang public để developer duyệt service, xem schema, giá, reputation và copy snippet cấu hình (MCP bridge, `@x402/fetch`). Render server-side (RSC) từ API catalog để index được bằng search engine.
+- `GET /openapi.json`: OpenAPI 3.1 sinh động từ bảng `services`, mỗi operation có phí mang `x-payment-info` (chuẩn discovery của MPP, validate bằng `npx mppx discover validate`).
 - `GET /v1/services?query=...`: JSON catalog có phân trang.
 - **x402 Bazaar**: Gateway expose `GET /discovery/resources` theo extension Bazaar của x402 v2, để các indexer/agent đang dùng Bazaar thấy toàn bộ service của marketplace.
 - Đăng ký thêm lên MPPScan và các danh bạ x402 khi có MPP.
@@ -234,7 +318,9 @@ Claude Desktop, Cursor và phần lớn MCP host không tự ký thanh toán x40
 | Hạng mục | MVP (làm ngay) | Để sau |
 | --- | --- | --- |
 | Registry | Postgres + pgvector, hybrid search | On-chain registry (Soroban) cho tính trung lập |
-| Đăng ký Seller | REST API + form tối giản, xác minh domain, kiểm tra trustline | Dashboard analytics, KYC người bán, tự rút tiền theo yêu cầu |
+| Backend | NestJS (`api` + `worker`), `@x402/express` bọc thành NestMiddleware | Tách worker/MCP thành service riêng khi cần scale |
+| Web | Next.js: Provider Portal, Service Explorer, docs cho agent developer | Playground trả tiền ngay trên trình duyệt (Freighter + x402 paywall) |
+| Đăng ký Seller | REST API + Provider Portal (đăng nhập bằng ví), xác minh domain, kiểm tra trustline | Dashboard analytics, KYC người bán, tự rút tiền theo yêu cầu |
 | Xác thực Gateway → Provider | RFC 9421 Ed25519 (+ fallback HMAC) | mTLS cho provider doanh nghiệp |
 | Thanh toán | x402 `exact` v2 qua OZ Channels, `payTo` = Treasury | MPP Session channel cho agent tần suất cao, scheme `upto` cho giá theo token (chưa có bản chính thức trên Stellar) |
 | Chia doanh thu | Ledger kép + payout theo lô (≤100 op/tx) | Soroban splitter contract + scheme x402 tuỳ biến để tách on-chain nguyên tử |
@@ -250,5 +336,6 @@ Claude Desktop, Cursor và phần lớn MCP host không tự ký thanh toán x40
 
 - **Pháp lý của mô hình merchant of record**: Gateway giữ tiền của Provider trong thời gian ngắn. Cần xem xét yêu cầu cấp phép/KYC theo khu vực trước khi lên mainnet.
 - **Giá cho LLM**: scheme `exact` là giá cố định. Với LLM, cần định giá theo `max_tokens` (giới hạn trên) cho tới khi có `upto` hoặc MPP Session.
+- **Tương thích thư viện**: `@x402/*` chưa có adapter NestJS chính thức (dùng `@x402/express` qua NestMiddleware). `@x402/mcp` 2.28.x còn dựa trên MCP SDK v1, trong khi remote MCP server dùng SDK v2 / spec `2026-07-28`; cần spike sớm ở tuần 1 để xác nhận client v1 trong Wallet Bridge nói chuyện được với server v2, nếu không thì tự hiện thực luồng `_meta["x402/payment"]` bằng `@x402/core`.
 - **Phụ thuộc facilitator**: OZ Channels là bên thứ ba. Chuẩn bị phương án self-facilitate (`@x402/stellar/exact/facilitator`) nếu cần độc lập.
 - **Chi phí upstream khi settle thất bại**: Gateway đã gọi Provider nhưng không thu được tiền. Điều khoản cần quy định rõ Provider chỉ được trả cho request đã settle. Rủi ro này được giảm bằng verify trước và giới hạn concurrency theo payer.
