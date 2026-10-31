@@ -18,5 +18,6 @@ import { StellarController } from './stellar.controller';
     StellarAccountService,
     StellarTransactionService,
   ],
+  exports: [StellarAccountService],
 })
 export class StellarModule {}

@@ -5,6 +5,7 @@ export const routes = {
   dashboard: {
     me: "/dashboard/me",
     users: "/dashboard/users",
-    wallet: "/dashboard/wallet"
+    wallet: "/dashboard/wallet",
+    services: "/dashboard/services"
   }
 } as const;

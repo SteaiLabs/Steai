@@ -9,6 +9,8 @@ import { AwsModule } from '@/libs/aws/aws.module';
 import s3Config from '@/libs/aws/config/s3.config';
 import stellarConfig from '@/libs/stellar/config/stellar.config';
 import { StellarModule } from '@/libs/stellar/stellar.module';
+import x402Config from '@/libs/x402/config/x402.config';
+import { X402Module } from '@/libs/x402/x402.module';
 import redisConfig from '@/redis/config/redis.config';
 import { BullModule } from '@nestjs/bullmq';
 import { CacheModule } from '@nestjs/cache-manager';
@@ -33,6 +35,7 @@ function createConfigModule(): ModuleImport {
       authConfig,
       s3Config,
       stellarConfig,
+      x402Config,
     ],
     envFilePath: ['.env'],
   });
@@ -124,6 +127,7 @@ function createInfrastructureModules(): ModuleImports {
     createBullModule(),
     createCacheModule(),
     StellarModule,
+    X402Module,
   ];
 }
 

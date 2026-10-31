@@ -35,7 +35,11 @@
     "db:drop": "env-cmd ts-node ./node_modules/typeorm-extension/bin/cli.cjs db:drop",
     "seed:run": "env-cmd ts-node ./node_modules/typeorm-extension/bin/cli.cjs seed:run",
     "seed:create": "env-cmd ts-node ./node_modules/typeorm-extension/bin/cli.cjs seed:create",
-    "jwt:generate": "env-cmd ts-node src/scripts/helpers/generate-jwt.ts"
+    "jwt:generate": "env-cmd ts-node src/scripts/helpers/generate-jwt.ts",
+    "testnet:setup-accounts": "env-cmd ts-node src/scripts/testnet/setup-accounts.ts",
+    "provider:sample": "env-cmd ts-node src/scripts/dev/sample-provider.ts",
+    "x402:pay": "env-cmd ts-node src/scripts/x402/pay-service.ts",
+    "spike:x402-mcp": "env-cmd ts-node src/scripts/spikes/x402-mcp.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1010.0",
@@ -53,7 +57,10 @@
     "@nestjs/terminus": "^10.2.3",
     "@nestjs/throttler": "^6.5.0",
     "@nestjs/typeorm": "^10.0.2",
+    "@steai/provider-kit": "workspace:*",
     "@stellar/stellar-sdk": "catalog:",
+    "@x402/core": "2.29.0",
+    "@x402/stellar": "2.29.0",
     "axios": "catalog:",
     "bullmq": "^5.23.0",
     "cache-manager": "^5.7.6",
@@ -76,6 +83,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@nestjs/cli": "^10.4.5",
     "@nestjs/schematics": "^10.2.3",
     "@nestjs/testing": "^10.4.6",
@@ -91,6 +99,8 @@
     "@types/node": "catalog:",
     "@types/supertest": "^6.0.2",
     "@types/uuid": "^10.0.0",
+    "@x402/fetch": "2.29.0",
+    "@x402/mcp": "2.29.0",
     "env-cmd": "^10.1.0",
     "eslint": "catalog:",
     "eslint-config-prettier": "^9.1.0",
@@ -105,6 +115,7 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.12.2"
+    "typescript-eslint": "^8.12.2",
+    "zod": "^4.6.7"
   }
 }

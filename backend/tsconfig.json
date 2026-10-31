@@ -40,7 +40,11 @@
       "@/mail/*": ["src/mail/*"],
       "@/redis/*": ["src/redis/*"],
       "@/shared/*": ["src/shared/*"],
-      "@/utils/*": ["src/utils/*"]
+      "@/utils/*": ["src/utils/*"],
+      "@x402/core/*": ["node_modules/@x402/core/dist/cjs/*/index"],
+      "@x402/stellar/*": ["node_modules/@x402/stellar/dist/cjs/*/index"],
+      "@x402/fetch": ["node_modules/@x402/fetch/dist/cjs/index"],
+      "@x402/mcp": ["node_modules/@x402/mcp/dist/cjs/index"]
     }
   }
 }

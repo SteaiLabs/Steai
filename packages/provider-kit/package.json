@@ -1,0 +1,32 @@
+{
+  "name": "@steai/provider-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gateway request signing and verification helpers for STEAI providers",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "pnpm build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint:ci": "prettier --check src test",
+    "test": "pnpm build && node --test test/provider-kit.test.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [backend, frontend]
+        package: [backend, frontend, provider-kit]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,6 +34,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --filter "@steai/${{ matrix.package }}..."
+
+      - name: Build shared workspace dependencies
+        if: matrix.package == 'backend'
+        run: pnpm --filter @steai/provider-kit build
 
       - name: Typecheck
         run: pnpm --filter "@steai/${{ matrix.package }}" run typecheck
