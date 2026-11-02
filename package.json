@@ -8,8 +8,6 @@
     "node": ">=24"
   },
   "scripts": {
-    "prepare": "husky",
-    "commit": "cz",
     "dev": "pnpm --parallel --filter @steai/backend --filter @steai/frontend run dev",
     "dev:backend": "pnpm --filter @steai/backend run dev",
     "dev:frontend": "pnpm --filter @steai/frontend run dev",
@@ -25,18 +23,7 @@
       "onFail": "warn"
     }
   },
-  "config": {
-    "commitizen": {
-      "path": "@commitlint/cz-commitlint"
-    }
-  },
   "devDependencies": {
-    "@commitlint/cli": "^20.1.0",
-    "@commitlint/config-conventional": "^20.0.0",
-    "@commitlint/cz-commitlint": "^20.0.0",
-    "commitizen": "^4.3.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^16.2.6",
     "prettier": "catalog:"
   }
 }

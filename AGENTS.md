@@ -48,7 +48,7 @@ pnpm --filter @steai/<package> build
 - Run a single backend Jest file with `pnpm --filter @steai/backend test -- src/api/gateway/gateway.service.spec.ts`.
 - The frontend has no test script; its `lint:ci` also runs `prettier --check` with `--max-warnings=0`.
 
-Root commands run the workspace checks: `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build`. The Husky pre-push hook runs `pnpm typecheck && pnpm lint`.
+Root commands run the workspace checks: `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build`.
 
 ## Commits
 
@@ -60,6 +60,6 @@ Examples: `feat(backend): add health endpoint`, `chore(repo): consolidate worksp
 
 ## Root-owned files
 
-The root orchestrator owns workspace configuration, the root lockfile, CI, Husky, commitlint, root scripts, and shared catalogs. Package workers must not edit these files or run a root-wide dependency operation unless the task explicitly asks for it. Package workers may use `pnpm --filter <package> add` for package-local dependencies and must report any cross-package need.
+The root orchestrator owns workspace configuration, the root lockfile, CI, root scripts, and shared catalogs. Package workers must not edit these files or run a root-wide dependency operation unless the task explicitly asks for it. Package workers may use `pnpm --filter <package> add` for package-local dependencies and must report any cross-package need.
 
 Do not commit environment files, generated build output, `node_modules`, or local `.unipi` state.

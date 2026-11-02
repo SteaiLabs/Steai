@@ -7,9 +7,11 @@ import { createEd25519Signer, ExactStellarScheme } from '@x402/stellar';
 const slug = process.argv[2];
 if (!slug) {
   throw new Error(
-    'Usage: pnpm exec ts-node src/scripts/x402/pay-service.ts <slug>',
+    'Usage: pnpm exec ts-node src/scripts/x402/pay-service.ts <slug> [json-body]',
   );
 }
+
+const requestBody = parseRequestBody(process.argv[3]);
 
 const gatewayUrl = (process.env.APP_URL ?? 'http://localhost:3000').replace(
   /\/+$/,
@@ -42,7 +44,7 @@ async function main(): Promise<void> {
   const response = await fetchWithPayment(callUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: 'hello from the x402 payer script' }),
+    body: requestBody,
   });
   const responseText = await response.text();
 
@@ -59,6 +61,19 @@ async function main(): Promise<void> {
         `Stellar Expert: https://stellar.expert/explorer/testnet/tx/${settlement.transaction}`,
       );
     }
+  }
+}
+
+function parseRequestBody(value: string | undefined): string {
+  if (value === undefined) {
+    return JSON.stringify({ message: 'hello from the x402 payer script' });
+  }
+  try {
+    return JSON.stringify(JSON.parse(value));
+  } catch {
+    throw new Error(
+      'Invalid json-body: provide valid JSON, e.g. \'{"prompt":"a cat"}\'',
+    );
   }
 }
 

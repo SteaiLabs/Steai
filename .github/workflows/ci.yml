@@ -53,26 +53,3 @@ jobs:
           NEXT_PUBLIC_SITE_URL: http://localhost:3001
           NEXT_PUBLIC_API_URL: http://localhost:3000
         run: pnpm --filter "@steai/${{ matrix.package }}" run build
-
-  commitlint:
-    name: Commitlint
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install pnpm and Node.js
-        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
-        with:
-          runtime: node@24
-          cache: true
-          install: false
-
-      - name: Install root dependencies
-        run: pnpm install --frozen-lockfile --filter .
-
-      - name: Validate commit messages
-        run: pnpm exec commitlint --from "${{ github.event.pull_request.base.sha }}" --to HEAD

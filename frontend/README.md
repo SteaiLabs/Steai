@@ -23,7 +23,7 @@ A production-ready **Next.js 16** boilerplate designed for scalability, performa
 - [Next Themes](https://github.com/pacocoursey/next-themes) for dynamic light/dark modes
 - [Lucide](https://lucide.dev) icons and [Sonner](https://sonner.emilkowal.ski) for notifications
 - [Google Analytics](https://analytics.google.com/) integration
-- [ESLint 9](https://eslint.org/), [Prettier 3](https://prettier.io/), root-managed [Husky](https://github.com/typicode/husky), root-managed [lint-staged](https://github.com/okonet/lint-staged), and [Knip](https://knip.dev) for code quality
+- [ESLint 9](https://eslint.org/), [Prettier 3](https://prettier.io/), and [Knip](https://knip.dev) for code quality
 - SEO-ready with metadata, sitemap, and robots.txt generation
 - **Error Handling**: Built-in `error.tsx` and `global-error.tsx` with graceful degradation
 - **AI-ready**: `.cursor/rules` for LLM context and agent collaboration
@@ -227,10 +227,6 @@ The following naming conventions are recommended for the project.
 - `pnpm --filter @steai/frontend typecheck`: verifies type safety
 - `pnpm --filter @steai/frontend knip`: analyzes unused dependencies and files
 
-### Git hooks
-
-- `pnpm prepare` from the repository root sets up the shared git hooks via Husky
-
 ### Bundle Analyzer
 
 To analyze build outputs:
@@ -239,13 +235,7 @@ To analyze build outputs:
 
 ### Conventional Commits
 
-This project enforces the Conventional Commits specification. All commit messages must follow the standard. You can use the interactive CLI:
-
-```bash
-pnpm commit
-```
-
-Benefits include automatic release notes and semantic versioning based on commit types.
+This project follows the Conventional Commits specification. Commit messages are not checked automatically.
 
 ---
 

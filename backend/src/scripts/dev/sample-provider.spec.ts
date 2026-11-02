@@ -1,0 +1,414 @@
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+import { signGatewayRequest } from '@steai/provider-kit';
+import { Keypair } from '@stellar/stellar-sdk';
+
+import {
+  createSampleProviderServer,
+  MOCK_VIDEOS,
+  type SampleProviderConfig,
+} from './sample-provider';
+
+const gatewayKey = Keypair.random();
+const verificationPath = '/.well-known/steai-verification.txt';
+const adminPath = '/__mock/verification';
+
+describe('sample provider', () => {
+  const servers: Server[] = [];
+  let baseUrl: string;
+
+  async function start(
+    config: Partial<SampleProviderConfig> = {},
+  ): Promise<string> {
+    const server = createSampleProviderServer({
+      gatewayPublicKey: gatewayKey.publicKey(),
+      videoDelayMinMs: 0,
+      videoDelayMaxMs: 0,
+      ...config,
+    });
+    servers.push(server);
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  }
+
+  function signed(path: string, body = '{}'): Promise<Response> {
+    return fetch(`${baseUrl}${path}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...signGatewayRequest({
+          secret: gatewayKey.secret(),
+          method: 'POST',
+          url: `${baseUrl}${path}`,
+          body,
+          requestId: 'test-request-id',
+        }),
+      },
+      body,
+    });
+  }
+
+  function admin(method: string, body?: unknown): Promise<Response> {
+    return fetch(`${baseUrl}${adminPath}`, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  }
+
+  beforeEach(async () => {
+    baseUrl = await start();
+  });
+
+  afterEach(async () => {
+    await Promise.all(
+      servers.splice(0).map(
+        (server) =>
+          new Promise<void>((resolve, reject) => {
+            server.close((error) => (error ? reject(error) : resolve()));
+            server.closeAllConnections();
+          }),
+      ),
+    );
+  });
+
+  it('starts with no tokens, supports add/deduplicate/replace/clear without restarting', async () => {
+    const missing = await fetch(`${baseUrl}${verificationPath}`);
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toEqual({
+      error: 'No verification tokens configured',
+    });
+    expect(await (await admin('GET')).json()).toEqual({ tokens: [] });
+
+    const added = await admin('PUT', { token: 'first-token' });
+    expect(added.status).toBe(200);
+    expect(await added.json()).toEqual({
+      tokens: ['steai-verification=first-token'],
+    });
+    await admin('POST', { token: 'steai-verification=second-token' });
+    await admin('POST', { token: 'first-token' });
+    const verified = await fetch(`${baseUrl}${verificationPath}`);
+    expect(verified.status).toBe(200);
+    expect(verified.headers.get('content-type')).toBe('text/plain');
+    expect(verified.headers.get('cache-control')).toBe('no-store');
+    expect(await verified.text()).toBe(
+      'steai-verification=first-token\nsteai-verification=second-token',
+    );
+
+    await admin('PUT', { token: 'replacement' });
+    expect(await (await admin('GET')).json()).toEqual({
+      tokens: ['steai-verification=replacement'],
+    });
+    expect(await (await admin('DELETE')).json()).toEqual({ tokens: [] });
+    expect((await fetch(`${baseUrl}${verificationPath}`)).status).toBe(404);
+  });
+
+  it.each(['abc123', 'steai-verification=abc123'])(
+    'accepts a startup token: %s',
+    async (token) => {
+      baseUrl = await start({ token });
+      expect(await (await fetch(`${baseUrl}${verificationPath}`)).text()).toBe(
+        'steai-verification=abc123',
+      );
+    },
+  );
+
+  it.each([
+    {},
+    { token: '' },
+    { token: 123 },
+    { token: 'a\nb' },
+    { token: 'x'.repeat(257) },
+    null,
+  ])(
+    'rejects invalid admin input without changing tokens: %j',
+    async (body) => {
+      await admin('PUT', { token: 'valid' });
+      const response = await admin('PUT', body);
+      expect(response.status).toBe(400);
+      expect(await (await admin('GET')).json()).toEqual({
+        tokens: ['steai-verification=valid'],
+      });
+    },
+  );
+
+  it('keeps the verification file within the backend 4 KiB limit', async () => {
+    for (let index = 0; index < 15; index++) {
+      expect(
+        (await admin('POST', { token: `${index}-${'a'.repeat(250)}` })).status,
+      ).toBe(200);
+    }
+    expect((await admin('POST', { token: 'b'.repeat(256) })).status).toBe(400);
+    const content = await (await fetch(`${baseUrl}${verificationPath}`)).text();
+    expect(Buffer.byteLength(content)).toBeLessThanOrEqual(4096);
+    expect(content.split('\n')).toHaveLength(15);
+  });
+
+  it('rejects form submissions and unsupported methods at the local admin API', async () => {
+    const response = await fetch(`${baseUrl}${adminPath}`, {
+      method: 'POST',
+      body: '{"token":"untrusted"}',
+    });
+    expect(response.status).toBe(415);
+    expect((await admin('PATCH')).status).toBe(405);
+    expect(await (await admin('GET')).json()).toEqual({ tokens: [] });
+  });
+
+  it.each(['/echo', '/image', '/video'])(
+    'requires a signature on %s',
+    async (path) => {
+      const response = await fetch(`${baseUrl}${path}`, {
+        method: 'POST',
+        body: '{}',
+      });
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({
+        error: 'missing_signature_headers',
+      });
+    },
+  );
+
+  it('rejects a signature for a different body', async () => {
+    const response = await fetch(`${baseUrl}/image`, {
+      method: 'POST',
+      headers: signGatewayRequest({
+        secret: gatewayKey.secret(),
+        method: 'POST',
+        url: `${baseUrl}/image`,
+        body: '{}',
+        requestId: 'tampered',
+      }),
+      body: '{"prompt":"tampered"}',
+    });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: 'invalid_signature' });
+  });
+
+  it('preserves arbitrary echo JSON and the signed query string', async () => {
+    const response = await signed(
+      '/echo?test=1',
+      '[1,null,{"mock":{"fail":true}}]',
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      requestId: 'test-request-id',
+      echo: [1, null, { mock: { fail: true } }],
+    });
+    expect(await (await signed('/echo', '')).json()).toMatchObject({
+      echo: {},
+    });
+  });
+
+  it('returns random image URLs and defaults for the unchanged payer body', async () => {
+    const first = await signed('/image', '{"message":"hello"}');
+    expect(first.status).toBe(200);
+    expect(first.headers.get('content-type')).toBe('application/json');
+    const result = await first.json();
+    expect(result).toMatchObject({
+      ok: true,
+      requestId: 'test-request-id',
+      model: 'mock-image-v1',
+      prompt: 'random',
+      images: [{ width: 512, height: 512, seed: expect.any(String) }],
+    });
+    expect(new Date(result.createdAt).toISOString()).toBe(result.createdAt);
+    expect(result.images[0].url).toBe(
+      `https://picsum.photos/seed/${result.images[0].seed}/512/512`,
+    );
+    const second = await (await signed('/image')).json();
+    expect(second.images[0].seed).not.toBe(result.images[0].seed);
+  });
+
+  it('returns distinct, deterministic image seeds and encodes the URL path', async () => {
+    const body = JSON.stringify({
+      prompt: 'cat',
+      width: 64,
+      height: 2048,
+      n: 4,
+      seed: 'cat /?&',
+    });
+    const first = await (await signed('/image', body)).json();
+    const second = await (await signed('/image', body)).json();
+    expect(first.images).toEqual(second.images);
+    expect(first.images).toHaveLength(4);
+    expect(
+      new Set(first.images.map((image: { seed: string }) => image.seed)).size,
+    ).toBe(4);
+    expect(first.images[0]).toEqual({
+      width: 64,
+      height: 2048,
+      seed: 'cat /?&-0',
+      url: 'https://picsum.photos/seed/cat%20%2F%3F%26-0/64/2048',
+    });
+  });
+
+  it.each([
+    { n: 0 },
+    { n: 5 },
+    { n: 1.5 },
+    { n: null },
+    { width: 63 },
+    { width: 2049 },
+    { width: '512' },
+    { height: 63 },
+    { height: 2049 },
+    { height: 512.5 },
+  ])('rejects invalid image dimensions/count: %j', async (body) => {
+    expect((await signed('/image', JSON.stringify(body))).status).toBe(400);
+  });
+
+  it.each(['/image', '/video'])(
+    'validates media input and mock options on %s',
+    async (path) => {
+      for (const body of [
+        null,
+        [],
+        42,
+        { prompt: 42 },
+        { prompt: null },
+        { seed: false },
+        { seed: '' },
+        { seed: '\ud800' },
+        { mock: null },
+        { mock: [] },
+        { mock: { fail: 1 } },
+        { mock: { status: 200 } },
+        { mock: { status: 600 } },
+        { mock: { status: null } },
+        { mock: { delayMs: null } },
+        { mock: { delayMs: -1 } },
+        { mock: { delayMs: 120001 } },
+        { mock: { delayMs: '1' } },
+      ]) {
+        const response = await signed(path, JSON.stringify(body));
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({ error: expect.any(String) });
+      }
+    },
+  );
+
+  it('returns a seeded video from the pool with an overridden zero delay', async () => {
+    baseUrl = await start({ videoDelayMinMs: 120000, videoDelayMaxMs: 120000 });
+    const body = '{"seed":"repeatable","mock":{"delayMs":0}}';
+    const response = await signed('/video', body);
+    expect(response.status).toBe(200);
+    const result = await response.json();
+    expect(result).toMatchObject({
+      ok: true,
+      requestId: 'test-request-id',
+      prompt: 'random',
+      model: 'mock-video-v1',
+      latencyMs: expect.any(Number),
+      video: { mimeType: 'video/mp4' },
+    });
+    expect(MOCK_VIDEOS).toContainEqual({
+      url: result.video.url,
+      title: result.video.title,
+      durationSeconds: result.video.durationSeconds,
+    });
+    expect((await (await signed('/video', body)).json()).video).toEqual(
+      result.video,
+    );
+    const random = await (
+      await signed('/video', '{"mock":{"delayMs":0}}')
+    ).json();
+    expect(MOCK_VIDEOS.some((video) => video.url === random.video.url)).toBe(
+      true,
+    );
+  });
+
+  it('applies the configured video delay', async () => {
+    baseUrl = await start({ videoDelayMinMs: 40, videoDelayMaxMs: 40 });
+    const result = await (await signed('/video')).json();
+    expect(result.latencyMs).toBeGreaterThanOrEqual(30);
+  });
+
+  it.each(['/image', '/video'])(
+    'supports per-request failure and delay on %s',
+    async (path) => {
+      const started = Date.now();
+      const response = await signed(
+        path,
+        '{"mock":{"fail":true,"delayMs":40,"status":503}}',
+      );
+      expect(Date.now() - started).toBeGreaterThanOrEqual(30);
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({
+        error: 'intentional test failure',
+      });
+      expect((await signed(path, '{"mock":{"fail":true}}')).status).toBe(500);
+    },
+  );
+
+  it('preserves global --fail for all signed routes, not verification', async () => {
+    baseUrl = await start({ shouldFail: true, token: 'valid' });
+    for (const path of ['/echo', '/image', '/video']) {
+      const response = await signed(path);
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({
+        error: 'intentional test failure',
+      });
+    }
+    expect((await fetch(`${baseUrl}${verificationPath}`)).status).toBe(200);
+    expect((await admin('PUT', { token: 'replacement' })).status).toBe(200);
+  });
+
+  it('allows unsigned local smoke tests only when explicitly configured', async () => {
+    expect(() => createSampleProviderServer({})).toThrow('gateway-public-key');
+    baseUrl = await start({ skipSignature: true, gatewayPublicKey: undefined });
+    const response = await fetch(`${baseUrl}/image`, {
+      method: 'POST',
+      body: '{}',
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      ok: true,
+      requestId: expect.any(String),
+    });
+  });
+
+  it.each(['/echo', '/image', '/video'])(
+    'returns 400 for signed malformed JSON on %s',
+    async (path) => {
+      const response = await signed(path, '{');
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({
+        error: 'Request body must be JSON',
+      });
+    },
+  );
+
+  it('rejects oversized request bodies and unknown routes', async () => {
+    const response = await signed('/image', 'a'.repeat(1024 * 1024 + 1));
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({
+      error: 'Request body exceeds 1 MiB',
+    });
+    expect((await signed('/unknown')).status).toBe(404);
+    expect((await fetch(`${baseUrl}/image`)).status).toBe(404);
+  });
+
+  it('rejects invalid video delay configuration before listening', () => {
+    expect(() =>
+      createSampleProviderServer({ skipSignature: true, videoDelayMinMs: -1 }),
+    ).toThrow('video-delay-min-ms');
+    expect(() =>
+      createSampleProviderServer({
+        skipSignature: true,
+        videoDelayMaxMs: 120001,
+      }),
+    ).toThrow('video-delay-max-ms');
+    expect(() =>
+      createSampleProviderServer({
+        skipSignature: true,
+        videoDelayMinMs: 100,
+        videoDelayMaxMs: 0,
+      }),
+    ).toThrow('at least');
+  });
+});

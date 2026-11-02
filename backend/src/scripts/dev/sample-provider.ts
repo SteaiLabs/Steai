@@ -1,47 +1,232 @@
-import { createServer } from 'node:http';
+import { createHash, randomInt, randomUUID } from 'node:crypto';
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http';
 
 import { verifyGatewayRequest } from '@steai/provider-kit';
 
-const port = Number(option('--port') ?? process.env.PROVIDER_PORT ?? 4100);
-const configuredToken =
-  option('--token') ??
-  process.env.STEAI_VERIFICATION_TOKEN ??
-  'steai-dev-token';
-const token = configuredToken.startsWith('steai-verification=')
-  ? configuredToken
-  : `steai-verification=${configuredToken}`;
-const gatewayPublicKey =
-  option('--gateway-public-key') ?? process.env.GATEWAY_SIGNING_PUBLIC_KEY;
-const shouldFail = process.argv.includes('--fail');
+export type SampleProviderConfig = {
+  gatewayPublicKey?: string;
+  token?: string;
+  shouldFail?: boolean;
+  skipSignature?: boolean;
+  videoDelayMinMs?: number;
+  videoDelayMaxMs?: number;
+};
 
-if (!gatewayPublicKey) {
-  throw new Error(
-    'GATEWAY_SIGNING_PUBLIC_KEY or --gateway-public-key is required',
+export const MOCK_VIDEOS = [
+  {
+    url: 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4',
+    title: 'Big Buck Bunny',
+    durationSeconds: 10,
+  },
+  {
+    url: 'https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4',
+    title: 'Jellyfish',
+    durationSeconds: 10,
+  },
+  {
+    url: 'https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_360_10s_1MB.mp4',
+    title: 'Sintel',
+    durationSeconds: 10,
+  },
+  {
+    url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    title: 'Flower',
+    durationSeconds: 5.055,
+  },
+  {
+    url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4',
+    title: 'Friday',
+    durationSeconds: 6.166,
+  },
+  {
+    url: 'https://download.samplelib.com/mp4/sample-5s.mp4',
+    title: 'Sample clip',
+    durationSeconds: 5.759,
+  },
+] as const;
+
+export function createSampleProviderServer(
+  config: SampleProviderConfig,
+): Server {
+  if (!config.skipSignature && !config.gatewayPublicKey) {
+    throw new Error(
+      'GATEWAY_SIGNING_PUBLIC_KEY or --gateway-public-key is required',
+    );
+  }
+  const videoDelayMinMs = integerOption(
+    config.videoDelayMinMs ?? 500,
+    'video-delay-min-ms',
+    0,
+    120000,
   );
-}
+  const videoDelayMaxMs = integerOption(
+    config.videoDelayMaxMs ?? 3000,
+    'video-delay-max-ms',
+    0,
+    120000,
+  );
+  if (videoDelayMaxMs < videoDelayMinMs) {
+    throw new Error('video-delay-max-ms must be at least video-delay-min-ms');
+  }
+  const tokens = new Set<string>();
+  if (config.token !== undefined) {
+    tokens.add(normalizeVerificationToken(config.token));
+  }
 
-const server = createServer((request, response) => {
-  const chunks: Buffer[] = [];
-  request.on('data', (chunk: Buffer) => chunks.push(chunk));
-  request.on('end', () => {
-    const body = Buffer.concat(chunks);
-    const url = new URL(request.url ?? '/', `http://127.0.0.1:${port}`);
+  return createServer((request, response) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    request.on('data', (chunk: Buffer) => {
+      if (response.writableEnded) return;
+      size += chunk.length;
+      if (size > 1024 * 1024) {
+        chunks.length = 0;
+        return respond(response, 413, { error: 'Request body exceeds 1 MiB' });
+      }
+      chunks.push(chunk);
+    });
+    request.on('error', () => {
+      respond(response, 400, { error: 'Could not read request body' });
+    });
+    request.on('end', () => {
+      if (response.writableEnded) return;
+      void handleRequest(request, response, Buffer.concat(chunks)).catch(
+        (error: unknown) => {
+          respond(
+            response,
+            error instanceof RequestError ? error.status : 500,
+            {
+              error: errorMessage(error),
+            },
+          );
+        },
+      );
+    });
+  });
 
+  async function handleRequest(
+    request: IncomingMessage,
+    response: ServerResponse,
+    body: Buffer,
+  ): Promise<void> {
+    const url = new URL(request.url ?? '/', 'http://localhost');
     if (
       request.method === 'GET' &&
       url.pathname === '/.well-known/steai-verification.txt'
     ) {
-      return respond(response, 200, token, 'text/plain');
+      return tokens.size > 0
+        ? respond(response, 200, [...tokens].join('\n'), 'text/plain')
+        : respond(response, 404, {
+            error: 'No verification tokens configured',
+          });
     }
-
-    if (request.method !== 'POST' || url.pathname !== '/echo') {
+    if (url.pathname === '/__mock/verification') {
+      // Reject browser form submissions to the unauthenticated local admin API.
+      if (
+        (request.method === 'PUT' || request.method === 'POST') &&
+        request.headers['content-type']?.split(';')[0].trim().toLowerCase() !==
+          'application/json'
+      ) {
+        throw new RequestError('Content-Type must be application/json', 415);
+      }
+      return handleVerification(request.method, body, response, tokens);
+    }
+    if (
+      request.method !== 'POST' ||
+      !['/echo', '/image', '/video'].includes(url.pathname)
+    ) {
       return respond(response, 404, { error: 'Not found' });
     }
+    const { parsedBody, requestId } = readSignedRequest(
+      config,
+      request,
+      url,
+      body,
+    );
+    if (url.pathname === '/echo') {
+      return respond(response, 200, { ok: true, echo: parsedBody, requestId });
+    }
+    if (!isRecord(parsedBody)) {
+      throw new RequestError('Request body must be a JSON object');
+    }
+    if (url.pathname === '/image') {
+      return handleImage(parsedBody, response, requestId);
+    }
+    return handleVideo(
+      parsedBody,
+      response,
+      requestId,
+      randomInt(videoDelayMinMs, videoDelayMaxMs + 1),
+    );
+  }
+}
 
+function main(): void {
+  const port = Number(option('--port') ?? process.env.PROVIDER_PORT ?? 4100);
+  const token = option('--token') ?? process.env.STEAI_VERIFICATION_TOKEN;
+  const gatewayPublicKey =
+    option('--gateway-public-key') ?? process.env.GATEWAY_SIGNING_PUBLIC_KEY;
+
+  integerOption(port, 'port', 0, 65535);
+  const skipSignature = process.argv.includes('--skip-signature');
+  if (skipSignature) {
+    console.warn(
+      'WARNING: gateway signature verification is disabled (--skip-signature).',
+    );
+  }
+  const server = createSampleProviderServer({
+    gatewayPublicKey,
+    token,
+    shouldFail: process.argv.includes('--fail'),
+    skipSignature,
+    videoDelayMinMs: Number(option('--video-delay-min-ms') ?? 500),
+    videoDelayMaxMs: Number(option('--video-delay-max-ms') ?? 3000),
+  });
+  server.on('error', (error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+  server.listen(port, '127.0.0.1', () => {
+    const address = server.address();
+    const boundPort =
+      typeof address === 'object' && address ? address.port : port;
+    console.log(`Sample provider listening at http://localhost:${boundPort}`);
+    console.log('Services: POST /echo, POST /image, POST /video');
+    console.log('Set verification tokens at PUT /__mock/verification');
+    console.warn(
+      'Local mock only: never expose /__mock/* through a public tunnel.',
+    );
+  });
+}
+
+class RequestError extends Error {
+  constructor(
+    message: string,
+    public readonly status = 400,
+  ) {
+    super(message);
+  }
+}
+
+function readSignedRequest(
+  config: SampleProviderConfig,
+  request: IncomingMessage,
+  url: URL,
+  body: Buffer,
+): { parsedBody: unknown; requestId: string } {
+  let requestId: string;
+  if (config.skipSignature) {
+    requestId = randomUUID();
+  } else {
     const verification = verifyGatewayRequest({
-      gatewayPublicKey,
+      gatewayPublicKey: config.gatewayPublicKey,
       method: request.method,
-      url: `http://localhost:${port}${request.url ?? '/'}`,
+      url,
       headers: Object.fromEntries(
         Object.entries(request.headers).map(([name, value]) => [
           name,
@@ -51,43 +236,234 @@ const server = createServer((request, response) => {
       body,
     });
     if (!verification.ok) {
-      return respond(response, 401, {
-        error:
-          'reason' in verification ? verification.reason : 'invalid signature',
-      });
+      throw new RequestError(
+        'reason' in verification ? verification.reason : 'invalid signature',
+        401,
+      );
     }
+    requestId = verification.requestId;
+  }
+  // Preserve --fail for /echo too, without interpreting its arbitrary JSON body.
+  if (config.shouldFail) {
+    throw new RequestError('intentional test failure', 500);
+  }
+  return { parsedBody: parseJson(body), requestId };
+}
 
-    if (shouldFail) {
-      return respond(response, 500, { error: 'intentional test failure' });
-    }
-
-    let parsedBody: unknown = {};
-    try {
-      parsedBody = body.length === 0 ? {} : JSON.parse(body.toString('utf8'));
-    } catch {
-      return respond(response, 400, { error: 'Request body must be JSON' });
-    }
-
-    return respond(response, 200, {
-      ok: true,
-      echo: parsedBody,
-      requestId: verification.requestId,
+async function applyMockBehavior(
+  input: Record<string, unknown>,
+  response: ServerResponse,
+  defaultDelayMs = 0,
+): Promise<boolean> {
+  const mock = input.mock === undefined ? {} : input.mock;
+  if (!isRecord(mock)) throw new RequestError('mock must be an object');
+  if (mock.fail !== undefined && typeof mock.fail !== 'boolean') {
+    throw new RequestError('mock.fail must be a boolean');
+  }
+  const status = integerOption(
+    mock.status === undefined ? 500 : mock.status,
+    'mock.status',
+    400,
+    599,
+  );
+  const delayMs = integerOption(
+    mock.delayMs === undefined ? defaultDelayMs : mock.delayMs,
+    'mock.delayMs',
+    0,
+    120000,
+  );
+  if (delayMs > 0 && !response.destroyed) {
+    await new Promise<void>((resolve) => {
+      const finish = () => {
+        clearTimeout(timer);
+        response.off('close', finish);
+        resolve();
+      };
+      const timer = setTimeout(finish, delayMs);
+      response.once('close', finish);
     });
-  });
-});
+  }
+  if (response.destroyed) return true;
+  if (mock.fail) {
+    respond(response, status, { error: 'intentional test failure' });
+    return true;
+  }
+  return false;
+}
 
-server.listen(port, '127.0.0.1', () => {
-  console.log(`Sample provider listening at http://localhost:${port}`);
-  console.log(`Verification token: ${token}`);
-});
+async function handleImage(
+  input: Record<string, unknown>,
+  response: ServerResponse,
+  requestId: string,
+): Promise<void> {
+  const { prompt, seed } = mediaParameters(input);
+  const width = integerOption(
+    input.width === undefined ? 512 : input.width,
+    'width',
+    64,
+    2048,
+  );
+  const height = integerOption(
+    input.height === undefined ? 512 : input.height,
+    'height',
+    64,
+    2048,
+  );
+  const count = integerOption(input.n === undefined ? 1 : input.n, 'n', 1, 4);
+  if (await applyMockBehavior(input, response)) return;
+  const images = Array.from({ length: count }, (_, index) => {
+    const imageSeed = seed === undefined ? randomUUID() : `${seed}-${index}`;
+    return {
+      url: `https://picsum.photos/seed/${encodeURIComponent(imageSeed)}/${width}/${height}`,
+      width,
+      height,
+      seed: imageSeed,
+    };
+  });
+  respond(response, 200, {
+    ok: true,
+    requestId,
+    model: 'mock-image-v1',
+    prompt,
+    images,
+    createdAt: new Date().toISOString(),
+  });
+}
+
+async function handleVideo(
+  input: Record<string, unknown>,
+  response: ServerResponse,
+  requestId: string,
+  defaultDelayMs: number,
+): Promise<void> {
+  const startedAt = Date.now();
+  const { prompt, seed } = mediaParameters(input);
+  if (await applyMockBehavior(input, response, defaultDelayMs)) return;
+  const index =
+    seed === undefined
+      ? randomInt(MOCK_VIDEOS.length)
+      : createHash('sha256').update(seed).digest().readUInt32BE(0) %
+        MOCK_VIDEOS.length;
+  respond(response, 200, {
+    ok: true,
+    requestId,
+    model: 'mock-video-v1',
+    prompt,
+    video: { ...MOCK_VIDEOS[index], mimeType: 'video/mp4' },
+    latencyMs: Date.now() - startedAt,
+    createdAt: new Date().toISOString(),
+  });
+}
+
+function mediaParameters(input: Record<string, unknown>): {
+  prompt: string;
+  seed?: string;
+} {
+  const prompt = input.prompt === undefined ? 'random' : input.prompt;
+  if (typeof prompt !== 'string' || prompt.length > 10000) {
+    throw new RequestError(
+      'prompt must be a string of at most 10000 characters',
+    );
+  }
+  if (input.seed === undefined) return { prompt };
+  const seed = input.seed;
+  if (typeof seed !== 'string' || seed.length === 0 || seed.length > 256) {
+    throw new RequestError('seed must be a string of 1–256 characters');
+  }
+  try {
+    encodeURIComponent(seed);
+  } catch {
+    throw new RequestError('seed must contain valid Unicode');
+  }
+  return { prompt, seed };
+}
+
+function integerOption(
+  value: unknown,
+  name: string,
+  min: number,
+  max: number,
+): number {
+  if (
+    typeof value !== 'number' ||
+    !Number.isInteger(value) ||
+    value < min ||
+    value > max
+  ) {
+    throw new RequestError(
+      `${name} must be an integer between ${min} and ${max}`,
+    );
+  }
+  return value;
+}
+
+function handleVerification(
+  method: string,
+  body: Buffer,
+  response: ServerResponse,
+  tokens: Set<string>,
+): void {
+  if (method === 'PUT' || method === 'POST') {
+    const input = parseJson(body);
+    if (!isRecord(input)) {
+      throw new RequestError('Request body must be a JSON object');
+    }
+    const token = normalizeVerificationToken(input.token);
+    const next = new Set(method === 'PUT' ? [] : tokens);
+    next.add(token);
+    if (Buffer.byteLength([...next].join('\n')) > 4 * 1024) {
+      throw new RequestError('Verification tokens must fit within 4 KiB');
+    }
+    tokens.clear();
+    next.forEach((value) => tokens.add(value));
+  } else if (method === 'DELETE') {
+    tokens.clear();
+  } else if (method !== 'GET') {
+    return respond(response, 405, { error: 'Method not allowed' });
+  }
+  respond(response, 200, { tokens: [...tokens] });
+}
+
+function normalizeVerificationToken(value: unknown): string {
+  if (typeof value !== 'string') {
+    throw new RequestError('token must be a string');
+  }
+  const token = value.trim().replace(/^steai-verification=/, '');
+  if (!/^[A-Za-z0-9_-]{1,256}$/.test(token)) {
+    throw new RequestError(
+      'token must contain 1–256 letters, digits, underscores or hyphens',
+    );
+  }
+  return `steai-verification=${token}`;
+}
+
+function parseJson(body: Buffer): unknown {
+  try {
+    return body.length === 0 ? {} : JSON.parse(body.toString('utf8'));
+  } catch {
+    throw new RequestError('Request body must be JSON');
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Invalid request';
+}
 
 function respond(
-  response: import('node:http').ServerResponse,
+  response: ServerResponse,
   status: number,
   body: unknown,
   contentType = 'application/json',
 ): void {
-  response.writeHead(status, { 'Content-Type': contentType });
+  if (response.destroyed || response.writableEnded) return;
+  response.writeHead(status, {
+    'Content-Type': contentType,
+    'Cache-Control': 'no-store',
+  });
   response.end(
     contentType === 'application/json' ? JSON.stringify(body) : String(body),
   );
@@ -95,5 +471,18 @@ function respond(
 
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : undefined;
+  if (index < 0) return undefined;
+  const value = process.argv[index + 1];
+  if (!value || value.startsWith('--'))
+    throw new Error(`${name} requires a value`);
+  return value;
+}
+
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
 }
