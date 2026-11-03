@@ -23,7 +23,7 @@ export const ProviderDomainFormSchema = z.object({
   host: z
     .string()
     .trim()
-    .min(1, "Enter a hostname, such as localhost:4100.")
+    .min(1, "Enter a hostname, such as api.example.com.")
     .max(255)
     .refine(
       (host) => !/[\s/@?#]/.test(host) && !host.includes("://"),

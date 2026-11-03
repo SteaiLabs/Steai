@@ -31,9 +31,6 @@ export function Hero() {
           <Link href={routes.howItWorks}>How it works</Link>
         </Button>
       </div>
-      <p className="mt-5 text-sm text-muted-foreground">
-        Week 1 demo: list a service, publish it, and pay with the testnet script. Test funds only.
-      </p>
     </section>
   );
 }

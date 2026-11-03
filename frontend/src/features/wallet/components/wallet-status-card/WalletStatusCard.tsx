@@ -48,9 +48,7 @@ export function WalletStatusCard(): ReactElement | null {
     <section className="space-y-6">
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">Wallet</h1>
-        <p className="text-sm text-muted-foreground">
-          Stellar account and testnet asset readiness.
-        </p>
+        <p className="text-sm text-muted-foreground">Your Stellar account and USDC balance.</p>
       </div>
 
       <Card>

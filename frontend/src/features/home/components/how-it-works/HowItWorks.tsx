@@ -18,8 +18,7 @@ const steps = [
   {
     icon: BadgeCheck,
     title: "Forward & settle on success",
-    description:
-      "The gateway signs the provider request and settles successful calls to its treasury. The demo script prints a Stellar Expert transaction link. Provider payouts follow in Week 2."
+    description: "The gateway signs the provider request and settles successful calls on Stellar."
   }
 ];
 

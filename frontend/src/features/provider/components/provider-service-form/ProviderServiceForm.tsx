@@ -131,8 +131,7 @@ export function ProviderServiceForm(props: Props) {
           )}
         </div>
         <p className="text-sm text-muted-foreground">
-          Verify the endpoint host in Services first. Saving creates a draft; publishing checks that
-          the payout wallet can receive USDC.
+          Saving creates a draft. Publish it when you&apos;re ready to accept paid calls.
         </p>
       </div>
       {service?.status === 1 && (
@@ -216,14 +215,13 @@ export function ProviderServiceForm(props: Props) {
                   label="Endpoint URL"
                   type="url"
                   maxLength={2048}
-                  placeholder="http://localhost:4100/image"
-                  description="Use HTTPS in production. Local HTTP needs the backend development flag."
+                  placeholder="https://api.example.com/image"
                 />
                 <ServiceInput
                   name="timeoutMs"
                   label="Timeout (ms)"
                   inputMode="numeric"
-                  description="1–120000 ms. Default: 30000 ms."
+                  description="1–120000 ms."
                 />
               </CardContent>
             </Card>
@@ -244,7 +242,7 @@ export function ProviderServiceForm(props: Props) {
                   label="Payout wallet"
                   placeholder="G…"
                   autoComplete="off"
-                  description="Must have an authorized USDC trustline. A different payout address is allowed."
+                  description="Must have a USDC trustline."
                 />
                 <div className="flex flex-wrap items-center gap-4">
                   <Button

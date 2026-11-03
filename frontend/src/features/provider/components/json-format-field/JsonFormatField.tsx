@@ -77,9 +77,7 @@ export function JsonFormatField({ name, label }: Props) {
               <Textarea {...field} rows={10} spellCheck={false} className="font-mono text-xs" />
             </FormControl>
             <FormDescription>
-              JSON object describing your format or example payload. Blank saves as {"{}"}.
-              Inserting an example replaces this field. These are documentation, not enforced JSON
-              Schema rules.
+              JSON object describing the format or an example payload.
             </FormDescription>
             <FormMessage />
           </FormItem>

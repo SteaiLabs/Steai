@@ -58,8 +58,7 @@ export function ProviderDomainsCard() {
       <CardHeader>
         <CardTitle>Verify a provider domain</CardTitle>
         <CardDescription>
-          Add the exact endpoint hostname (including port), serve the verification file, then verify
-          before creating a service.
+          Add your API hostname, serve the verification file, then verify.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -78,7 +77,7 @@ export function ProviderDomainsCard() {
                   <FormControl>
                     <Input
                       {...field}
-                      placeholder="api.example.com or localhost:4100"
+                      placeholder="api.example.com"
                       disabled={form.formState.isSubmitting}
                     />
                   </FormControl>

@@ -23,7 +23,7 @@ export function ProviderServicesPage() {
           <p className="text-sm font-medium text-primary">Provider portal</p>
           <h1 className="text-3xl font-semibold tracking-tight">Services</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Verify your domain, configure a paid endpoint, and publish it for testnet calls.
+            Verify your domain, configure a paid endpoint, and publish it.
           </p>
         </div>
         <Button asChild>

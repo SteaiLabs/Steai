@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { routes } from "@/config/routes";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@/ui";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import {
   useProviderDomains,
@@ -53,11 +53,7 @@ export function ProviderReadinessCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Demo readiness</CardTitle>
-        <CardDescription>
-          The connected wallet is checked here. Publishing checks each service’s actual payout
-          wallet, which can be different.
-        </CardDescription>
+        <CardTitle>Setup checklist</CardTitle>
       </CardHeader>
       <CardContent>
         <ol className="grid gap-3 lg:grid-cols-3">
