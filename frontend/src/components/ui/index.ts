@@ -1,3 +1,4 @@
+export * from "./badge";
 export * from "./button";
 export * from "./card";
 export * from "./dropdown-menu";
@@ -9,3 +10,4 @@ export * from "./separator";
 export * from "./sonner";
 export * from "./table";
 export * from "./tooltip";
+export * from "./textarea";

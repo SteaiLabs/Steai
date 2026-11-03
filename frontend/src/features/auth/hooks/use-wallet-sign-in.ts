@@ -32,7 +32,7 @@ export const useWalletSignIn = () => {
     onSuccess: async (session) => {
       setAuthSession(session);
       await queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
-      router.push(routes.dashboard.me);
+      router.push(routes.dashboard.services);
     }
   });
 };

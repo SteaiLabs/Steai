@@ -1,11 +1,12 @@
 export const routes = {
   home: "/",
-  features: "/#features",
+  howItWorks: "/#how-it-works",
   signIn: "/sign-in",
   dashboard: {
     me: "/dashboard/me",
-    users: "/dashboard/users",
     wallet: "/dashboard/wallet",
-    services: "/dashboard/services"
+    services: "/dashboard/services",
+    newService: "/dashboard/services/new",
+    service: (id: string) => `/dashboard/services/${encodeURIComponent(id)}`
   }
 } as const;

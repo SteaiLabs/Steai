@@ -1,19 +1,13 @@
 import type { SiteConfig } from "@/types/site-config.types";
 import { env } from "@/env";
 
-// FIXME: Update site branding, default locale, theme color, social links and OG image
 export const siteConfig: SiteConfig = {
-  name: "Next.js 16 Boilerplate",
-  description: "Production-ready Next.js 16+ starter built with Tailwind CSS 4 and TypeScript.",
+  name: "STEAI",
+  description:
+    "Stellar AI Service Gateway: AI agents discover and pay per request in USDC via x402.",
   url: env.NEXT_PUBLIC_SITE_URL,
-  author: "Omer Gulcicek",
-  locale: "en-US",
+  author: "STEAI",
+  locale: "en",
   themeColor: "#ffffff",
-  keywords: ["nextjs", "typescript", "tailwindcss", "boilerplate", "starter"],
-  social: {
-    twitter: "@zennomi",
-    github: "zennomi",
-    linkedin: "zennomi"
-  },
-  ogImage: "/og.jpg"
-} as const;
+  keywords: ["Stellar", "AI", "USDC", "x402", "API", "Testnet"]
+};

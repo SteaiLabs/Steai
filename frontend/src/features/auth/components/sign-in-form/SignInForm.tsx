@@ -24,7 +24,7 @@ export function SignInForm() {
 
   useEffect(() => {
     if (hasHydrated && session?.accessToken) {
-      router.replace(routes.dashboard.me);
+      router.replace(routes.dashboard.services);
     }
   }, [hasHydrated, router, session?.accessToken]);
 

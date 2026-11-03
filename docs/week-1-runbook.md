@@ -62,7 +62,9 @@ pnpm --filter @steai/backend start:dev
    ```
 
 4. Click **Verify now**. The domain should become **Verified**.
-5. Create the following services with price `0.01`, `timeoutMs: 30000`, and your provider payout wallet:
+5. Click **New service**. Fill in **Basics** (name, slug, optional description and category), **Endpoint** (URL and timeout in milliseconds), and **Pricing & payout** (provider price and payout wallet). The slug follows the name until manually edited. Use price `0.01`, timeout `30000`, and your provider payout wallet. **Use my wallet** explicitly copies the signed-in address; it can be replaced with another valid Stellar G-address. The live fee preview uses the backend configuration (normally 0.01 + 0.001 = 0.011 USDC).
+
+   Under **Request / response format**, use **Insert example → Image**, **Video**, or **Echo** in each JSON editor, or paste your own JSON object. **Format** pretty-prints valid JSON; invalid JSON, arrays, null and primitives block submission. Blank saves as `{}`. These fields describe formats or sample payloads; they are not runtime-enforced JSON Schema rules. Click **Create draft** for each service:
 
    | Name | Slug | Category | Endpoint URL |
    | --- | --- | --- | --- |
@@ -70,7 +72,18 @@ pnpm --filter @steai/backend start:dev
    | Mock Video | `mock-video` | `video` | `http://localhost:4100/video` |
    | Echo (optional) | `echo` | `test` | `http://localhost:4100/echo` |
 
-6. Publish each draft. It should become **Active** and expose a gateway call URL.
+6. Publish each draft. It should become **Active**. Publishing validates the actual payout wallet’s USDC receiving capability; the readiness card only checks the connected wallet. Open **Call this service** to see **Copy call URL** (a POST endpoint, not a browser GET link) and **Copy pay command**. The command is for Bash/zsh from the repository root and sends the stored input format as example request data. If your input format describes a schema, replace that JSON with a real payload before running. Private keys stay in the script environment, never in the portal.
+7. Click **Edit** to update any field, including both JSON formats. Saving an Active service returns it to **Draft** and disables paid calls until you publish again. Use **Back to services** after saving, then **Publish** to restore it. A duplicate slug produces a field error; verification and publishing errors show the backend message. Description and category can be omitted on create, but the current backend does not support clearing a nonempty saved value; the form asks for a replacement instead of silently discarding that edit.
+
+### Frontend smoke checklist
+
+- `/` shows STEAI branding and links to the Provider Portal; sign-in opens Services. Navigation retains Services, Wallet and Profile only. `/dashboard/users` returns 404.
+- On desktop and mobile: Services stays highlighted on both New and Edit routes; forms have labels, inline validation and disabled controls during submission.
+- Try malformed JSON, `[]`, `null`, zero/negative prices, more than seven decimal places, invalid G-addresses and timeout outside 1–120000. None should submit. A blank JSON format round-trips as `{}`; nested objects round-trip unchanged.
+- Save, reload Edit, and confirm all fields persist. Verify failed saves keep input intact, Cancel does not save, and query refetch does not overwrite unsaved edits.
+- Try an unverified domain, duplicate slug and a payout wallet without a USDC trustline. Errors must be actionable; no false Active status. Domain verification failure must refresh the row to Failed.
+- Format/example buttons must not submit; editing one JSON editor must not change the other. Confirm clipboard success/error feedback and per-row publishing/verification loading states.
+- Run the copied pay command and follow §4 for actual settlement evidence. UI-only or mocked checks are not proof of a successful payment.
 
 ### Runtime domain tokens
 
@@ -209,6 +222,26 @@ pnpm --filter @steai/backend spike:x402-mcp
 ```
 
 Expected evidence: the in-memory `premium_echo` tool returns a paid result and the command prints the transport, approval, and Week 3 budget findings. See [`spikes/x402-mcp-stellar.md`](./spikes/x402-mcp-stellar.md).
+
+## Frontend demo verification — 2026-11-03
+
+Verified the cleaned portal against the real API and signed sample provider. Ports 3101 (frontend), 3100 (backend), and 4110 (provider) were used because another project occupied 3000/3001. No backend code was changed.
+
+| Check | Result |
+| --- | --- |
+| Frontend quality gates | `typecheck`, `lint:ci`, and production `build` passed; no frontend test runner is configured. |
+| Form/helper checks | 54 ad hoc deterministic assertions passed: optional-field omission, JSON object validation/roundtrip, price and timeout limits, G-address validation, ceiling-fee parity, 422 details, and Bash/zsh quoting. |
+| UI onboarding | Added `localhost:4110`; verification failed before the file existed, displayed the backend error and Failed status, then succeeded with the token installed. |
+| UI lifecycle | Created `demo-image-1103` with Image presets, published it, edited nested JSON and description, confirmed Draft status and persistence after reload, then republished. Duplicate slug displayed an inline error. |
+| Optional fields | Created and edited `demo-blank-1103` with blank description/category and blank JSON formats; optional strings were omitted and JSON round-tripped as `{}`. |
+| Recovery | A failed service refetch and successful retry both preserved unsaved edits. Cancel discarded changes without saving. Account-load failure now offers Retry rather than an endless skeleton. |
+| Responsive/navigation | Checked at 390px and desktop width; no horizontal form overflow. Services remained active on New/Edit, authenticated sign-in redirected to Services, and `/dashboard/users` returned 404. Clipboard failure feedback and selectable command text worked in the unfocused automated browser. |
+| Live paid call | `HTTP 200`, `mock-image-v1` response with two image URLs, transaction [`cf368ada…da0ccc67`](https://stellar.expert/explorer/testnet/tx/cf368adaa4bdad3787bd297b306ac9d8e607a5f3e509c212dd9c055cda0ccc67), total 0.011 USDC. |
+| Failure safety | A paid attempt with `mock.fail: true, status: 503` returned `HTTP 502` and `charged: false`, with no settlement header printed. |
+
+Authentication for these browser checks used a real SEP-10 challenge signed by the configured testnet payer key, with the returned session loaded into the isolated local demo origin. Freighter’s interactive signing prompt was **not** exercised; verify it manually before recording. No private keys or auth tokens were committed. The two temporary demo services were left as Draft, and verification processes were stopped after testing.
+
+Known API limitation: optional description/category may be omitted, but a saved nonempty value cannot be cleared; the UI explicitly blocks that operation. The legacy auth-storage key is retained for session compatibility, and package repository links point to the actual `zennomi/steai` repository, not the removed starter.
 
 ## Evidence record
 

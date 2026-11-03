@@ -23,13 +23,27 @@ export function DashboardShell({
   const hasLoggedOut = useAuthStore((state) => state.hasLoggedOut);
   const session = useAuthStore((state) => state.session);
   const currentUserQuery = useCurrentUser();
-  const hasCurrentUser = currentUserQuery.isSuccess && currentUserQuery.data !== undefined;
+  const hasCurrentUser = currentUserQuery.data !== undefined;
 
   useEffect(() => {
     if (hasHydrated && !hasLoggedOut && !session) {
       router.replace(routes.signIn);
     }
   }, [hasHydrated, hasLoggedOut, router, session]);
+
+  if (hasHydrated && !hasLoggedOut && session && currentUserQuery.isError && !hasCurrentUser) {
+    return (
+      <main className="flex min-h-screen items-center justify-center p-4">
+        <section className="space-y-4 rounded-xl border bg-card p-6">
+          <h1 className="text-xl font-semibold">Unable to load your account</h1>
+          <p role="alert" className="text-sm text-destructive">
+            {currentUserQuery.error.message}
+          </p>
+          <Button onClick={() => void currentUserQuery.refetch()}>Retry</Button>
+        </section>
+      </main>
+    );
+  }
 
   if (!hasHydrated || (!hasLoggedOut && (!session || !hasCurrentUser))) {
     return (

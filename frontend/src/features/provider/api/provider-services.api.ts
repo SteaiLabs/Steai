@@ -1,12 +1,14 @@
 import { api, get, post } from "@/lib/api";
 
 import {
-  CreateProviderServiceSchema,
+  ProviderServicePayloadSchema,
   ProviderServiceSchema,
   ProviderServicesResponseSchema,
-  type CreateProviderService,
+  UpdateProviderServiceSchema,
   type ProviderService,
-  type ProviderServicesResponse
+  type ProviderServicePayload,
+  type ProviderServicesResponse,
+  type UpdateProviderService
 } from "@/features/provider/schemas/provider-service.schema";
 
 export const getProviderServices = async (
@@ -16,21 +18,42 @@ export const getProviderServices = async (
     params: { limit: 100, page: 1, order: "DESC" },
     signal
   });
-
   return ProviderServicesResponseSchema.parse(response);
 };
 
-export const createProviderService = async (
-  input: CreateProviderService
+export const getProviderService = async (
+  id: string,
+  signal?: AbortSignal
 ): Promise<ProviderService> => {
-  const payload = CreateProviderServiceSchema.parse(input);
-  const response = await post<unknown, CreateProviderService>("/v1/provider/services", payload);
+  return ProviderServiceSchema.parse(
+    await get<unknown>("/v1/provider/services/" + encodeURIComponent(id), { signal })
+  );
+};
 
-  return ProviderServiceSchema.parse(response);
+export const createProviderService = async (
+  input: ProviderServicePayload
+): Promise<ProviderService> => {
+  const payload = ProviderServicePayloadSchema.parse(input);
+  return ProviderServiceSchema.parse(
+    await post<unknown, ProviderServicePayload>("/v1/provider/services", payload)
+  );
+};
+
+export const updateProviderService = async (
+  id: string,
+  input: UpdateProviderService
+): Promise<ProviderService> => {
+  const payload = UpdateProviderServiceSchema.parse(input);
+  const response = await api.patch<unknown>(
+    "/v1/provider/services/" + encodeURIComponent(id),
+    payload
+  );
+  return ProviderServiceSchema.parse(response.data);
 };
 
 export const publishProviderService = async (id: string): Promise<ProviderService> => {
-  const response = await api.post<unknown>(`/v1/provider/services/${id}/publish`);
-
+  const response = await api.post<unknown>(
+    "/v1/provider/services/" + encodeURIComponent(id) + "/publish"
+  );
   return ProviderServiceSchema.parse(response.data);
 };

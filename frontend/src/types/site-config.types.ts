@@ -1,7 +1,7 @@
 export interface SocialLinks {
-  twitter: string;
-  github: string;
-  linkedin: string;
+  twitter?: string;
+  github?: string;
+  linkedin?: string;
 }
 
 export interface SiteConfig {
@@ -12,6 +12,6 @@ export interface SiteConfig {
   locale: string;
   themeColor: string;
   keywords: string[];
-  social: SocialLinks;
-  ogImage: string;
+  social?: SocialLinks;
+  ogImage?: string;
 }

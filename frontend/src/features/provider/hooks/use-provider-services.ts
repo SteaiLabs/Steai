@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { getGatewayInfo } from "@/features/provider/api/gateway-info.api";
 import {
   createProviderDomain,
   getProviderDomains,
@@ -9,61 +10,95 @@ import {
 } from "@/features/provider/api/provider-domains.api";
 import {
   createProviderService,
+  getProviderService,
   getProviderServices,
-  publishProviderService
+  publishProviderService,
+  updateProviderService
 } from "@/features/provider/api/provider-services.api";
-import type { CreateProviderService } from "@/features/provider/schemas/provider-service.schema";
-
-const providerServicesKey = ["provider", "services"] as const;
-const providerDomainsKey = ["provider", "domains"] as const;
+import { providerKeys } from "@/features/provider/api/query-keys";
+import type {
+  ProviderServicePayload,
+  UpdateProviderService
+} from "@/features/provider/schemas/provider-service.schema";
 
 export const useProviderServices = () =>
   useQuery({
-    queryKey: providerServicesKey,
+    queryKey: providerKeys.services,
     queryFn: ({ signal }) => getProviderServices(signal)
+  });
+
+export const useProviderService = (id: string) =>
+  useQuery({
+    queryKey: providerKeys.service(id),
+    queryFn: ({ signal }) => getProviderService(id, signal),
+    retry: false
+  });
+
+export const useGatewayInfo = () =>
+  useQuery({
+    queryKey: providerKeys.gatewayInfo,
+    queryFn: ({ signal }) => getGatewayInfo(signal)
   });
 
 export const useProviderDomains = () =>
   useQuery({
-    queryKey: providerDomainsKey,
+    queryKey: providerKeys.domains,
     queryFn: ({ signal }) => getProviderDomains(signal)
   });
 
 export const useCreateProviderDomain = () => {
-  const queryClient = useQueryClient();
-
+  const client = useQueryClient();
   return useMutation({
     mutationFn: (host: string) => createProviderDomain(host),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: providerDomainsKey })
+    onSuccess: () => client.invalidateQueries({ queryKey: providerKeys.domains })
   });
 };
 
 export const useVerifyProviderDomain = () => {
-  const queryClient = useQueryClient();
-
+  const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => verifyProviderDomain(id),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: providerDomainsKey });
-      void queryClient.invalidateQueries({ queryKey: providerServicesKey });
-    }
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: providerKeys.domains }),
+        client.invalidateQueries({ queryKey: providerKeys.services })
+      ])
   });
 };
 
 export const useCreateProviderService = () => {
-  const queryClient = useQueryClient();
-
+  const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: CreateProviderService) => createProviderService(input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: providerServicesKey })
+    mutationFn: (input: ProviderServicePayload) => createProviderService(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: providerKeys.services })
+  });
+};
+
+export const useUpdateProviderService = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateProviderService }) =>
+      updateProviderService(id, input),
+    onSuccess: (service) => {
+      client.setQueryData(providerKeys.service(service.id), service);
+      return Promise.all([
+        client.invalidateQueries({ queryKey: providerKeys.service(service.id) }),
+        client.invalidateQueries({ queryKey: providerKeys.services })
+      ]);
+    }
   });
 };
 
 export const usePublishProviderService = () => {
-  const queryClient = useQueryClient();
-
+  const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => publishProviderService(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: providerServicesKey })
+    onSuccess: (service) => {
+      client.setQueryData(providerKeys.service(service.id), service);
+      return Promise.all([
+        client.invalidateQueries({ queryKey: providerKeys.service(service.id) }),
+        client.invalidateQueries({ queryKey: providerKeys.services })
+      ]);
+    }
   });
 };

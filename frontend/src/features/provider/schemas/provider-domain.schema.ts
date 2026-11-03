@@ -19,4 +19,18 @@ export const ProviderDomainsResponseSchema = z.object({
   pagination: OffsetPaginationSchema
 });
 
+export const ProviderDomainFormSchema = z.object({
+  host: z
+    .string()
+    .trim()
+    .min(1, "Enter a hostname, such as localhost:4100.")
+    .max(255)
+    .refine(
+      (host) => !/[\s/@?#]/.test(host) && !host.includes("://"),
+      "Enter a hostname with an optional port, not a URL or path"
+    )
+});
+
+export type ProviderDomainFormValues = z.infer<typeof ProviderDomainFormSchema>;
+
 export type ProviderDomain = z.infer<typeof ProviderDomainSchema>;

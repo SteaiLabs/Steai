@@ -3,33 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { CircleUserRound, Layers3, Users, Wallet } from "lucide-react";
+import { CircleUserRound, Layers3, Wallet } from "lucide-react";
 
 import { routes } from "@/config/routes";
 
 import { cn } from "@/lib/utils";
 
 const navigationItems = [
-  {
-    href: routes.dashboard.me,
-    icon: CircleUserRound,
-    label: "me"
-  },
-  {
-    href: routes.dashboard.users,
-    icon: Users,
-    label: "users"
-  },
-  {
-    href: routes.dashboard.wallet,
-    icon: Wallet,
-    label: "wallet"
-  },
-  {
-    href: routes.dashboard.services,
-    icon: Layers3,
-    label: "services"
-  }
+  { href: routes.dashboard.services, icon: Layers3, label: "Services" },
+  { href: routes.dashboard.wallet, icon: Wallet, label: "Wallet" },
+  { href: routes.dashboard.me, icon: CircleUserRound, label: "Profile" }
 ] as const;
 
 export function DashboardSidebar() {
@@ -37,15 +20,19 @@ export function DashboardSidebar() {
 
   return (
     <aside className="border-b bg-sidebar md:w-64 md:border-r md:border-b-0">
-      <nav className="flex h-full flex-row gap-2 overflow-x-auto p-4 md:flex-col md:overflow-visible">
+      <nav
+        aria-label="Provider navigation"
+        className="flex h-full flex-row gap-2 overflow-x-auto p-4 md:flex-col md:overflow-visible"
+      >
         {navigationItems.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;
 
           return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
                 "inline-flex min-w-fit items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium capitalize transition-colors",
                 isActive

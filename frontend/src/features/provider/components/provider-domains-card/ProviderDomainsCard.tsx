@@ -1,133 +1,181 @@
 "use client";
 
-import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
-import { Check, Copy, LoaderCircle, ShieldCheck } from "lucide-react";
+import { toAppError } from "@/lib/app-error";
 
 import {
+  Badge,
   Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
   Input
-} from "@/components/ui";
+} from "@/ui";
+import { copyText } from "@/features/provider/helpers/copy-text";
 import {
   useCreateProviderDomain,
   useProviderDomains,
   useVerifyProviderDomain
 } from "@/features/provider/hooks/use-provider-services";
+import {
+  ProviderDomainFormSchema,
+  type ProviderDomain,
+  type ProviderDomainFormValues
+} from "@/features/provider/schemas/provider-domain.schema";
 
 export function ProviderDomainsCard() {
-  const [host, setHost] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const { data, isPending, isError } = useProviderDomains();
-  const createMutation = useCreateProviderDomain();
-  const verifyMutation = useVerifyProviderDomain();
-
-  const handleCreate = async () => {
-    if (!host.trim()) {
-      setError("Enter a hostname, such as localhost:4100.");
-      return;
-    }
-
+  const query = useProviderDomains();
+  const create = useCreateProviderDomain();
+  const form = useForm<ProviderDomainFormValues>({
+    resolver: zodResolver(ProviderDomainFormSchema),
+    defaultValues: { host: "" }
+  });
+  const submit = form.handleSubmit(async ({ host }) => {
     try {
-      await createMutation.mutateAsync(host.trim());
-      setHost("");
-      setError(null);
-    } catch {
-      setError("The domain could not be added. Check the hostname and try again.");
+      await create.mutateAsync(host);
+      form.reset({ host: "" });
+      toast.success("Domain added. Serve the verification file, then verify.");
+    } catch (error) {
+      const message = toAppError(error).message;
+      form.setError("host", { type: "server", message });
+      toast.error(message);
     }
-  };
-
+  });
   return (
-    <Card>
+    <Card id="domains">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <ShieldCheck className="size-5" aria-hidden="true" />
-          Verify a provider domain
-        </CardTitle>
+        <CardTitle>Verify a provider domain</CardTitle>
         <CardDescription>
-          Add the host that serves your endpoint, then publish the verification file before clicking
-          Verify.
+          Add the exact endpoint hostname (including port), serve the verification file, then verify
+          before creating a service.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Input
-            value={host}
-            onChange={(event) => setHost(event.target.value)}
-            placeholder="api.example.com"
-            aria-label="Provider hostname"
-          />
-          <Button onClick={handleCreate} disabled={createMutation.isPending}>
-            {createMutation.isPending && (
-              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-            )}
-            Add domain
-          </Button>
-        </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        {isPending && <p className="text-sm text-muted-foreground">Loading domains...</p>}
-        {isError && <p className="text-sm text-destructive">Unable to load your domains.</p>}
-        <div className="space-y-3">
-          {data?.data.map((domain) => {
-            const isVerified = domain.status === 1;
-            return (
-              <div key={domain.id} className="rounded-lg border p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-sm">{domain.host}</span>
-                  <span
-                    className={
-                      isVerified
-                        ? "text-sm text-emerald-700 dark:text-emerald-300"
-                        : "text-sm text-muted-foreground"
-                    }
-                  >
-                    {isVerified ? "Verified" : domain.status === 2 ? "Failed" : "Pending"}
-                  </span>
-                </div>
-                {!isVerified && (
-                  <div className="mt-3 space-y-2 text-xs text-muted-foreground">
-                    <p>
-                      Serve this content at{" "}
-                      <code className="rounded bg-muted px-1">{domain.verificationUrl}</code>
-                    </p>
-                    <div className="flex items-center gap-2 rounded bg-muted p-2 font-mono">
-                      <code className="min-w-0 flex-1 break-all">{domain.verificationContent}</code>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label="Copy verification content"
-                        onClick={() =>
-                          void navigator.clipboard.writeText(domain.verificationContent)
-                        }
-                      >
-                        <Copy className="size-4" aria-hidden="true" />
-                      </Button>
-                    </div>
-                    {domain.lastError && <p className="text-destructive">{domain.lastError}</p>}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => verifyMutation.mutate(domain.id)}
-                      disabled={verifyMutation.isPending}
-                    >
-                      {verifyMutation.isPending ? (
-                        <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Check className="size-4" aria-hidden="true" />
-                      )}
-                      Verify now
-                    </Button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <Form {...form}>
+          <form
+            onSubmit={submit}
+            noValidate
+            className="flex flex-col items-start gap-3 sm:flex-row"
+          >
+            <FormField
+              control={form.control}
+              name="host"
+              render={({ field }) => (
+                <FormItem className="w-full flex-1">
+                  <FormLabel>Provider hostname</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder="api.example.com or localhost:4100"
+                      disabled={form.formState.isSubmitting}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="sm:mt-7" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting && (
+                <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+              )}
+              Add domain
+            </Button>
+          </form>
+        </Form>
+        {query.isPending && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Loading domains…
+          </p>
+        )}
+        {query.isError && (
+          <div role="alert" className="text-sm text-destructive">
+            {toAppError(query.error).message}{" "}
+            <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
+              Retry
+            </Button>
+          </div>
+        )}
+        {query.isSuccess && query.data.data.length === 0 && (
+          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            No domains yet. Add the host that serves your API.
+          </p>
+        )}
+        {query.data?.data.map((domain) => (
+          <DomainRow key={domain.id} domain={domain} />
+        ))}
       </CardContent>
     </Card>
+  );
+}
+
+function DomainRow({ domain }: { domain: ProviderDomain }) {
+  const verify = useVerifyProviderDomain();
+  const pending = verify.isPending && verify.variables === domain.id;
+  const verified = domain.status === 1;
+  return (
+    <article className="space-y-3 rounded-lg border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-mono text-sm break-all">{domain.host}</h3>
+        <Badge variant={verified ? "default" : "secondary"}>
+          {verified ? "Verified" : domain.status === 2 ? "Failed" : "Pending"}
+        </Badge>
+      </div>
+      {!verified && (
+        <>
+          <p className="text-xs text-muted-foreground">
+            Serve this content at <code className="break-all">{domain.verificationUrl}</code>
+          </p>
+          <div className="flex flex-wrap items-center gap-2 rounded bg-muted p-2">
+            <code className="min-w-0 flex-1 text-xs break-all">{domain.verificationContent}</code>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void copyText(domain.verificationContent, "Verification content")}
+            >
+              Copy content
+            </Button>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void copyText(domain.verificationUrl, "Verification URL")}
+          >
+            Copy verification URL
+          </Button>
+          {(verify.isError || domain.lastError) && (
+            <p role="alert" className="text-sm text-destructive">
+              {verify.isError ? toAppError(verify.error).message : domain.lastError}
+            </p>
+          )}
+          <div>
+            <Button
+              size="sm"
+              disabled={pending}
+              onClick={() =>
+                verify.mutate(domain.id, {
+                  onSuccess: () => toast.success("Domain verified."),
+                  onError: (error) => toast.error(toAppError(error).message)
+                })
+              }
+            >
+              {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}Verify
+              now
+            </Button>
+          </div>
+        </>
+      )}
+    </article>
   );
 }

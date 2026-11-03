@@ -2,12 +2,8 @@
   "name": "@steai/frontend",
   "version": "16.0.0",
   "private": true,
-  "description": "Production-ready Next.js 16+ starter built with Tailwind CSS 4 and TypeScript.",
-  "author": {
-    "name": "zennomi",
-    "email": "zennomi@github.com",
-    "url": "https://github.com/zennomi"
-  },
+  "description": "STEAI Provider Portal — list and manage paid AI APIs on Stellar Testnet.",
+  "author": "STEAI",
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
@@ -37,7 +33,6 @@
     "@t3-oss/env-nextjs": "^0.13.8",
     "@tanstack/react-query": "^5.90.5",
     "@tanstack/react-query-devtools": "^5.90.2",
-    "@tanstack/react-table": "^8.21.3",
     "axios": "catalog:",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -47,7 +42,6 @@
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-hook-form": "^7.65.0",
-    "react-wrap-balancer": "^1.1.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.3.1",
     "webpack": "^5.102.1",
@@ -77,24 +71,18 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/zennomi/nextjs-starter.git"
+    "url": "https://github.com/zennomi/steai.git"
   },
-  "homepage": "https://github.com/zennomi/nextjs-starter",
+  "homepage": "https://github.com/zennomi/steai",
   "bugs": {
-    "url": "https://github.com/zennomi/nextjs-starter/issues"
+    "url": "https://github.com/zennomi/steai/issues"
   },
   "license": "MIT",
   "keywords": [
-    "nextjs",
-    "nextjs16",
-    "boilerplate",
-    "starter",
-    "template",
-    "typescript",
-    "react",
-    "tailwindcss",
-    "shadcn",
-    "framework",
-    "nextjs-starter"
+    "stellar",
+    "usdc",
+    "x402",
+    "ai",
+    "provider-portal"
   ]
 }

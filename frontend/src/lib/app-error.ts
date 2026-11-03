@@ -1,9 +1,22 @@
 import axios from "axios";
 
+type AppErrorDetail = { property: string; code: string; message: string };
+
+const isErrorDetail = (value: unknown): value is AppErrorDetail =>
+  typeof value === "object" &&
+  value !== null &&
+  "property" in value &&
+  typeof value.property === "string" &&
+  "code" in value &&
+  typeof value.code === "string" &&
+  "message" in value &&
+  typeof value.message === "string";
+
 export class AppError extends Error {
   constructor(
     message: string,
-    public readonly status?: number
+    public readonly status?: number,
+    public readonly details?: AppErrorDetail[]
   ) {
     super(message);
     this.name = "AppError";
@@ -24,7 +37,14 @@ export const toAppError = (error: unknown): AppError => {
         ? error.response.data.message
         : error.message;
 
-    return new AppError(message || "An unexpected error occurred.", error.response?.status);
+    const rawDetails: unknown = error.response?.data?.details;
+    const details = Array.isArray(rawDetails) ? rawDetails.filter(isErrorDetail) : undefined;
+
+    return new AppError(
+      message || "An unexpected error occurred.",
+      error.response?.status,
+      details
+    );
   }
 
   if (error instanceof Error) {
