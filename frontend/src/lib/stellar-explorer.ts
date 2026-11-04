@@ -2,7 +2,7 @@ import { env } from "@/env";
 
 export type StellarExplorerResource = "tx" | "account" | "contract";
 
-export type StellarExplorerUrl = Readonly<Record<StellarExplorerResource, (id: string) => string>>;
+type StellarExplorerUrl = Readonly<Record<StellarExplorerResource, (id: string) => string>>;
 
 const explorerBaseUrl =
   env.NEXT_PUBLIC_STELLAR_NETWORK === "PUBLIC"
@@ -12,7 +12,7 @@ const explorerBaseUrl =
 const createExplorerUrl = (resource: StellarExplorerResource, id: string): string =>
   `${explorerBaseUrl}/${resource}/${encodeURIComponent(id)}`;
 
-export const stellarExplorer: StellarExplorerUrl = {
+const stellarExplorer: StellarExplorerUrl = {
   tx: (id) => createExplorerUrl("tx", id),
   account: (id) => createExplorerUrl("account", id),
   contract: (id) => createExplorerUrl("contract", id)

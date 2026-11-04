@@ -3,7 +3,7 @@ import type { AnchorHTMLAttributes, ReactElement, ReactNode } from "react";
 import { getStellarExplorerUrl, type StellarExplorerResource } from "@/lib/stellar-explorer";
 import { cn } from "@/lib/utils";
 
-export type ExplorerLinkProps = Omit<
+type ExplorerLinkProps = Omit<
   AnchorHTMLAttributes<HTMLAnchorElement>,
   "children" | "href" | "rel" | "target"
 > & {
