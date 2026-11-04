@@ -136,14 +136,6 @@ Post-payout accounting: confirmed received **0.1650000**, platform fees **0.0150
 
 The browser provider owner saw **0.1400000 USDC paid across 14 requests**; the separate payer/provider owner saw **0.0100000 across one request**, without cross-owner rows. Auth used real SEP-10 signing with configured testnet credentials, not fabricated JWTs. Freighter's interactive signing dialog was **not** exercised. Previous browser storage was restored. Temporary smoke services were left Draft.
 
-## Evidence files
-
-- [Passing live report and complete absence coverage](evidence/week-2/smoke.json)
-- [Independent payout RPC proof summary and balances](evidence/week-2/payout-proof.json)
-- [Payment records CSV](evidence/week-2/payments.csv)
-- [Reconciliation report, including legacy uncertainty](evidence/week-2/reconciliation.md)
-- [Desktop Earnings](evidence/week-2/earnings-desktop.png), [mobile Earnings](evidence/week-2/earnings-mobile.png), [Stellar Expert batch](evidence/week-2/payout-explorer.png)
-
 ## Quality gates
 
 Final verification passed: backend typecheck, lint, **48 suites / 667 tests**, build; frontend typecheck, lint/Prettier, production build; provider-kit build. Integration tests were intentionally not run/reintroduced. Owned API/worker/frontend test processes were stopped after verification.
