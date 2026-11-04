@@ -6,8 +6,6 @@ import appConfig from '@/config/app.config';
 import { type AllConfigType } from '@/config/config.type';
 import databaseConfig from '@/database/config/database.config';
 import { TypeOrmConfigService } from '@/database/typeorm-config.service';
-import { AwsModule } from '@/libs/aws/aws.module';
-import s3Config from '@/libs/aws/config/s3.config';
 import stellarConfig from '@/libs/stellar/config/stellar.config';
 import { StellarModule } from '@/libs/stellar/stellar.module';
 import x402Config from '@/libs/x402/config/x402.config';
@@ -34,7 +32,6 @@ function createConfigModule(): ModuleImport {
       databaseConfig,
       redisConfig,
       authConfig,
-      s3Config,
       stellarConfig,
       x402Config,
       payoutConfig,
@@ -134,9 +131,9 @@ function createInfrastructureModules(): ModuleImports {
 }
 
 export function createApiModules(): ModuleImports {
-  return createInfrastructureModules().concat([ApiModule, AwsModule]);
+  return createInfrastructureModules().concat([ApiModule]);
 }
 
 export function createBackgroundModules(): ModuleImports {
-  return createInfrastructureModules().concat([BackgroundModule, AwsModule]);
+  return createInfrastructureModules().concat([BackgroundModule]);
 }

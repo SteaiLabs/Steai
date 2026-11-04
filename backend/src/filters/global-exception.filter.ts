@@ -203,8 +203,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return 'User value is empty';
       case ErrorCode.V002:
         return 'User value is invalid';
-      case ErrorCode.E001:
-        return 'Username or wallet address already exists';
       case ErrorCode.E002:
         return 'User not found';
       case ErrorCode.E003:

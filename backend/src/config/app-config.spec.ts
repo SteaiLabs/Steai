@@ -183,6 +183,11 @@ describe('AppConfig', () => {
       await expect(async () => await appConfig()).rejects.toThrow(Error);
     });
 
+    it('should reject the removed CloudWatch logging backend', async () => {
+      process.env.APP_LOG_SERVICE = 'aws_cloudwatch';
+      await expect(async () => await appConfig()).rejects.toThrow(Error);
+    });
+
     it('should throw an error when APP_LOG_SERVICE is an invalid value', async () => {
       process.env.APP_LOG_SERVICE = 'invalid';
       await expect(async () => await appConfig()).rejects.toThrow(Error);

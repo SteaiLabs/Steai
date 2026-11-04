@@ -45,19 +45,10 @@ function logServiceConfig(logService: string): Options {
   switch (logService) {
     case LogService.GOOGLE_LOGGING:
       return googleLoggingConfig();
-    case LogService.AWS_CLOUDWATCH:
-      return cloudwatchLoggingConfig();
     case LogService.CONSOLE:
     default:
       return consoleLoggingConfig();
   }
-}
-
-function cloudwatchLoggingConfig(): Options {
-  // FIXME: Implement AWS CloudWatch logging configuration
-  return {
-    messageKey: 'message',
-  };
 }
 
 function googleLoggingConfig(): Options {

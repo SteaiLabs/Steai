@@ -20,7 +20,7 @@ import { ApiPaginatedResponse } from './swagger.decorators';
 
 type ApiResponseType = number;
 type ApiAuthType = 'basic' | 'api-key' | 'jwt';
-type PaginationType = 'offset' | 'cursor';
+type PaginationType = 'offset';
 
 interface IApiOptions<T extends Type<any>> {
   type?: T;

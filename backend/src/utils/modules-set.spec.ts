@@ -1,6 +1,5 @@
 import { ApiModule } from '@/api/api.module';
 import { BackgroundModule } from '@/background/background.module';
-import { AwsModule } from '@/libs/aws/aws.module';
 import { StellarModule } from '@/libs/stellar/stellar.module';
 import { X402Module } from '@/libs/x402/x402.module';
 import { BullModule } from '@nestjs/bullmq';
@@ -38,7 +37,6 @@ describe('modules-set', () => {
       StellarModule,
       X402Module,
       ApiModule,
-      AwsModule,
     ]);
   });
 
@@ -54,7 +52,6 @@ describe('modules-set', () => {
       StellarModule,
       X402Module,
       BackgroundModule,
-      AwsModule,
     ]);
   });
 });

@@ -7,7 +7,6 @@ export enum ErrorCode {
   V002 = 'USER_IS_INVALID',
 
   // Error
-  E001 = 'USERNAME_OR_WALLET_EXISTS',
   E002 = 'USER_NOT_FOUND',
   E003 = 'WALLET_ADDRESS_EXISTS',
 

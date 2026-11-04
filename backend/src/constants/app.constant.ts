@@ -13,7 +13,6 @@ export enum Environment {
 export enum LogService {
   CONSOLE = 'console',
   GOOGLE_LOGGING = 'google_logging',
-  AWS_CLOUDWATCH = 'aws_cloudwatch',
 }
 
 export enum Order {

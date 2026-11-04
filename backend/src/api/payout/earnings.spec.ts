@@ -4,7 +4,6 @@ import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { DataSource, type SelectQueryBuilder } from 'typeorm';
 
 import type { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
-import { PostEntity } from '@/api/post/entities/post.entity';
 import {
   ServiceRequestEntity,
   ServiceRequestStatus,
@@ -86,7 +85,6 @@ beforeAll(async () => {
       PayoutBatchEntity,
       UserEntity,
       SessionEntity,
-      PostEntity,
     ],
   });
   await source.prepare();

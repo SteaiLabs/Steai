@@ -1,7 +1,6 @@
 import type { AuthConfig } from '@/api/auth/config/auth-config.type';
 import type { PayoutConfig } from '@/api/payout/config/payout.config';
 import type { DatabaseConfig } from '@/database/config/database-config.type';
-import type { S3Config } from '@/libs/aws/config/s3-config.type';
 import type { StellarConfig } from '@/libs/stellar/config/stellar-config.type';
 import type { X402Config } from '@/libs/x402/config/x402-config.type';
 import type { RedisConfig } from '@/redis/config/redis-config.type';
@@ -12,7 +11,6 @@ export type AllConfigType = {
   database: DatabaseConfig;
   redis: RedisConfig;
   auth: AuthConfig;
-  s3: S3Config;
   stellar: StellarConfig;
   x402: X402Config;
   payout: PayoutConfig;
