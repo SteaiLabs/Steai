@@ -1,5 +1,6 @@
 import { ApiModule } from '@/api/api.module';
 import authConfig from '@/api/auth/config/auth.config';
+import payoutConfig from '@/api/payout/config/payout.config';
 import { BackgroundModule } from '@/background/background.module';
 import appConfig from '@/config/app.config';
 import { type AllConfigType } from '@/config/config.type';
@@ -36,6 +37,7 @@ function createConfigModule(): ModuleImport {
       s3Config,
       stellarConfig,
       x402Config,
+      payoutConfig,
     ],
     envFilePath: ['.env'],
   });

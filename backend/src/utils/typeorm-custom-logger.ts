@@ -26,6 +26,10 @@ class TypeOrmCustomLogger implements TypeOrmLogger {
     if (!this.isLogEnabledFor('query')) {
       return;
     }
+    if (isPaymentLedgerQuery(query)) {
+      this.logger.log('query: [payment ledger SQL and parameters redacted]');
+      return;
+    }
 
     const sql =
       query +
@@ -45,6 +49,13 @@ class TypeOrmCustomLogger implements TypeOrmLogger {
     queryRunner?: QueryRunner,
   ) {
     if (!this.isLogEnabledFor('query-error')) {
+      return;
+    }
+    if (isPaymentLedgerQuery(query)) {
+      // PostgreSQL errors can echo a failing row, including cached bodies and XDR.
+      this.logger.error(
+        'Payment ledger query failed; SQL, parameters and error details redacted',
+      );
       return;
     }
 
@@ -67,6 +78,12 @@ class TypeOrmCustomLogger implements TypeOrmLogger {
     queryRunner?: QueryRunner,
   ) {
     if (!this.isLogEnabledFor('query-slow')) {
+      return;
+    }
+    if (isPaymentLedgerQuery(query)) {
+      this.logger.warn(
+        `Payment ledger query is slow (${time}ms); SQL and parameters redacted`,
+      );
       return;
     }
 
@@ -199,6 +216,14 @@ class TypeOrmCustomLogger implements TypeOrmLogger {
       return parameters;
     }
   }
+}
+
+// These records contain private provider bodies, encoded response headers, and
+// storage-only signed chain evidence. Pino HTTP-header redaction cannot cover SQL.
+function isPaymentLedgerQuery(query: string): boolean {
+  return /\b(service_request|payout_batch|payout|reconciliation_run)\b/i.test(
+    query,
+  );
 }
 
 export default TypeOrmCustomLogger;

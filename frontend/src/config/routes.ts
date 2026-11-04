@@ -6,6 +6,7 @@ export const routes = {
     me: "/dashboard/me",
     wallet: "/dashboard/wallet",
     services: "/dashboard/services",
+    earnings: "/dashboard/earnings",
     newService: "/dashboard/services/new",
     service: (id: string) => `/dashboard/services/${encodeURIComponent(id)}`
   }

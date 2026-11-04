@@ -25,6 +25,7 @@ async function bootstrap() {
   });
 
   app.useLogger(app.get(Logger));
+  app.enableShutdownHooks();
 
   // Setup security headers
   app.use(helmet());
@@ -43,8 +44,10 @@ async function bootstrap() {
   app.enableCors({
     origin: corsOrigin,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    allowedHeaders: 'Content-Type, Accept, Authorization, PAYMENT-SIGNATURE',
-    exposedHeaders: 'PAYMENT-REQUIRED, PAYMENT-RESPONSE',
+    allowedHeaders:
+      'Content-Type, Accept, Authorization, PAYMENT-SIGNATURE, Idempotency-Key, X-Steai-Result-Token',
+    exposedHeaders:
+      'PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-Steai-Request-Id, X-Steai-Idempotent-Replay, X-Steai-Result-Token, Retry-After',
     credentials: true,
   });
   console.info('CORS Origin:', corsOrigin);

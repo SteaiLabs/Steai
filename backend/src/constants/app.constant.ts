@@ -24,6 +24,10 @@ export enum Order {
 // Redact value of these paths from logs
 export const loggingRedactPaths = [
   'req.headers.authorization',
+  'req.headers["payment-signature"]',
+  'req.headers["x-steai-result-token"]',
+  'req.headers["idempotency-key"]',
+  'res.headers["x-steai-result-token"]',
   'req.body.token',
   'req.body.refreshToken',
   'req.body.transaction',

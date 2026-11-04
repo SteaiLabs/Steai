@@ -1,6 +1,17 @@
-import crypto from 'node:crypto';
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import type {
+  PaymentPayload,
+  PaymentRequirements,
+  SettleResponse,
+} from '@x402/core/types';
+import { randomUUID } from 'node:crypto';
+import { Repository } from 'typeorm';
 
+import { ReconciliationStatus } from '@/api/payout/entities/payout-batch.entity';
 import {
+  RequestSnapshotSource,
   ServiceRequestEntity,
   ServiceRequestStatus,
 } from '@/api/provider/entities/service-request.entity';
@@ -8,21 +19,53 @@ import {
   ServiceEntity,
   ServiceStatus,
 } from '@/api/provider/entities/service.entity';
-import { SYSTEM_USER_ID } from '@/constants/app.constant';
-import { X402Service } from '@/libs/x402/x402.service';
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { InjectRepository } from '@nestjs/typeorm';
-import type { PaymentPayload, PaymentRequirements } from '@x402/core/types';
-import { Repository } from 'typeorm';
-
 import type { AllConfigType } from '@/config/config.type';
-import { ProviderForwarderService } from './provider-forwarder.service';
+import { SYSTEM_USER_ID } from '@/constants/app.constant';
+import type { PaymentAuth } from '@/libs/stellar/payment-auth';
+import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
+import type { TransferProof } from '@/libs/stellar/usdc-ledger.types';
+import {
+  assertSameRequestFingerprint,
+  requestFingerprint,
+} from '@/libs/x402/request-fingerprint';
+import { X402Service } from '@/libs/x402/x402.service';
+import type { GatewayRequestStatusResDto } from './dto/gateway-request-status.res.dto';
+import {
+  isRetryableFailure,
+  paymentAuthFromRequest,
+} from './gateway-request.state';
+import {
+  GatewayRequestStore,
+  type RequestIdentity,
+} from './gateway-request.store';
+import {
+  ProviderForwarderService,
+  type ProviderForwardResult,
+} from './provider-forwarder.service';
+import {
+  hasResultCapability,
+  isResultToken,
+  newResultToken,
+  RESULT_TOKEN_HEADER,
+  resultTokenHash,
+} from './result-capability';
 
 export type GatewayCallResult = {
   status: number;
   headers?: Record<string, string>;
   body: unknown;
+};
+export type GatewayCallOptions = {
+  idempotencyKey?: string;
+  resultToken?: string;
+};
+type CallContext = {
+  requestId: string;
+  persisted: boolean;
+  ownedBeforeSubmit: boolean;
+  submitted: boolean;
+  returnToken?: string;
+  txHint?: string;
 };
 
 @Injectable()
@@ -30,219 +73,682 @@ export class GatewayService {
   constructor(
     @InjectRepository(ServiceEntity)
     private readonly serviceRepository: Repository<ServiceEntity>,
-    @InjectRepository(ServiceRequestEntity)
-    private readonly requestRepository: Repository<ServiceRequestEntity>,
+    private readonly requests: GatewayRequestStore,
     private readonly x402Service: X402Service,
     private readonly providerForwarder: ProviderForwarderService,
     private readonly configService: ConfigService<AllConfigType>,
+    private readonly ledger: UsdcLedgerService,
   ) {}
 
   async call(
     slug: string,
     body: unknown,
     paymentHeader?: string,
+    options: GatewayCallOptions = {},
   ): Promise<GatewayCallResult> {
-    const service = await this.serviceRepository.findOne({
-      where: { slug, status: ServiceStatus.ACTIVE },
-    });
-
-    if (!service) {
-      return { status: 404, body: { error: 'Service not found' } };
+    const context: CallContext = {
+      requestId: randomUUID(),
+      persisted: false,
+      ownedBeforeSubmit: false,
+      submitted: false,
+    };
+    let result: GatewayCallResult;
+    try {
+      result = await this.performCall(
+        slug,
+        body === undefined ? {} : body,
+        paymentHeader,
+        options,
+        context,
+      );
+    } catch {
+      // No third-party errors/headers/credentials in logs, storage or public DTOs.
+      // A database exception after submission is NOT evidence of non-payment.
+      if (context.submitted) {
+        try {
+          await this.requests.transition(
+            context.requestId,
+            [ServiceRequestStatus.SETTLING],
+            {
+              status: ServiceRequestStatus.SETTLE_UNKNOWN,
+              failureReason: 'settlement_persistence_unknown',
+              ...(context.txHint ? { txHash: context.txHint } : {}),
+            },
+          );
+        } catch {
+          /* Keep the durable SETTLING row for recovery when DB returns. */
+        }
+      }
+      result = context.submitted
+        ? this.pending(context.requestId, context.txHint)
+        : {
+            status: 503,
+            body: {
+              error: 'Gateway temporarily unavailable',
+              charged:
+                context.ownedBeforeSubmit || !paymentHeader ? false : 'unknown',
+            },
+          };
     }
+    return this.decorate(result, context.requestId, context.returnToken);
+  }
 
-    if (!this.x402Service.isAvailable()) {
-      throw new ServiceUnavailableException(
-        this.x402Service.getUnavailableReason(),
+  async getRequestStatus(
+    requestId: string,
+    resultToken?: string,
+  ): Promise<GatewayCallResult> {
+    if (!isRequestId(requestId))
+      return this.decorate(
+        { status: 404, body: { error: 'Request not found' } },
+        randomUUID(),
+      );
+    try {
+      const row = await this.requests.findByRequestId(requestId);
+      if (!row)
+        return this.decorate(
+          { status: 404, body: { error: 'Request not found' } },
+          requestId,
+        );
+      const body: GatewayRequestStatusResDto = this.publicStatus(row);
+      if (
+        hasResultCapability(row.resultTokenHash, resultToken) &&
+        this.canReturnResult(row)
+      )
+        body.result = row.responseBody;
+      return this.decorate({ status: 200, body }, requestId);
+    } catch {
+      return this.decorate(
+        {
+          status: 503,
+          body: {
+            error: 'Request status temporarily unavailable',
+            charged: 'unknown',
+          },
+        },
+        requestId,
       );
     }
+  }
 
+  private async performCall(
+    slug: string,
+    body: unknown,
+    paymentHeader: string | undefined,
+    options: GatewayCallOptions,
+    context: CallContext,
+  ): Promise<GatewayCallResult> {
+    if (
+      options.resultToken !== undefined &&
+      !isResultToken(options.resultToken)
+    )
+      return this.badRequest('invalid_result_token');
+    if (
+      options.idempotencyKey !== undefined &&
+      (typeof options.idempotencyKey !== 'string' ||
+        !/^[\x21-\x7e]{1,100}$/.test(options.idempotencyKey))
+    )
+      return this.badRequest('invalid_idempotency_key');
+    let fingerprint: string;
+    try {
+      fingerprint = requestFingerprint(body);
+    } catch {
+      return this.badRequest('invalid_json_body');
+    }
+    // Look up inactive/deleted services too: purchased results survive price/status edits.
+    const service = await this.serviceRepository.findOne({
+      where: { slug },
+      withDeleted: true,
+    });
+    if (!service)
+      return {
+        status: 404,
+        body: { error: 'Service not found', charged: false },
+      };
+    let payload: PaymentPayload | undefined;
+    let auth: PaymentAuth | undefined;
+    if (paymentHeader) {
+      try {
+        payload = this.x402Service.decodePaymentSignature(paymentHeader);
+        auth = this.x402Service.extractPaymentAuth(payload);
+      } catch {
+        /* Challenge below, with no raw decoder exception. */
+      }
+    }
+    if (auth && payload) {
+      const existing = await this.requests.findByPaymentHash(auth.paymentHash);
+      if (existing) {
+        context.requestId = existing.requestId;
+        return this.paymentReplay(existing, service, body, auth, options);
+      }
+      if (options.idempotencyKey) {
+        const identity = this.identity(service, auth, options.idempotencyKey);
+        const prior = await this.requests.findByIdempotency(identity);
+        if (prior) {
+          context.requestId = prior.requestId;
+          if (!this.sameBody(prior, service, body))
+            return this.conflict(prior, 'idempotency_body_conflict');
+          if (!isRetryableFailure(prior)) {
+            if (hasResultCapability(prior.resultTokenHash, options.resultToken))
+              return this.replay(prior, true);
+            // Even unconsumed auth can be public in a failed transaction.
+            // Only the independent off-chain capability authorizes cached data.
+            return this.conflict(prior, 'replay_authorization_required');
+          }
+        }
+      }
+    }
+    if (service.status !== ServiceStatus.ACTIVE || service.deletedAt)
+      return {
+        status: 404,
+        body: { error: 'Service not found', charged: false },
+      };
+    if (!this.x402Service.isAvailable())
+      return {
+        status: 503,
+        body: { error: 'Payment service unavailable', charged: false },
+      };
     const providerAmount = BigInt(service.priceAmount);
     const feeAmount = this.x402Service.calculateFee(providerAmount);
     const totalAmount = providerAmount + feeAmount;
     const requirements = await this.x402Service.buildRequirements(
       totalAmount.toString(),
     );
-    const resourceUrl = this.getResourceUrl(slug);
-
-    if (!paymentHeader) {
-      return await this.paymentRequired(
+    if (!payload || !auth)
+      return this.paymentRequired(
+        service,
         requirements,
-        resourceUrl,
-        service.name,
+        paymentHeader ? 'Invalid payment authorization' : undefined,
       );
-    }
-
-    let paymentPayload: PaymentPayload;
-    try {
-      paymentPayload = this.x402Service.decodePaymentSignature(paymentHeader);
-    } catch {
-      return await this.paymentRequired(
-        requirements,
-        resourceUrl,
-        service.name,
-        'Invalid payment signature',
-      );
-    }
-
-    const matchedRequirements = this.x402Service.findMatchingRequirements(
+    const matched = this.x402Service.findMatchingRequirements(
       requirements,
-      paymentPayload,
+      payload,
     );
-    if (!matchedRequirements) {
-      return await this.paymentRequired(
+    if (!matched || auth.amount !== totalAmount.toString())
+      return this.paymentRequired(
+        service,
         requirements,
-        resourceUrl,
-        service.name,
         'No matching payment requirements',
       );
-    }
-
-    let verification;
-    try {
-      verification = await this.x402Service.verifyPayment(
-        paymentPayload,
-        matchedRequirements,
+    if (!(await this.verifyFresh(payload, auth, matched)))
+      return (
+        (await this.replayAfterAdmissionRace(
+          service,
+          body,
+          auth,
+          options,
+          context,
+        )) ??
+        this.paymentRequired(
+          service,
+          requirements,
+          'Invalid payment authorization',
+        )
       );
-    } catch {
-      throw new ServiceUnavailableException('Payment verification unavailable');
-    }
-
-    if (!verification.isValid) {
-      return await this.paymentRequired(
-        requirements,
-        resourceUrl,
-        service.name,
-        verification.invalidMessage ||
-          verification.invalidReason ||
-          'Invalid payment',
+    const latest = await this.ledger.getLatestLedger();
+    if (
+      auth.expirationLedger <= latest.sequence ||
+      !(await this.ledger.isPaymentAuthUnconsumed(auth))
+    )
+      return (
+        (await this.replayAfterAdmissionRace(
+          service,
+          body,
+          auth,
+          options,
+          context,
+        )) ??
+        this.paymentRequired(
+          service,
+          requirements,
+          'Payment authorization expired or consumed',
+        )
       );
-    }
-
-    const request = await this.requestRepository.save(
-      this.requestRepository.create({
-        requestId: crypto.randomUUID(),
+    const token = options.resultToken ?? newResultToken();
+    // A failed prior attempt may share an idempotency key, but needs a NEW payment identity.
+    context.requestId = randomUUID();
+    const reservation = await this.requests.reserve(
+      {
+        requestId: context.requestId,
         serviceId: service.id,
-        payer: verification.payer ?? null,
+        payer: auth.payer,
+        network: auth.network,
+        paymentHash: auth.paymentHash,
+        signedAuthDigest: auth.signedAuthDigest,
+        authNonce: auth.nonce,
+        authExpirationLedger: String(auth.expirationLedger),
+        startLedger: latest.sequence,
+        idempotencyKey: options.idempotencyKey ?? null,
+        requestFingerprint: fingerprint,
+        resultTokenHash: resultTokenHash(token),
+        providerUserId: service.userId,
+        payoutWallet: service.payoutWallet,
+        snapshotSource: RequestSnapshotSource.CAPTURED,
+        payTo: auth.payTo,
         providerAmount: providerAmount.toString(),
         feeAmount: feeAmount.toString(),
         totalAmount: totalAmount.toString(),
         status: ServiceRequestStatus.VERIFIED,
         createdBy: SYSTEM_USER_ID,
         updatedBy: SYSTEM_USER_ID,
-      }),
+      },
+      latest.sequence,
+      this.configService.get('x402.maxConcurrentPerPayer', { infer: true }) ??
+        3,
     );
-
-    let providerResponse;
+    if (reservation.kind === 'limited')
+      return {
+        status: 429,
+        headers: { 'Retry-After': '1' },
+        body: {
+          error: 'Too many in-flight payments',
+          code: 'payer_concurrency_limit',
+          charged: false,
+        },
+      };
+    const row = reservation.row;
+    context.requestId = row.requestId;
+    if (reservation.kind === 'payment')
+      return this.paymentReplay(row, service, body, auth, options);
+    if (reservation.kind === 'idempotency') {
+      if (!this.sameBody(row, service, body))
+        return this.conflict(row, 'idempotency_body_conflict');
+      // A valid payment signature is not a private result-access credential.
+      if (!hasResultCapability(row.resultTokenHash, options.resultToken))
+        return this.conflict(row, 'replay_authorization_required');
+      return this.replay(row, true);
+    }
+    context.persisted = true;
+    context.ownedBeforeSubmit = true;
+    context.returnToken = token;
+    if (
+      !(await this.requests.transition(
+        row.requestId,
+        [ServiceRequestStatus.VERIFIED],
+        { status: ServiceRequestStatus.FORWARDED },
+      ))
+    )
+      return this.currentOutcome(row, token);
+    let providerResponse: ProviderForwardResult;
     try {
       providerResponse = await this.providerForwarder.forward(
         service,
         body,
-        request.requestId,
+        row.requestId,
       );
     } catch (error) {
-      await this.markFailed(
-        request,
-        ServiceRequestStatus.PROVIDER_FAILED,
-        errorMessage(error),
+      return this.providerFailure(
+        row,
+        token,
+        isProviderTimeout(error)
+          ? ServiceRequestStatus.PROVIDER_TIMEOUT
+          : ServiceRequestStatus.PROVIDER_FAILED,
+        'provider_transport_error',
       );
-      return {
-        status: 502,
-        body: { error: 'Provider request failed', charged: false },
-      };
     }
-
-    request.providerStatusCode = providerResponse.status;
-    request.status = ServiceRequestStatus.FORWARDED;
-    await this.requestRepository.save(request);
-
-    const providerBody = this.parseProviderResponse(providerResponse);
-    if (!isJsonResponse(providerResponse.headers) || !providerBody.ok) {
-      await this.markFailed(
-        request,
+    if (
+      !Number.isInteger(providerResponse.status) ||
+      providerResponse.status < 200 ||
+      providerResponse.status >= 300
+    )
+      return this.providerFailure(
+        row,
+        token,
         ServiceRequestStatus.PROVIDER_FAILED,
-        providerBody.ok
-          ? 'Provider response must be JSON'
-          : 'Provider response was not valid JSON',
+        'provider_http_error',
+        providerResponse.status,
       );
-      return {
-        status: 502,
-        body: {
-          error: 'Provider returned an invalid response',
-          charged: false,
+    const parsed = parseProviderJson(
+      providerResponse,
+      this.x402Service.maxResponseBytes,
+    );
+    if (parsed.ok === false)
+      return this.providerFailure(
+        row,
+        token,
+        ServiceRequestStatus.PROVIDER_FAILED,
+        parsed.reason,
+        providerResponse.status,
+      );
+    // Body is bounded and durable BEFORE SETTLING; recovery can later release it.
+    if (
+      !(await this.requests.transition(
+        row.requestId,
+        [ServiceRequestStatus.FORWARDED],
+        {
+          responseBody: parsed.data,
+          responseStatusCode: 200,
+          providerStatusCode: providerResponse.status,
         },
-      };
-    }
-
-    if (providerResponse.status < 200 || providerResponse.status >= 300) {
-      await this.markFailed(
-        request,
-        ServiceRequestStatus.PROVIDER_FAILED,
-        `Provider returned HTTP ${providerResponse.status}`,
-      );
-      return {
-        status: 502,
-        body: { error: 'Provider request failed', charged: false },
-      };
-    }
-
-    let settlement;
+      ))
+    )
+      return this.currentOutcome(row, token);
+    if (
+      !(await this.requests.transition(
+        row.requestId,
+        [ServiceRequestStatus.FORWARDED],
+        { status: ServiceRequestStatus.SETTLING, settlingAt: new Date() },
+      ))
+    )
+      return this.currentOutcome(row, token);
+    row.responseBody = parsed.data;
+    row.responseStatusCode = 200;
+    context.submitted = true;
+    let settlement: unknown;
     try {
-      settlement = await this.x402Service.settlePayment(
-        paymentPayload,
-        matchedRequirements,
-      );
+      settlement = await this.x402Service.settlePayment(payload, matched);
     } catch (error) {
-      await this.markFailed(
-        request,
-        ServiceRequestStatus.SETTLE_FAILED,
-        errorMessage(error),
+      settlement = error;
+    }
+    const hint = transactionHint(settlement);
+    context.txHint = hint;
+    // Every facilitator negative/exception defaults UNKNOWN. A hash is only a hint.
+    // Positive chain proof, not the SDK's success flag, is authoritative.
+    let proof: TransferProof | null = null;
+    if (hint) {
+      try {
+        proof = await deadline(
+          this.ledger.getTransferProof(hint, auth),
+          Math.min(
+            this.configService.get('x402.settleTimeoutMs', { infer: true }) ??
+              35_000,
+            10_000,
+          ),
+        );
+      } catch {
+        /* RPC unavailable: withhold the body and let recovery retry. */
+      }
+    }
+    if (proof) {
+      const now = new Date();
+      const paymentResponse = this.x402Service.encodePaymentResponse({
+        success: true,
+        transaction: proof.txHash,
+        network: auth.network,
+        payer: auth.payer,
+      } satisfies SettleResponse);
+      const updated = await this.requests.transition(
+        row.requestId,
+        [ServiceRequestStatus.SETTLING, ServiceRequestStatus.SETTLE_UNKNOWN],
+        {
+          status: ServiceRequestStatus.SETTLED,
+          txHash: proof.txHash,
+          settledAt: now,
+          paymentResponse,
+          reconciliationStatus: ReconciliationStatus.MATCHED,
+          reconciliationProof: proof,
+          reconciledAt: now,
+          failureReason: null,
+        },
       );
+      if (!updated) return this.currentOutcome(row, token);
       return {
-        status: 502,
-        body: { error: 'Payment settlement failed', charged: false },
+        status: 200,
+        headers: { 'PAYMENT-RESPONSE': paymentResponse },
+        body: parsed.data,
       };
     }
-
-    if (!settlement.success) {
-      await this.markFailed(
-        request,
-        ServiceRequestStatus.SETTLE_FAILED,
-        settlement.errorMessage ||
-          settlement.errorReason ||
-          'Payment settlement failed',
-      );
-      return {
-        status: 502,
-        body: { error: 'Payment settlement failed', charged: false },
-      };
-    }
-
-    request.status = ServiceRequestStatus.SETTLED;
-    request.txHash = settlement.transaction;
-    await this.requestRepository.save(request);
-
-    return {
-      status: 200,
-      headers: {
-        'PAYMENT-RESPONSE': this.x402Service.encodePaymentResponse(settlement),
+    // Conditional update cannot downgrade a concurrently recovered settlement.
+    const changed = await this.requests.transition(
+      row.requestId,
+      [ServiceRequestStatus.SETTLING],
+      {
+        status: ServiceRequestStatus.SETTLE_UNKNOWN,
+        failureReason: 'settlement_outcome_unknown',
+        ...(hint ? { txHash: hint } : {}),
       },
-      body: providerBody.data,
+    );
+    return changed
+      ? this.pending(row.requestId, hint)
+      : this.currentOutcome(row, token);
+  }
+
+  private async replayAfterAdmissionRace(
+    service: ServiceEntity,
+    body: unknown,
+    auth: PaymentAuth,
+    options: GatewayCallOptions,
+    context: CallContext,
+  ): Promise<GatewayCallResult | null> {
+    // Another process may commit/settle between the fast replay lookup and verify.
+    const payment = await this.requests.findByPaymentHash(auth.paymentHash);
+    if (payment) {
+      context.requestId = payment.requestId;
+      return this.paymentReplay(payment, service, body, auth, options);
+    }
+    if (options.idempotencyKey) {
+      const prior = await this.requests.findByIdempotency(
+        this.identity(service, auth, options.idempotencyKey),
+      );
+      if (prior && !isRetryableFailure(prior)) {
+        context.requestId = prior.requestId;
+        if (!this.sameBody(prior, service, body))
+          return this.conflict(prior, 'idempotency_body_conflict');
+        return this.replay(
+          prior,
+          hasResultCapability(prior.resultTokenHash, options.resultToken),
+        );
+      }
+    }
+    return null;
+  }
+
+  private async verifyFresh(
+    payload: PaymentPayload,
+    auth: PaymentAuth,
+    requirements: PaymentRequirements,
+  ): Promise<boolean> {
+    const result = await this.x402Service.verifyPayment(payload, requirements);
+    return result.isValid === true && result.payer === auth.payer;
+  }
+
+  private paymentReplay(
+    row: ServiceRequestEntity,
+    service: ServiceEntity,
+    body: unknown,
+    auth: PaymentAuth,
+    options: GatewayCallOptions,
+  ): GatewayCallResult {
+    if (!this.sameBody(row, service, body))
+      return this.conflict(row, 'payment_request_conflict');
+    if (
+      row.signedAuthDigest !== auth.signedAuthDigest ||
+      (options.idempotencyKey !== undefined &&
+        options.idempotencyKey !== row.idempotencyKey)
+    )
+      return this.conflict(row, 'payment_identity_conflict');
+    return this.replay(
+      row,
+      hasResultCapability(row.resultTokenHash, options.resultToken),
+    );
+  }
+
+  private replay(
+    row: ServiceRequestEntity,
+    authorized: boolean,
+  ): GatewayCallResult {
+    if (!authorized) return this.conflict(row, 'replay_authorization_required');
+    if (this.canReturnResult(row))
+      return {
+        status: row.responseStatusCode!,
+        headers: {
+          'X-Steai-Idempotent-Replay': 'true',
+          ...(row.paymentResponse
+            ? { 'PAYMENT-RESPONSE': row.paymentResponse }
+            : {}),
+        },
+        body: row.responseBody,
+      };
+    if (isRetryableFailure(row)) return this.failedOutcome(row, true);
+    return this.conflict(row, 'request_in_progress');
+  }
+
+  private async currentOutcome(
+    row: ServiceRequestEntity,
+    token: string,
+  ): Promise<GatewayCallResult> {
+    const current = await this.requests.findByRequestId(row.requestId);
+    if (!current) return this.pending(row.requestId);
+    if (this.canReturnResult(current) || isRetryableFailure(current))
+      return this.replay(
+        current,
+        hasResultCapability(current.resultTokenHash, token),
+      );
+    return this.pending(
+      row.requestId,
+      transactionHint({ transaction: current.txHash }),
+    );
+  }
+
+  private async providerFailure(
+    row: ServiceRequestEntity,
+    token: string,
+    status: ServiceRequestStatus,
+    reason: string,
+    providerStatusCode?: number,
+  ): Promise<GatewayCallResult> {
+    const changed = await this.requests.transition(
+      row.requestId,
+      [ServiceRequestStatus.FORWARDED],
+      {
+        status,
+        failureReason: reason,
+        responseStatusCode:
+          status === ServiceRequestStatus.PROVIDER_TIMEOUT ? 504 : 502,
+        ...(Number.isInteger(providerStatusCode) ? { providerStatusCode } : {}),
+      },
+    );
+    return changed
+      ? this.failedOutcome(Object.assign(row, { status }), false)
+      : this.currentOutcome(row, token);
+  }
+
+  private failedOutcome(
+    row: ServiceRequestEntity,
+    replay: boolean,
+  ): GatewayCallResult {
+    return {
+      status: row.status === ServiceRequestStatus.PROVIDER_TIMEOUT ? 504 : 502,
+      headers: replay ? { 'X-Steai-Idempotent-Replay': 'true' } : {},
+      body: {
+        ...this.publicStatus(row),
+        error:
+          row.status === ServiceRequestStatus.PROVIDER_TIMEOUT
+            ? 'Provider request timed out'
+            : 'Request failed without settlement',
+      },
+    };
+  }
+
+  private hasConfirmedPayment(row: ServiceRequestEntity): boolean {
+    try {
+      if (
+        row.status !== ServiceRequestStatus.SETTLED ||
+        row.reconciliationStatus !== ReconciliationStatus.MATCHED ||
+        !row.reconciliationProof
+      )
+        return false;
+      const proof = row.reconciliationProof as TransferProof;
+      const auth = paymentAuthFromRequest(row, proof.auth.contractId);
+      return (
+        !!auth &&
+        row.txHash === proof.txHash &&
+        this.ledger.matchesStoredTransferProof(proof, auth)
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  private canReturnResult(row: ServiceRequestEntity): boolean {
+    return (
+      row.responseStatusCode === 200 &&
+      row.responseBody !== undefined &&
+      this.hasConfirmedPayment(row)
+    );
+  }
+
+  private publicStatus(row: ServiceRequestEntity): GatewayRequestStatusResDto {
+    const txHash = transactionHint({ transaction: row.txHash }) ?? null;
+    const explorer = this.configService.get('stellar.explorerUrl', {
+      infer: true,
+    });
+    return {
+      requestId: row.requestId,
+      status: ServiceRequestStatus[row.status]?.toLowerCase() ?? 'unknown',
+      charged: this.hasConfirmedPayment(row)
+        ? true
+        : isRetryableFailure(row)
+          ? false
+          : 'unknown',
+      txHash,
+      explorerUrl:
+        txHash && explorer
+          ? `${explorer.replace(/\/+$/, '')}/tx/${txHash}`
+          : null,
+    };
+  }
+
+  private pending(requestId: string, txHash?: string): GatewayCallResult {
+    return {
+      status: 202,
+      body: {
+        requestId,
+        status: 'pending',
+        charged: 'unknown',
+        statusUrl: this.statusUrl(requestId),
+        txHash: txHash ?? null,
+      },
+    };
+  }
+
+  private conflict(row: ServiceRequestEntity, code: string): GatewayCallResult {
+    return {
+      status: 409,
+      body: {
+        ...this.publicStatus(row),
+        code,
+        statusUrl: this.statusUrl(row.requestId),
+      },
+    };
+  }
+
+  private sameBody(
+    row: ServiceRequestEntity,
+    service: ServiceEntity,
+    body: unknown,
+  ): boolean {
+    try {
+      assertSameRequestFingerprint(row.requestFingerprint, body);
+      return row.serviceId === service.id;
+    } catch {
+      return false;
+    }
+  }
+
+  private identity(
+    service: ServiceEntity,
+    auth: PaymentAuth,
+    key: string,
+  ): RequestIdentity {
+    return {
+      serviceId: service.id,
+      network: auth.network,
+      payer: auth.payer,
+      idempotencyKey: key,
     };
   }
 
   private async paymentRequired(
+    service: ServiceEntity,
     requirements: PaymentRequirements[],
-    resourceUrl: string,
-    description: string,
     error?: string,
   ): Promise<GatewayCallResult> {
     const paymentRequired = await this.x402Service.createPaymentRequired(
       requirements,
-      resourceUrl,
-      description,
+      `${this.appUrl()}/v1/gateway/services/${encodeURIComponent(service.slug)}/call`,
+      service.name,
       error,
     );
-
     return {
       status: 402,
       headers: {
@@ -253,44 +759,100 @@ export class GatewayService {
     };
   }
 
-  private getResourceUrl(slug: string): string {
-    const appUrl = this.configService.get('app.url', { infer: true }) ?? '';
-    return `${appUrl.replace(/\/+$/, '')}/v1/gateway/services/${encodeURIComponent(slug)}/call`;
+  private statusUrl(requestId: string): string {
+    return `${this.appUrl()}/v1/gateway/requests/${encodeURIComponent(requestId)}`;
   }
-
-  private parseProviderResponse(response: {
-    data: unknown;
-  }): { ok: true; data: unknown } | { ok: false } {
-    if (typeof response.data !== 'string') {
-      return { ok: true, data: response.data };
-    }
-
-    try {
-      return { ok: true, data: JSON.parse(response.data) };
-    } catch {
-      return { ok: false };
-    }
+  private appUrl(): string {
+    return (this.configService.get('app.url', { infer: true }) ?? '').replace(
+      /\/+$/,
+      '',
+    );
   }
-
-  private async markFailed(
-    request: ServiceRequestEntity,
-    status: ServiceRequestStatus,
-    reason: string,
-  ): Promise<void> {
-    request.status = status;
-    request.failureReason = reason.slice(0, 500);
-    await this.requestRepository.save(request);
+  private badRequest(code: string): GatewayCallResult {
+    return { status: 400, body: { code, charged: false } };
+  }
+  private decorate(
+    result: GatewayCallResult,
+    requestId: string,
+    token?: string,
+  ): GatewayCallResult {
+    return {
+      ...result,
+      headers: {
+        ...result.headers,
+        'X-Steai-Request-Id': requestId,
+        'Cache-Control': 'no-store',
+        Pragma: 'no-cache',
+        ...(token ? { [RESULT_TOKEN_HEADER]: token } : {}),
+      },
+    };
   }
 }
 
-function isJsonResponse(
-  headers: Record<string, string | string[] | undefined>,
-): boolean {
-  const contentType = headers['content-type'];
-  const value = Array.isArray(contentType) ? contentType[0] : contentType;
-  return value?.toLowerCase().includes('application/json') === true;
+function isRequestId(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    value,
+  );
 }
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Provider request failed';
+function isProviderTimeout(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT')
+  );
+}
+export function transactionHint(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null || !('transaction' in value))
+    return undefined;
+  return typeof value.transaction === 'string' &&
+    /^[0-9a-f]{64}$/i.test(value.transaction)
+    ? value.transaction.toLowerCase()
+    : undefined;
+}
+function parseProviderJson(
+  response: ProviderForwardResult,
+  maxBytes: number,
+): { ok: true; data: unknown } | { ok: false; reason: string } {
+  const contentType = response.headers['content-type'];
+  const type = (Array.isArray(contentType) ? contentType[0] : contentType)
+    ?.split(';')[0]
+    .trim()
+    .toLowerCase();
+  if (
+    type !== 'application/json' &&
+    !/^application\/[\w.-]+\+json$/.test(type ?? '')
+  )
+    return { ok: false, reason: 'provider_non_json' };
+  try {
+    const raw =
+      typeof response.data === 'string'
+        ? response.data
+        : JSON.stringify(response.data);
+    if (typeof raw !== 'string')
+      return { ok: false, reason: 'provider_invalid_json' };
+    if (Buffer.byteLength(raw, 'utf8') > maxBytes)
+      return { ok: false, reason: 'provider_response_too_large' };
+    const data: unknown = JSON.parse(raw);
+    if (typeof response.data !== 'string') requestFingerprint(response.data); // Reject non-JSON mock/adaptor values rather than silently drop them.
+    return { ok: true, data };
+  } catch {
+    return { ok: false, reason: 'provider_invalid_json' };
+  }
+}
+async function deadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('Chain proof deadline exceeded')),
+          ms,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }

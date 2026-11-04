@@ -34,6 +34,8 @@ export class StellarService {
     this.friendbotUrl = config.friendbotUrl;
     this.rpc = new rpc.Server(config.rpcUrl, {
       allowHttp: config.rpcUrl.startsWith('http://'),
+      // An unbounded RPC request would stall settlement recovery and hold locks.
+      timeout: 15_000,
     });
     this.usdcAsset = new Asset(config.usdcCode, config.usdcIssuer);
     this.usdcContractId =

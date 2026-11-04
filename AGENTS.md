@@ -20,7 +20,7 @@ docker compose -f backend/docker-compose.yml up -d   # Postgres + Redis
 pnpm dev                                             # backend :3000, frontend :3001
 ```
 
-The backend reads env from a local file based on `backend/.env.example`. The frontend validates `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_API_URL` in `frontend/src/env.ts`, so set them for `build` (CI uses `http://localhost:3001` and `http://localhost:3000`). For the end-to-end testnet flow (provider onboarding, x402 paid call, settlement), follow `docs/week-1-runbook.md`.
+The backend reads env from a local file based on `backend/.env.example`. The frontend validates `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_API_URL` in `frontend/src/env.ts`, so set them for `build` (CI uses `http://localhost:3001` and `http://localhost:3000`). For the end-to-end testnet flow (provider onboarding, x402 paid call, settlement), follow `docs/week-1-runbook.md`. For safe retries, recovery, earnings, batch payouts and live evidence, follow `docs/week-2-runbook.md`.
 
 ## Dependencies
 

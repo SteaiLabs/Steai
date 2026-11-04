@@ -5,6 +5,8 @@ import { X402Module } from '@/libs/x402/x402.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GatewayInfoController } from './gateway-info.controller';
+import { GatewayRequestController } from './gateway-request.controller';
+import { GatewayRequestStore } from './gateway-request.store';
 import { GatewayController } from './gateway.controller';
 import { GatewayService } from './gateway.service';
 import { ProviderForwarderService } from './provider-forwarder.service';
@@ -15,7 +17,12 @@ import { ProviderForwarderService } from './provider-forwarder.service';
     StellarModule,
     X402Module,
   ],
-  controllers: [GatewayController, GatewayInfoController],
-  providers: [GatewayService, ProviderForwarderService],
+  controllers: [
+    GatewayController,
+    GatewayInfoController,
+    GatewayRequestController,
+  ],
+  providers: [GatewayService, GatewayRequestStore, ProviderForwarderService],
+  exports: [GatewayRequestStore],
 })
 export class GatewayModule {}

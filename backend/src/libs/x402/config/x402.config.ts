@@ -28,6 +28,23 @@ class EnvironmentVariablesValidator {
   @IsOptional()
   X402_FACILITATOR_API_KEY?: string;
 
+  @IsInt()
+  @Min(1)
+  @Max(2_147_483_647)
+  @IsOptional()
+  X402_FACILITATOR_TIMEOUT_MS?: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(2_147_483_647)
+  @IsOptional()
+  GATEWAY_SETTLE_TIMEOUT_MS?: number;
+
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  GATEWAY_MAX_CONCURRENT_PER_PAYER?: number;
+
   @IsStellarAddress()
   @IsOptional()
   GATEWAY_TREASURY_ADDRESS?: string;
@@ -61,6 +78,9 @@ export default registerAs<X402Config>('x402', () => {
       config.X402_FACILITATOR_URL ||
       'https://channels.openzeppelin.com/x402/testnet',
     facilitatorApiKey: config.X402_FACILITATOR_API_KEY,
+    facilitatorTimeoutMs: config.X402_FACILITATOR_TIMEOUT_MS ?? 30_000,
+    settleTimeoutMs: config.GATEWAY_SETTLE_TIMEOUT_MS ?? 35_000,
+    maxConcurrentPerPayer: config.GATEWAY_MAX_CONCURRENT_PER_PAYER ?? 3,
     gatewayTreasuryAddress: config.GATEWAY_TREASURY_ADDRESS,
     gatewaySigningSecret: config.GATEWAY_SIGNING_SECRET,
     platformFeeBps: config.PLATFORM_FEE_BPS ?? 1_000,

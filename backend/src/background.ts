@@ -8,6 +8,7 @@ async function bootstrap() {
   });
   app.useLogger(app.get(Logger));
   app.flushLogs();
+  app.enableShutdownHooks();
 
   await app.init();
 }

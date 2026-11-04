@@ -28,6 +28,7 @@ describe('StellarService', () => {
     expect(service.rpc.serverURL.toString()).toBe(
       'https://soroban-testnet.stellar.org/',
     );
+    expect(service.rpc.httpClient.defaults.timeout).toBe(15_000);
     expect(service.usdcAsset).toEqual(new Asset('USDC', usdcIssuer));
     expect(service.usdcContractId).toBe(
       new Asset('USDC', usdcIssuer).contractId(Networks.TESTNET),
