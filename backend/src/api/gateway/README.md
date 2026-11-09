@@ -1,5 +1,28 @@
 # Gateway payment and replay contract
 
+## Bazaar discovery
+
+`GET /discovery/resources` is public and version-neutral (no `/v1` prefix).
+It returns the x402 v2 `items`/`pagination` envelope, with `limit` (1–100,
+20 by default), `offset` (0 by default), and optional `type=http`. Other
+transport types return an empty page. Only Active, non-deleted services are
+listed; an unavailable facilitator returns 503 rather than invented payment
+requirements. `accepts` uses the same total price, fee rounding and fee-sponsored
+Stellar Testnet requirements as the paid endpoint.
+
+Gateway 402 JSON and its encoded `PAYMENT-REQUIRED` header both include
+`extensions.bazaar` describing a JSON POST and the provider's stored examples.
+Examples are descriptive, not enforced JSON Schema. Examples larger than 2 KiB
+are replaced with `{}` in discovery metadata to bound HTTP-header size; complete
+formats remain available in `/v1/services/:slug`. Optional `resource.serviceName`
+and `tags` are included only when they satisfy Bazaar's printable-ASCII/32-character
+limits. No provider URL, payout wallet, request input or result capability is added.
+
+Clients echo the declaration in `PaymentPayload.extensions` for compatible
+facilitators to index it. Publishing metadata does **not** guarantee indexing by
+OZ Channels or any third-party Bazaar. This is not a second payment/settlement
+path: admission, forwarding, settlement and replay behavior remain unchanged.
+
 ## Result capability
 
 Signed Stellar authorization becomes **public in the settled transaction**. Its digest and nonce identify a payment; neither authorizes a cached provider result.

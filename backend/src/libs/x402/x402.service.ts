@@ -20,6 +20,7 @@ import {
   type PaymentPayload,
   type PaymentRequired,
   type PaymentRequirements,
+  type ResourceInfo,
   type SettleResponse,
   type VerifyResponse,
 } from '@x402/core/types';
@@ -214,11 +215,19 @@ export class X402Service {
     resourceUrl: string,
     description: string,
     error?: string,
+    extensions?: Record<string, unknown>,
+    metadata: Pick<ResourceInfo, 'serviceName' | 'tags'> = {},
   ): Promise<PaymentRequired> {
     return await this.requireServer().createPaymentRequiredResponse(
       requirements,
-      { url: resourceUrl, description, mimeType: 'application/json' },
+      {
+        url: resourceUrl,
+        description,
+        mimeType: 'application/json',
+        ...metadata,
+      },
       error,
+      extensions,
     );
   }
 

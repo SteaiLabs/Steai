@@ -1,8 +1,33 @@
 import { StringField, UUIDField } from '@/decorators/field.decorators';
+import { ApiProperty } from '@nestjs/swagger';
 import { Exclude, Expose } from 'class-transformer';
+import type { CatalogStats } from '../catalog-stats';
 
 @Exclude()
 export class ServiceCatalogResDto {
+  @StringField()
+  @Expose()
+  network: string;
+
+  @StringField()
+  @Expose()
+  asset: string;
+
+  @StringField()
+  @Expose()
+  updatedAt: string;
+
+  @ApiProperty({
+    type: 'object',
+    properties: {
+      successfulCalls30d: { type: 'integer' },
+      successRate30d: { type: 'number', nullable: true },
+      lastSuccessAt: { type: 'string', nullable: true },
+    },
+  })
+  @Expose()
+  stats: CatalogStats;
+
   @UUIDField()
   @Expose()
   id: string;

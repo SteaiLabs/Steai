@@ -1,9 +1,9 @@
-import { PageOptionsDto } from '@/common/dto/offset-pagination/page-options.dto';
 import { OffsetPaginatedDto } from '@/common/dto/offset-pagination/paginated.dto';
 import { ApiPublic } from '@/decorators/http.decorators';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiParam, ApiTags } from '@nestjs/swagger';
 import { CatalogService } from './catalog.service';
+import { CatalogQueryReqDto } from './dto/catalog-query.req.dto';
 import { ServiceCatalogResDto } from './dto/service-catalog.res.dto';
 
 @ApiTags('services')
@@ -21,7 +21,7 @@ export class CatalogController {
     isPaginated: true,
   })
   async findMany(
-    @Query() reqDto: PageOptionsDto,
+    @Query() reqDto: CatalogQueryReqDto,
   ): Promise<OffsetPaginatedDto<ServiceCatalogResDto>> {
     return await this.catalogService.findMany(reqDto);
   }

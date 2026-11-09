@@ -25,6 +25,10 @@ import type { PaymentAuth } from '@/libs/stellar/payment-auth';
 import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
 import type { TransferProof } from '@/libs/stellar/usdc-ledger.types';
 import {
+  bazaarResourceMetadata,
+  buildBazaarExtension,
+} from '@/libs/x402/bazaar';
+import {
   assertSameRequestFingerprint,
   requestFingerprint,
 } from '@/libs/x402/request-fingerprint';
@@ -748,6 +752,8 @@ export class GatewayService {
       `${this.appUrl()}/v1/gateway/services/${encodeURIComponent(service.slug)}/call`,
       service.name,
       error,
+      buildBazaarExtension(service),
+      bazaarResourceMetadata(service.name, service.category),
     );
     return {
       status: 402,

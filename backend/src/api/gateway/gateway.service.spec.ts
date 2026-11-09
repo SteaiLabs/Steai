@@ -24,6 +24,7 @@ import {
 } from '@/libs/stellar/__fixtures__/payment';
 import { extractTransferAuth } from '@/libs/stellar/payment-auth';
 import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
+import { buildBazaarExtension } from '@/libs/x402/bazaar';
 import { X402Service } from '@/libs/x402/x402.service';
 import { isRetryableFailure } from './gateway-request.state';
 import type { RequestIdentity, Reservation } from './gateway-request.store';
@@ -132,6 +133,9 @@ async function createGateway() {
     userId: randomUUID() as Uuid,
     slug: 'echo',
     name: 'Echo',
+    category: 'test',
+    inputFormat: { message: 'hello' },
+    outputFormat: { echoed: 'hello' },
     status: ServiceStatus.ACTIVE,
     priceAmount: '100000',
     payoutWallet: treasuryKey.publicKey(),
@@ -275,6 +279,17 @@ describe('gateway admission', () => {
     });
     expect(result.headers?.['X-Steai-Request-Id']).toMatch(/^[a-f0-9-]{36}$/);
     expect(result.headers).not.toHaveProperty('X-Steai-Result-Token');
+    expect(h.x402.createPaymentRequired).toHaveBeenCalledWith(
+      [h.fixtures[0].payload.accepted],
+      'http://localhost:3000/v1/gateway/services/echo/call',
+      'Echo',
+      undefined,
+      buildBazaarExtension(h.service),
+      { serviceName: 'Echo', tags: ['test'] },
+    );
+    expect(h.x402.encodePaymentRequired).toHaveBeenCalledWith(result.body);
+    expect(h.x402.verifyPayment).not.toHaveBeenCalled();
+    expect(h.x402.settlePayment).not.toHaveBeenCalled();
     expect(h.provider.forward).not.toHaveBeenCalled();
     expect(h.rows).toHaveLength(0);
   });
