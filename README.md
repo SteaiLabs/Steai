@@ -12,7 +12,8 @@ STEAI là một pnpm workspace monorepo gồm ứng dụng Next.js và API NestJ
 ```text
 backend/     NestJS API, worker và database integration
 frontend/    Next.js web app (Provider Portal, Service Explorer)
-packages/    Shared packages (khi có contract bindings/schema dùng chung)
+packages/provider-kit/   Gateway signing/verification helpers
+packages/wallet-bridge/  Local MCP server + testnet wallet + spending limits
 ```
 
 ## Bắt đầu
@@ -40,6 +41,24 @@ Chạy Postgres và Redis local:
 ```bash
 docker compose -f backend/docker-compose.yml up -d
 ```
+
+## Week 3: Agent discovery
+
+- Service Explorer: [http://localhost:3001/services](http://localhost:3001/services)
+- Agent guide: [http://localhost:3001/docs/agents](http://localhost:3001/docs/agents)
+- OpenAPI catalog: [http://localhost:3000/v1/catalog/openapi.json](http://localhost:3000/v1/catalog/openapi.json)
+- x402 Bazaar: [http://localhost:3000/discovery/resources](http://localhost:3000/discovery/resources)
+
+Build bridge một lần, sau đó khởi tạo bằng một lệnh (chỉ Stellar Testnet):
+
+```sh
+pnpm --filter @steai/wallet-bridge build
+pnpm --filter @steai/wallet-bridge exec node dist/cli.js init --gateway http://localhost:3000 --client print
+```
+
+Lệnh init tạo ví/trustline và in cấu hình Claude Desktop / Cursor; USDC được nạp thủ công qua Circle faucet. Dùng `--client claude` hoặc `--client cursor` khi muốn ghi cấu hình ứng dụng. Secret chỉ nằm trong file private, không nằm trong MCP config. Package **chưa publish npm**.
+
+Xem [Week 3 runbook](docs/week-3-runbook.md) và [wallet bridge README](packages/wallet-bridge/README.md) để cấu hình ngân sách, danh mục cho phép và khôi phục pending payment. Không gọi lại bằng yêu cầu mới khi kết quả thanh toán chưa rõ.
 
 ## Dependency và workspace
 
