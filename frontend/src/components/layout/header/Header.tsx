@@ -29,6 +29,12 @@ export const Header = () => {
           className="hidden items-center gap-1 md:ml-auto md:flex"
         >
           <Button asChild variant="ghost">
+            <Link href={routes.services}>Explorer</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href={routes.agentsGuide}>For agents</Link>
+          </Button>
+          <Button asChild variant="ghost">
             <Link href={routes.dashboard.services}>Provider Portal</Link>
           </Button>
           <Button asChild variant="ghost">
@@ -55,6 +61,12 @@ export const Header = () => {
             <DropdownMenuContent align="end" className="w-48 md:hidden">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Navigation</DropdownMenuLabel>
+                <DropdownMenuItem asChild>
+                  <Link href={routes.services}>Explorer</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={routes.agentsGuide}>For agents</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href={routes.dashboard.services}>Provider Portal</Link>
                 </DropdownMenuItem>

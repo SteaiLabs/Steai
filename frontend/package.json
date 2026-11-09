@@ -5,7 +5,7 @@
   "description": "STEAI Provider Portal — list and manage paid AI APIs on Stellar Testnet.",
   "author": "STEAI",
   "scripts": {
-    "dev": "next dev --port 3001",
+    "dev": "next dev --port 3005",
     "build": "next build",
     "start": "next start",
     "analyze": "cross-env ANALYZE=true next build --webpack && open .next/analyze/nodejs.html",

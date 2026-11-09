@@ -87,6 +87,16 @@ export function ProviderServiceCard({ service }: { service: ProviderService }) {
           <Button asChild size="sm" variant="outline">
             <Link href={routes.dashboard.service(service.id)}>Edit</Link>
           </Button>
+          {active && (
+            <Button asChild size="sm" variant="outline">
+              <Link
+                href={routes.service(service.slug)}
+                aria-label={`View ${service.name} in Explorer`}
+              >
+                View in Explorer
+              </Link>
+            </Button>
+          )}
           {service.status === 0 && (
             <Button
               size="sm"

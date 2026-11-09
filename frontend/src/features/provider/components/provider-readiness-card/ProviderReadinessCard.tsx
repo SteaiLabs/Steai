@@ -13,41 +13,58 @@ import {
 import { useAccountStatus } from "@/features/wallet/hooks/use-account-status";
 
 export function ProviderReadinessCard() {
-  const { data: user } = useCurrentUser();
-  const wallet = useAccountStatus(user?.walletAddress ?? "");
+  const user = useCurrentUser();
+  const walletAddress = user.data?.walletAddress ?? "";
+  const wallet = useAccountStatus(walletAddress);
   const domains = useProviderDomains();
   const services = useProviderServices();
-  const status = (pending: boolean, error: boolean, ready: boolean) =>
-    pending
-      ? "Checking…"
-      : error
-        ? "Unavailable — open this step to retry"
-        : ready
-          ? "Ready"
-          : "Action needed";
+  const verifiedDomains = domains.data?.data.filter((domain) => domain.status === 1).length ?? 0;
+  const activeServices = services.data?.data.filter((service) => service.status === 1).length ?? 0;
+  const status = (pending: boolean, error: boolean, value: string) =>
+    error ? "Unavailable — open this step to retry" : pending ? "Checking…" : value;
   const checks = [
     {
-      title: "1. Connected wallet can receive USDC",
+      title: "1. Wallet ready",
       href: routes.dashboard.wallet,
-      value: status(wallet.isPending, wallet.isError, wallet.data?.canReceiveUsdc ?? false)
+      value: status(
+        user.isPending || (Boolean(walletAddress) && wallet.isPending),
+        user.isError || (Boolean(walletAddress) && wallet.isError),
+        walletAddress && wallet.data?.canReceiveUsdc
+          ? "Connected wallet can receive USDC"
+          : "Action needed — prepare your connected wallet"
+      ),
+      description:
+        "Applies to your connected wallet only. Custom payout wallets must also be ready."
     },
     {
-      title: "2. Verified provider domain",
+      title: "2. Domain verified",
       href: routes.dashboard.services + "#domains",
       value: status(
         domains.isPending,
         domains.isError,
-        domains.data?.data.some((domain) => domain.status === 1) ?? false
-      )
+        `${verifiedDomains} of ${domains.data?.data.length ?? 0} loaded domains verified`
+      ),
+      description: "Verify at least one domain for your service endpoint."
     },
     {
-      title: "3. Published service",
+      title: "3. Service published",
       href: routes.dashboard.services + "#services",
       value: status(
         services.isPending,
         services.isError,
-        services.data?.data.some((service) => service.status === 1) ?? false
-      )
+        `${activeServices} of ${services.data?.data.length ?? 0} loaded services active`
+      ),
+      description: "Publish at least one service to appear in the Explorer."
+    },
+    {
+      title: "4. Earnings",
+      href: routes.dashboard.earnings,
+      value: status(
+        services.isPending,
+        services.isError,
+        activeServices > 0 ? "Available to review" : "Available once a service is published"
+      ),
+      description: "Review balances and payouts. Publishing does not mean a payout is complete."
     }
   ];
   return (
@@ -56,13 +73,20 @@ export function ProviderReadinessCard() {
         <CardTitle>Setup checklist</CardTitle>
       </CardHeader>
       <CardContent>
-        <ol className="grid gap-3 lg:grid-cols-3">
+        <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {checks.map((check) => (
-            <li key={check.title} className="rounded-lg border p-3">
-              <Link className="text-sm font-medium hover:underline" href={check.href}>
+            <li key={check.title} className="min-w-0 rounded-lg border p-3">
+              <Link
+                className="text-sm font-medium hover:underline"
+                href={check.href}
+                aria-label={check.title}
+              >
                 {check.title}
               </Link>
-              <p className="mt-1 text-sm text-muted-foreground">{check.value}</p>
+              <p className="mt-1 text-sm" role="status">
+                {check.value}
+              </p>
+              <p className="mt-2 text-xs text-muted-foreground">{check.description}</p>
             </li>
           ))}
         </ol>

@@ -2,6 +2,9 @@ export const routes = {
   home: "/",
   howItWorks: "/#how-it-works",
   signIn: "/sign-in",
+  services: "/services",
+  agentsGuide: "/docs/agents",
+  service: (slug: string) => `/services/${encodeURIComponent(slug)}`,
   dashboard: {
     me: "/dashboard/me",
     wallet: "/dashboard/wallet",

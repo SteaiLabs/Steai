@@ -28,7 +28,7 @@ export function Hero() {
           </Link>
         </Button>
         <Button asChild variant="outline" size="lg">
-          <Link href={routes.howItWorks}>How it works</Link>
+          <Link href={routes.services}>Explore services</Link>
         </Button>
       </div>
     </section>
