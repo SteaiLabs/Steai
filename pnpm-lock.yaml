@@ -611,6 +611,37 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  packages/wallet-bridge:
+    dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(supports-color@8.1.1)(zod@4.6.7)
+      '@stellar/stellar-sdk':
+        specifier: 'catalog:'
+        version: 17.4.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@x402/core':
+        specifier: 2.29.0
+        version: 2.29.0
+      '@x402/fetch':
+        specifier: 2.29.0
+        version: 2.29.0
+      '@x402/stellar':
+        specifier: 2.29.0
+        version: 2.29.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      prettier:
+        specifier: 'catalog:'
+        version: 3.9.10
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
 packages:
 
   '@adraffy/ens-normalize@1.11.1':
