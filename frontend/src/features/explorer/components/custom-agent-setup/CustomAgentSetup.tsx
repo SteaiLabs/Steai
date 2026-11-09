@@ -3,7 +3,7 @@ import { customAgentCode } from "@/features/explorer/helpers/agent-setup";
 
 export function CustomAgentSetup({ gateway, slug }: { gateway: string; slug: string }) {
   return (
-    <div className="space-y-5 text-sm">
+    <div className="space-y-5 text-sm leading-relaxed [&_strong]:text-foreground [&>p]:text-muted-foreground">
       <p>
         Node.js TypeScript example using @x402/fetch and @x402/stellar, matching the repository’s
         backend pay-service client. Run in your own agent project with compatible dependencies,

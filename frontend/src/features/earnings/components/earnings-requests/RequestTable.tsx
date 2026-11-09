@@ -23,15 +23,15 @@ export function RequestTable({ requests }: { requests: EarningsRequest[] }): Rea
       role="region"
       aria-label="Request history table"
       tabIndex={0}
-      className="max-w-full overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:ring-ring [&>div]:overflow-visible"
+      className="max-w-full overflow-x-auto rounded-xl border border-border/80 bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&>div]:overflow-visible"
     >
-      <Table className="min-w-[64rem] table-fixed">
+      <Table className="min-w-[64rem] table-fixed leading-relaxed">
         <TableCaption className="sr-only">
           Provider requests, newest first. Amounts are request snapshots, not proof of settlement or
           payout.
         </TableCaption>
-        <TableHeader>
-          <TableRow>
+        <TableHeader className="bg-muted/70">
+          <TableRow className="hover:bg-transparent">
             <TableHead scope="col">Service / request</TableHead>
             <TableHead scope="col">Amounts (USDC)</TableHead>
             <TableHead scope="col">Status</TableHead>
@@ -41,15 +41,17 @@ export function RequestTable({ requests }: { requests: EarningsRequest[] }): Rea
         </TableHeader>
         <TableBody>
           {requests.map((request) => (
-            <TableRow key={request.id}>
+            <TableRow key={request.id} className="hover:bg-secondary/40">
               <TableCell className="space-y-2 align-top break-words whitespace-normal">
-                <p className="font-medium">{request.serviceName ?? "Service unavailable"}</p>
+                <p className="font-semibold">{request.serviceName ?? "Service unavailable"}</p>
                 <p className="font-mono text-xs break-all">{request.requestId}</p>
               </TableCell>
               <TableCell className="space-y-2 align-top whitespace-normal">
                 <p>
                   Provider:{" "}
-                  <span className="font-mono break-all tabular-nums">{request.providerAmount}</span>
+                  <span className="font-mono font-semibold break-all text-brand-link tabular-nums">
+                    {request.providerAmount}
+                  </span>
                 </p>
                 <p className="text-muted-foreground">
                   Fee: <span className="font-mono break-all tabular-nums">{request.feeAmount}</span>
@@ -60,7 +62,7 @@ export function RequestTable({ requests }: { requests: EarningsRequest[] }): Rea
                 </p>
               </TableCell>
               <TableCell className="space-y-2 align-top whitespace-normal">
-                <Badge variant="outline">
+                <Badge variant="outline" className="bg-secondary/40">
                   {earningsStatusLabel("earnings", request.earningsStatus)}
                 </Badge>
                 <p>Request: {earningsStatusLabel("request", request.status)}</p>
@@ -83,7 +85,7 @@ export function RequestTable({ requests }: { requests: EarningsRequest[] }): Rea
                   network="stellar:testnet"
                   label="Collection lookup"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="border-l-2 border-lavender pl-2 text-xs text-muted-foreground">
                   Collection hash or lookup hint, not a provider payout.
                 </p>
                 {request.payoutId && (

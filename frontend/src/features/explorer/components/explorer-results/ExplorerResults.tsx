@@ -1,5 +1,6 @@
 "use client";
 
+import { StarGlyph } from "@/components/shared";
 import { Button } from "@/ui";
 import { ExplorerLoading } from "@/features/explorer/components/explorer-loading/ExplorerLoading";
 import { ServiceCard } from "@/features/explorer/components/service-card/ServiceCard";
@@ -21,7 +22,7 @@ export function ExplorerResults({ input, disabled, onPage, onClear }: Props) {
   if (services.isPending) return <ExplorerLoading />;
   if (services.isError) {
     return (
-      <section role="alert" className="rounded-xl border p-6">
+      <section role="alert" className="rounded-2xl border bg-card p-6">
         <h2 className="font-semibold">Could not load services</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The catalog is temporarily unavailable. Please try again.
@@ -56,7 +57,8 @@ export function ExplorerResults({ input, disabled, onPage, onClear }: Props) {
         {services.isFetching ? " · Updating…" : ""}
       </p>
       {data.length === 0 ? (
-        <div className="rounded-xl border p-8 text-center">
+        <div className="rounded-2xl border border-dashed bg-card p-12 text-center">
+          <StarGlyph className="mx-auto mb-4 size-10" />
           <h2 className="font-semibold">
             {outOfRange
               ? "This page has no services"
@@ -87,7 +89,7 @@ export function ExplorerResults({ input, disabled, onPage, onClear }: Props) {
           ) : null}
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((service) => (
             <li key={service.id} className="min-w-0">
               <ServiceCard service={service} />
@@ -98,7 +100,7 @@ export function ExplorerResults({ input, disabled, onPage, onClear }: Props) {
       {totalPages > 1 && !outOfRange && (
         <nav
           aria-label="Service pagination"
-          className="flex flex-wrap items-center justify-between gap-3"
+          className="flex flex-wrap items-center justify-between gap-3 border-t pt-6"
         >
           <Button
             variant="outline"

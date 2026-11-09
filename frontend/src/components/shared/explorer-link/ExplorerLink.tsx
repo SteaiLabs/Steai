@@ -26,7 +26,7 @@ export const ExplorerLink = ({
     target="_blank"
     rel="noopener noreferrer"
     aria-label={ariaLabel ?? id}
-    className={cn("text-primary underline-offset-4 hover:underline", className)}
+    className={cn("text-brand-link underline-offset-4 hover:underline", className)}
   >
     {children ?? id}
   </a>

@@ -6,7 +6,7 @@ export function AgentGuideSetup({ gateway }: { gateway: string }) {
     <section
       id="setup"
       aria-labelledby="setup-title"
-      className="scroll-mt-24 space-y-5 rounded-xl border p-5 sm:p-8"
+      className="min-w-0 scroll-mt-28 space-y-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-8 [&_dd]:mt-2 [&_dd]:text-muted-foreground [&_dt]:text-brand-link [&>p]:text-muted-foreground"
     >
       <h2 id="setup-title" className="text-2xl font-semibold">
         1. Set up a local wallet bridge
@@ -39,7 +39,7 @@ export function AgentGuideSetup({ gateway }: { gateway: string }) {
       <p>
         These commands explicitly opt in to writing client configuration. To preview without
         writing, replace the client value with <code>print</code>. Unrelated settings are preserved,
-        changed files get timestamped backups, and conflicting STEAI entries are refused. Restart
+        changed files get timestamped backups, and conflicting Steai entries are refused. Restart
         your client afterwards. Live Claude Desktop/Cursor interoperability has not yet been
         verified.
       </p>

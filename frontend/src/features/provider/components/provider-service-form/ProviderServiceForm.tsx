@@ -13,6 +13,7 @@ import { routes } from "@/config/routes";
 
 import { toAppError } from "@/lib/app-error";
 
+import { PageHeader, StarGlyph } from "@/components/shared";
 import {
   Badge,
   Button,
@@ -116,28 +117,28 @@ export function ProviderServiceForm(props: Props) {
 
   return (
     <section className="mx-auto max-w-4xl space-y-6">
-      <Link href={routes.dashboard.services} className="text-sm text-primary hover:underline">
+      <Link
+        href={routes.dashboard.services}
+        className="inline-flex text-sm font-medium text-brand-link underline-offset-4 hover:underline"
+      >
         ← Back to services
       </Link>
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {service ? "Edit service" : "New service"}
-          </h1>
-          {service && (
-            <Badge variant={service.status === 1 ? "default" : "secondary"}>
+      <PageHeader
+        title={service ? "Edit service" : "New service"}
+        description="Saving creates a draft. Publish it when you're ready to accept paid calls."
+        className="rounded-2xl border bg-card bg-hero-glow p-6 sm:p-8"
+        actions={
+          service && (
+            <Badge variant={service.status === 1 ? "brand" : "secondary"}>
               {service.status === 1 ? "Active" : service.status === 2 ? "Paused" : "Draft"}
             </Badge>
-          )}
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Saving creates a draft. Publish it when you&apos;re ready to accept paid calls.
-        </p>
-      </div>
+          )
+        }
+      />
       {service?.status === 1 && (
         <p
           role="note"
-          className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200"
+          className="rounded-xl border border-star/40 bg-star-soft p-5 text-sm leading-relaxed text-star-foreground"
         >
           Saving moves this Active service back to Draft and stops paid calls until you publish
           again.
@@ -148,8 +149,13 @@ export function ProviderServiceForm(props: Props) {
           <fieldset disabled={isSubmitting} className="min-w-0 space-y-6 disabled:opacity-70">
             <legend className="sr-only">Service configuration</legend>
             <Card>
-              <CardHeader>
-                <CardTitle>Basics</CardTitle>
+              <CardHeader className="border-b">
+                <CardTitle>
+                  <h2 className="flex items-center gap-3 text-lg tracking-tight">
+                    <StarGlyph />
+                    Basics
+                  </h2>
+                </CardTitle>
               </CardHeader>
               <CardContent className="grid gap-5 sm:grid-cols-2">
                 <ServiceInput
@@ -206,8 +212,13 @@ export function ProviderServiceForm(props: Props) {
               </CardContent>
             </Card>
             <Card>
-              <CardHeader>
-                <CardTitle>Endpoint</CardTitle>
+              <CardHeader className="border-b">
+                <CardTitle>
+                  <h2 className="flex items-center gap-3 text-lg tracking-tight">
+                    <StarGlyph />
+                    Endpoint
+                  </h2>
+                </CardTitle>
               </CardHeader>
               <CardContent className="grid gap-5 sm:grid-cols-2">
                 <ServiceInput
@@ -226,8 +237,13 @@ export function ProviderServiceForm(props: Props) {
               </CardContent>
             </Card>
             <Card>
-              <CardHeader>
-                <CardTitle>Pricing & payout</CardTitle>
+              <CardHeader className="border-b">
+                <CardTitle>
+                  <h2 className="flex items-center gap-3 text-lg tracking-tight">
+                    <StarGlyph />
+                    Pricing & payout
+                  </h2>
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-5">
                 <ServiceInput
@@ -261,7 +277,7 @@ export function ProviderServiceForm(props: Props) {
                   </Button>
                   <Link
                     href={routes.dashboard.wallet}
-                    className="text-sm text-primary hover:underline"
+                    className="text-sm font-medium text-brand-link underline-offset-4 hover:underline"
                   >
                     Check my wallet
                   </Link>
@@ -269,8 +285,13 @@ export function ProviderServiceForm(props: Props) {
               </CardContent>
             </Card>
             <Card>
-              <CardHeader>
-                <CardTitle>Request / response format</CardTitle>
+              <CardHeader className="border-b">
+                <CardTitle>
+                  <h2 className="flex items-center gap-3 text-lg tracking-tight">
+                    <StarGlyph />
+                    Request / response format
+                  </h2>
+                </CardTitle>
               </CardHeader>
               <CardContent className="grid gap-6 md:grid-cols-2">
                 <JsonFormatField name="inputFormat" label="Input format (JSON)" />
@@ -279,11 +300,14 @@ export function ProviderServiceForm(props: Props) {
             </Card>
           </fieldset>
           {errors.root?.message && (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+            >
               {errors.root.message}
             </p>
           )}
-          <div className="flex flex-wrap justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3 rounded-2xl border bg-card p-4 sm:p-5">
             <Button
               type="button"
               variant="outline"
@@ -292,7 +316,11 @@ export function ProviderServiceForm(props: Props) {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting || (props.mode === "edit" && !isDirty)}>
+            <Button
+              type="submit"
+              variant="star"
+              disabled={isSubmitting || (props.mode === "edit" && !isDirty)}
+            >
               {isSubmitting && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
               {service ? "Save draft" : "Create draft"}
             </Button>
@@ -354,11 +382,14 @@ function PricePreview() {
     );
   const preview = previewPrice(price.trim(), gateway.data.platformFeeBps);
   return (
-    <div aria-live="polite" className="rounded-lg bg-muted p-3 text-sm">
+    <div
+      aria-live="polite"
+      className="rounded-xl border border-lavender/40 bg-secondary/50 p-5 text-sm leading-relaxed break-words tabular-nums"
+    >
       {preview ? (
         <p>
-          Agent pays <strong>{preview.total} USDC</strong> = {preview.price} + {preview.fee} fee (
-          {gateway.data.platformFeeBps / 100}%)
+          Agent pays <strong className="font-semibold text-brand-link">{preview.total} USDC</strong>{" "}
+          = {preview.price} + {preview.fee} fee ({gateway.data.platformFeeBps / 100}%)
         </p>
       ) : (
         <p>Enter a valid price to preview the total.</p>

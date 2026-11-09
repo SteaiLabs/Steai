@@ -2,6 +2,7 @@
 
 import type { ReactElement } from "react";
 
+import { PageHeader, StarGlyph } from "@/components/shared";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/ui";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import { WalletAccountSummary } from "@/features/wallet/components/wallet-account-summary/WalletAccountSummary";
@@ -20,17 +21,33 @@ export function WalletStatusCard(): ReactElement | null {
   const isAccountPending = Boolean(address) && accountQuery.isPending;
 
   if (userQuery.isPending || networkQuery.isPending || isAccountPending) {
-    return <div className="h-[32rem] animate-pulse rounded-2xl bg-muted" aria-hidden="true" />;
+    return (
+      <div className="mx-auto max-w-6xl space-y-8 motion-safe:animate-pulse" aria-hidden="true">
+        <div className="h-24 max-w-md rounded-2xl bg-muted" />
+        <div className="space-y-6 rounded-2xl border bg-card p-4 sm:p-6">
+          <div className="h-16 rounded-xl bg-secondary" />
+          <div className="h-24 rounded-xl bg-muted" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="h-36 rounded-2xl bg-secondary" />
+            <div className="h-36 rounded-2xl bg-secondary" />
+          </div>
+          <div className="h-24 rounded-xl bg-muted" />
+        </div>
+      </div>
+    );
   }
 
   const queryError = userQuery.error ?? networkQuery.error ?? accountQuery.error;
 
   if (queryError) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Wallet</CardTitle>
-          <CardDescription>{getErrorMessage(queryError)}</CardDescription>
+      <Card className="mx-auto max-w-6xl border-destructive/20">
+        <CardHeader className="gap-3">
+          <StarGlyph className="size-8" />
+          <CardTitle className="text-xl">Wallet</CardTitle>
+          <CardDescription className="leading-relaxed text-destructive">
+            {getErrorMessage(queryError)}
+          </CardDescription>
         </CardHeader>
       </Card>
     );
@@ -45,13 +62,10 @@ export function WalletStatusCard(): ReactElement | null {
   }
 
   return (
-    <section className="space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Wallet</h1>
-        <p className="text-sm text-muted-foreground">Your Stellar account and USDC balance.</p>
-      </div>
+    <section className="mx-auto max-w-6xl min-w-0 space-y-8">
+      <PageHeader title="Wallet" description="Your Stellar account and USDC balance." />
 
-      <Card>
+      <Card className="bg-hero-glow">
         <WalletAccountSummary
           account={account}
           address={user.walletAddress}

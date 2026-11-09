@@ -6,11 +6,11 @@ export interface SocialLinks {
 
 export interface SiteConfig {
   name: string;
+  tagline: string;
   description: string;
   url: string;
   author: string;
   locale: string;
-  themeColor: string;
   keywords: string[];
   social?: SocialLinks;
   ogImage?: string;

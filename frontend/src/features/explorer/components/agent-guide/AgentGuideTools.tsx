@@ -5,7 +5,7 @@ export function AgentGuideTools() {
     <section
       id="tools"
       aria-labelledby="tools-title"
-      className="scroll-mt-24 space-y-5 rounded-xl border p-5 sm:p-8"
+      className="min-w-0 scroll-mt-28 space-y-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-8 [&_dd]:mt-2 [&_dd]:text-muted-foreground [&_dt]:text-brand-link [&>p]:text-muted-foreground"
     >
       <h2 id="tools-title" className="text-2xl font-semibold">
         2. Discover, inspect, then call

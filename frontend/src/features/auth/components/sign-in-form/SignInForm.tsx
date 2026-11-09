@@ -46,10 +46,14 @@ export function SignInForm() {
   };
 
   return (
-    <Card className="w-full max-w-[400px] border-border/80 shadow-sm">
+    <Card className="w-full gap-8 border-0 bg-transparent shadow-none">
       <CardHeader className="space-y-2">
-        <CardTitle className="text-2xl">Sign In</CardTitle>
-        <CardDescription>Connect your Stellar wallet to access the dashboard.</CardDescription>
+        <CardTitle role="heading" aria-level={1} className="text-3xl tracking-tight">
+          Sign In
+        </CardTitle>
+        <CardDescription className="leading-relaxed">
+          Connect your Stellar wallet to access the dashboard.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <WalletSignInButton disabled={isPending} onClick={onWalletSignIn} />

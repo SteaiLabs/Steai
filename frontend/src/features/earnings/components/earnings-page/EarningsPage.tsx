@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 
 import { useAuthStore } from "@/stores/auth.store";
 
+import { PageHeader, StarGlyph } from "@/components/shared";
 import { EarningsPayouts } from "@/features/earnings/components/earnings-payouts/EarningsPayouts";
 import { EarningsRequests } from "@/features/earnings/components/earnings-requests/EarningsRequests";
 import { EarningsSummary } from "@/features/earnings/components/earnings-summary/EarningsSummary";
@@ -13,22 +14,27 @@ export function EarningsPage(): ReactElement {
     state.hasHydrated && !state.hasLoggedOut ? state.session?.userId : undefined
   );
   return (
-    <section className="mx-auto max-w-6xl min-w-0 space-y-6">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-primary">Provider portal · Stellar Testnet</p>
-        <h1 className="text-3xl font-semibold tracking-tight">Earnings</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Review your provider balances, payout attempts, and request history.
-        </p>
-      </header>
+    <section className="mx-auto max-w-6xl min-w-0 space-y-8">
+      <PageHeader
+        eyebrow="Provider portal · Stellar Testnet"
+        title="Earnings"
+        description="Review your provider balances, payout attempts, and request history."
+      />
       {ownerId ? (
-        <div key={ownerId} className="min-w-0 space-y-6">
+        <div key={ownerId} className="min-w-0 space-y-8">
           <EarningsSummary ownerId={ownerId} />
           <EarningsPayouts ownerId={ownerId} />
           <EarningsRequests ownerId={ownerId} />
         </div>
       ) : (
-        <p role="status">Sign in to view your earnings.</p>
+        <div className="flex min-h-56 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed bg-card bg-hero-glow p-8 text-center">
+          <span className="rounded-2xl bg-secondary p-4">
+            <StarGlyph className="size-8" />
+          </span>
+          <p role="status" className="text-sm text-muted-foreground">
+            Sign in to view your earnings.
+          </p>
+        </div>
       )}
     </section>
   );

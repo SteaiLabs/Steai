@@ -2,6 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 
+import { StarGlyph } from "@/components/shared";
 import { EarningsPagination } from "@/features/earnings/components/earnings-pagination/EarningsPagination";
 import { EarningsPanel } from "@/features/earnings/components/earnings-panel/EarningsPanel";
 import { PayoutTable } from "@/features/earnings/components/earnings-payouts/PayoutTable";
@@ -23,11 +24,16 @@ export function EarningsPayouts({ ownerId }: { ownerId: string }): ReactElement 
       {query.data && (
         <>
           {query.data.data.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-              {query.data.pagination.totalRecords === 0
-                ? "No payouts recorded yet."
-                : "No payouts on this page. Use Previous to return to earlier pages."}
-            </p>
+            <div className="flex min-h-48 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed bg-hero-glow p-8 text-center">
+              <span className="rounded-2xl bg-secondary p-3">
+                <StarGlyph className="size-7" />
+              </span>
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+                {query.data.pagination.totalRecords === 0
+                  ? "No payouts recorded yet."
+                  : "No payouts on this page. Use Previous to return to earlier pages."}
+              </p>
+            </div>
           ) : (
             <PayoutTable payouts={query.data.data} />
           )}

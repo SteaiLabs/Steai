@@ -67,7 +67,7 @@ export function UserMenu({ variant = "default" }: UserMenuProps) {
             className="size-11 rounded-full"
             aria-label="Open account menu"
           >
-            <CircleUserRound className="size-5 text-muted-foreground" aria-hidden="true" />
+            <CircleUserRound className="size-5 text-brand-link" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-40">
@@ -95,7 +95,7 @@ export function UserMenu({ variant = "default" }: UserMenuProps) {
     <span>{initials}</span>
   );
   const avatarContent = (
-    <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-sm font-semibold text-primary">
+    <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full bg-secondary text-sm font-semibold text-brand-link">
       {avatar}
     </span>
   );
@@ -113,9 +113,11 @@ export function UserMenu({ variant = "default" }: UserMenuProps) {
             {avatarContent}
           </Button>
         ) : (
-          <Button variant="outline" className="h-11 gap-3 px-3">
+          <Button variant="outline" className="h-11 gap-3 px-3" aria-label="Open account menu">
             {avatarContent}
-            <span className="max-w-32 truncate text-left text-sm font-medium">{displayName}</span>
+            <span className="hidden max-w-32 truncate text-left text-sm font-medium sm:inline">
+              {displayName}
+            </span>
           </Button>
         )}
       </DropdownMenuTrigger>

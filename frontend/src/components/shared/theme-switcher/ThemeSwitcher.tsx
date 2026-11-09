@@ -8,15 +8,21 @@ import { useTheme } from "next-themes";
 import { Button } from "@/ui";
 
 export const ThemeSwitcher = () => {
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  }, [setTheme, theme]);
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
+  }, [setTheme, resolvedTheme]);
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 md:flex-row">
-      <Button variant="outline" size="icon" onClick={toggleTheme}>
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        className="size-11 rounded-full text-brand-link"
+        onClick={toggleTheme}
+        aria-label="Toggle theme"
+      >
         <SunIcon className="hidden [html.dark_&]:block" />
         <MoonIcon className="hidden [html.light_&]:block" />
         <span className="sr-only">Toggle theme</span>

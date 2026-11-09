@@ -40,11 +40,18 @@ export function AgentSetup({ gateway, slug }: { gateway: string; slug: string })
   }
 
   return (
-    <section className="min-w-0 space-y-5" aria-labelledby={`${id}-title`}>
+    <section
+      className="min-w-0 space-y-6 rounded-2xl border bg-card p-5 sm:p-8"
+      aria-labelledby={`${id}-title`}
+    >
       <h2 id={`${id}-title`} className="text-2xl font-semibold">
         Connect your agent
       </h2>
-      <div role="tablist" aria-label="Agent setup" className="flex flex-wrap gap-2 border-b pb-3">
+      <div
+        role="tablist"
+        aria-label="Agent setup"
+        className="flex flex-wrap gap-2 rounded-xl bg-muted p-1.5"
+      >
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -60,7 +67,7 @@ export function AgentSetup({ gateway, slug }: { gateway: string; slug: string })
             onClick={() => setActive(tab.id)}
             onKeyDown={(event) => onKeyDown(event, tab.id)}
             className={cn(
-              "rounded-md px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              "rounded-lg px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               active === tab.id
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-muted-foreground hover:text-foreground"

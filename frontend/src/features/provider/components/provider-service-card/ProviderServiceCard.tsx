@@ -10,7 +10,7 @@ import { routes } from "@/config/routes";
 import { toAppError } from "@/lib/app-error";
 import { formatAddress } from "@/lib/format-address";
 
-import { ExplorerLink } from "@/components/shared";
+import { ExplorerLink, StarGlyph } from "@/components/shared";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/ui";
 import { copyText } from "@/features/provider/helpers/copy-text";
 import { usePublishProviderService } from "@/features/provider/hooks/use-provider-services";
@@ -24,53 +24,67 @@ export function ProviderServiceCard({ service }: { service: ProviderService }) {
   const { callUrl } = service;
   const active = service.status === 1;
   return (
-    <Card className="min-w-0">
+    <Card className="min-w-0 transition-colors hover:border-lavender/70">
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <CardTitle className="break-words">{service.name}</CardTitle>
+            <CardTitle>
+              <h3 className="text-lg leading-snug tracking-tight break-words">{service.name}</h3>
+            </CardTitle>
             <p className="mt-1 font-mono text-xs break-all text-muted-foreground">
               /{service.slug}
             </p>
           </div>
-          <Badge variant={active ? "default" : "secondary"}>
+          <Badge variant={active ? "brand" : "secondary"}>
             {statusLabels[service.status] ?? "Unknown"}
           </Badge>
         </div>
-        {service.category && <p className="text-sm text-muted-foreground">{service.category}</p>}
+        {service.category && (
+          <Badge variant="outline" className="w-fit max-w-full break-all text-muted-foreground">
+            {service.category}
+          </Badge>
+        )}
         {service.description && (
-          <p className="line-clamp-2 text-sm text-muted-foreground">{service.description}</p>
+          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {service.description}
+          </p>
         )}
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5">
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <dt className="text-muted-foreground">Price + platform fee = agent total</dt>
-            <dd>
-              {service.price} + {service.fee} = <strong>{service.totalPrice} USDC</strong>
+          <div className="min-w-0 space-y-2 rounded-xl border border-lavender/40 bg-secondary/50 p-4 sm:col-span-2">
+            <dt className="flex items-center gap-2 text-xs text-muted-foreground">
+              <StarGlyph className="size-3.5" />
+              Price + platform fee = agent total
+            </dt>
+            <dd className="text-base leading-relaxed break-words tabular-nums">
+              {service.price} + {service.fee} ={" "}
+              <strong className="font-semibold text-brand-link">{service.totalPrice} USDC</strong>
             </dd>
           </div>
-          <div className="min-w-0 sm:col-span-2">
-            <dt className="text-muted-foreground">Endpoint (POST)</dt>
-            <dd className="font-mono text-xs break-all">{service.endpointUrl}</dd>
+          <div className="min-w-0 space-y-2 rounded-xl bg-muted/50 p-4 sm:col-span-2">
+            <dt className="text-xs text-muted-foreground">Endpoint (POST)</dt>
+            <dd className="font-mono text-xs leading-relaxed break-all">{service.endpointUrl}</dd>
           </div>
-          <div>
-            <dt className="text-muted-foreground">Timeout</dt>
-            <dd>{service.timeoutMs} ms</dd>
+          <div className="space-y-2 rounded-xl bg-muted/50 p-4">
+            <dt className="text-xs text-muted-foreground">Timeout</dt>
+            <dd className="font-medium tabular-nums">{service.timeoutMs} ms</dd>
           </div>
-          <div>
-            <dt className="text-muted-foreground">Payout wallet</dt>
-            <dd>
+          <div className="min-w-0 space-y-2 rounded-xl bg-muted/50 p-4">
+            <dt className="text-xs text-muted-foreground">Payout wallet</dt>
+            <dd className="break-all">
               <ExplorerLink type="account" id={service.payoutWallet}>
                 {formatAddress(service.payoutWallet)}
               </ExplorerLink>
             </dd>
           </div>
           {active && callUrl && (
-            <div className="min-w-0 sm:col-span-2">
-              <dt className="text-muted-foreground">Gateway URL (POST)</dt>
-              <dd className="space-y-2">
-                <code className="block text-xs break-all">{callUrl}</code>
+            <div className="min-w-0 space-y-2 sm:col-span-2">
+              <dt className="text-xs text-muted-foreground">Gateway URL (POST)</dt>
+              <dd className="space-y-3">
+                <code className="block rounded-xl bg-brand-deep p-4 text-xs leading-relaxed break-all text-primary-foreground">
+                  {callUrl}
+                </code>
                 <Button
                   size="sm"
                   variant="outline"
@@ -83,7 +97,7 @@ export function ProviderServiceCard({ service }: { service: ProviderService }) {
             </div>
           )}
         </dl>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 border-t pt-5">
           <Button asChild size="sm" variant="outline">
             <Link href={routes.dashboard.service(service.id)}>Edit</Link>
           </Button>
@@ -100,6 +114,7 @@ export function ProviderServiceCard({ service }: { service: ProviderService }) {
           {service.status === 0 && (
             <Button
               size="sm"
+              variant="star"
               disabled={pending}
               onClick={() =>
                 publish.mutate(service.id, {

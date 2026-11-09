@@ -53,12 +53,14 @@ export function WalletStatusActions({
   }
 
   return (
-    <CardContent className="space-y-3">
+    <CardContent className="space-y-4 border-t px-4 pt-6 sm:px-6">
       {hasAction && (
-        <div className="flex flex-wrap gap-3 border-t pt-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {canFund && (
             <Button
               type="button"
+              variant="star"
+              aria-label="Fund with Friendbot"
               onClick={() =>
                 fundMutation.mutate(undefined, {
                   onSuccess: () => toast.success("Testnet XLM added to your account.")
@@ -73,6 +75,7 @@ export function WalletStatusActions({
             <Button
               type="button"
               variant="outline"
+              aria-label="Add USDC trustline"
               onClick={handleAddTrustline}
               disabled={isAddingTrustline}
             >
@@ -80,7 +83,7 @@ export function WalletStatusActions({
             </Button>
           )}
           {canGetTestUsdc && (
-            <Button asChild type="button" variant="secondary">
+            <Button asChild type="button" variant="secondary" className="text-brand-link">
               <a
                 href={CIRCLE_FAUCET_URL}
                 target="_blank"
@@ -95,7 +98,10 @@ export function WalletStatusActions({
       )}
 
       {mutationError && (
-        <p className="text-sm text-destructive" role="alert">
+        <p
+          className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm leading-relaxed text-destructive"
+          role="alert"
+        >
           {getErrorMessage(mutationError)}
         </p>
       )}

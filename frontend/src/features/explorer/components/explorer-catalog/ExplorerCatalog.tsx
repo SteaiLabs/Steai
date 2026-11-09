@@ -11,7 +11,7 @@ export function ExplorerCatalog() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-5">
+      <div className="space-y-6 rounded-2xl border bg-card p-5 shadow-sm shadow-brand/5 sm:p-6">
         <ExplorerSearch
           key={input.q}
           query={input.q}

@@ -27,9 +27,9 @@ export function ServiceOverview({ service }: { service: ExplorerService }) {
 
   return (
     <>
-      <header className="space-y-4">
+      <header className="space-y-5 rounded-3xl border border-brand/20 bg-hero-glow p-6 sm:p-10">
         <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary">Stellar Testnet · USDC · x402</Badge>
+          <Badge variant="brand">Stellar Testnet · USDC · x402</Badge>
           <Badge variant="outline" className="max-w-full break-all whitespace-normal">
             {service.category || "Uncategorized"}
           </Badge>
@@ -48,9 +48,9 @@ export function ServiceOverview({ service }: { service: ExplorerService }) {
         <CardContent>
           <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {metrics.map(({ label, value }) => (
-              <div key={label}>
+              <div key={label} className="rounded-xl border bg-muted/40 p-4">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="mt-1 font-semibold break-words">{value}</dd>
+                <dd className="mt-2 text-lg font-semibold break-words text-brand-link">{value}</dd>
               </div>
             ))}
           </dl>

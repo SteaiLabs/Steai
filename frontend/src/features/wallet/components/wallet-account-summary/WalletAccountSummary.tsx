@@ -7,8 +7,16 @@ import { CircleCheck, ExternalLink, RefreshCw, WalletCards } from "lucide-react"
 import { formatAddress } from "@/lib/format-address";
 import { cn } from "@/lib/utils";
 
-import { ExplorerLink } from "@/components/shared";
-import { Button, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui";
+import { ExplorerLink, StarGlyph } from "@/components/shared";
+import {
+  Badge,
+  Button,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from "@/ui";
 import type {
   StellarAccountStatus,
   StellarNetworkResponse
@@ -49,13 +57,13 @@ export function WalletAccountSummary({
 
   return (
     <>
-      <CardHeader>
-        <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-primary/10 p-2 text-primary">
+      <CardHeader className="border-b px-4 sm:px-6">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="shrink-0 rounded-2xl bg-brand-gradient p-3 text-primary-foreground shadow-sm">
             <WalletCards className="size-5" aria-hidden="true" />
           </div>
-          <div className="space-y-1">
-            <CardTitle>Wallet status</CardTitle>
+          <div className="min-w-0 space-y-2">
+            <CardTitle className="text-lg tracking-tight">Wallet status</CardTitle>
             <CardDescription>
               {network.network === "TESTNET" ? "Stellar Testnet" : "Stellar Public Network"}
             </CardDescription>
@@ -64,27 +72,32 @@ export function WalletAccountSummary({
         <CardAction>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="icon"
             aria-label="Refresh wallet status"
             onClick={onRefresh}
             disabled={isRefreshing}
           >
-            <RefreshCw className={cn(isRefreshing && "animate-spin")} aria-hidden="true" />
+            <RefreshCw
+              className={cn(isRefreshing && "motion-safe:animate-spin")}
+              aria-hidden="true"
+            />
           </Button>
         </CardAction>
       </CardHeader>
 
-      <CardContent className="space-y-6">
-        <div className="flex flex-col gap-3 rounded-lg border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <CardContent className="space-y-6 px-4 sm:px-6">
+        <div className="flex flex-col gap-4 rounded-xl border border-border/70 bg-secondary/40 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1">
             <div className="text-sm font-medium text-muted-foreground">Address</div>
-            <code className="block text-sm break-all">{formatAddress(address, 8)}</code>
+            <code className="block text-sm leading-relaxed break-all">
+              {formatAddress(address, 8)}
+            </code>
           </div>
           <ExplorerLink
             type="account"
             id={address}
-            className="shrink-0"
+            className="shrink-0 self-start font-medium text-brand-link sm:self-center"
             aria-label="View account in Stellar Explorer"
           >
             <span className="inline-flex items-center gap-1.5">
@@ -93,29 +106,39 @@ export function WalletAccountSummary({
           </ExplorerLink>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border p-4">
-            <div className="text-sm font-medium text-muted-foreground">XLM balance</div>
-            <div className="mt-2 text-2xl font-semibold">{account.xlm?.balance ?? "0"} XLM</div>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <div className="min-w-0 space-y-5 rounded-2xl border border-t-2 border-t-lavender bg-card p-5">
+            <dt className="flex items-center justify-between gap-3 text-sm font-medium text-brand-link">
+              XLM balance
+              <StarGlyph className="size-5 fill-lavender" />
+            </dt>
+            <dd className="font-mono text-2xl font-semibold tracking-tight break-all tabular-nums sm:text-3xl">
+              {account.xlm?.balance ?? "0"}{" "}
+              <span className="text-sm font-medium tracking-normal text-muted-foreground">XLM</span>
+            </dd>
           </div>
-          <div className="rounded-lg border p-4">
-            <div className="text-sm font-medium text-muted-foreground">USDC balance</div>
-            <div className="mt-2 text-2xl font-semibold">{account.usdc.balance} USDC</div>
+          <div className="min-w-0 space-y-5 rounded-2xl border border-t-2 border-t-star bg-star/5 p-5">
+            <dt className="flex items-center justify-between gap-3 text-sm font-medium text-brand-link">
+              USDC balance
+              <StarGlyph className="size-5" />
+            </dt>
+            <dd className="font-mono text-2xl font-semibold tracking-tight break-all tabular-nums sm:text-3xl">
+              {account.usdc.balance}{" "}
+              <span className="text-sm font-medium tracking-normal text-muted-foreground">
+                USDC
+              </span>
+            </dd>
           </div>
-        </div>
+        </dl>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium",
-              isReady
-                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-                : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
-            )}
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/70 bg-secondary/30 p-4">
+          <Badge
+            variant={isReady ? "brand" : "star"}
+            className="gap-1.5 px-3 py-1 text-sm whitespace-normal"
           >
             {isReady && <CircleCheck className="size-4" aria-hidden="true" />}
             {getReadinessLabel(account)}
-          </span>
+          </Badge>
           <span className="text-sm text-muted-foreground">
             {account.usdc.hasTrustline ? "USDC trustline active" : "USDC trustline not configured"}
           </span>

@@ -23,6 +23,7 @@ export function ExplorerCategories({ selected, disabled, onSelect }: Props) {
           type="button"
           size="sm"
           variant={!selected ? "default" : "outline"}
+          className="h-10 rounded-full px-4"
           aria-pressed={!selected}
           onClick={() => onSelect("")}
         >
@@ -35,7 +36,7 @@ export function ExplorerCategories({ selected, disabled, onSelect }: Props) {
             size="sm"
             variant={selected.toLowerCase() === category.toLowerCase() ? "default" : "outline"}
             aria-pressed={selected.toLowerCase() === category.toLowerCase()}
-            className="h-auto max-w-full py-2 whitespace-normal"
+            className="h-auto min-h-10 max-w-full rounded-full px-4 py-2 whitespace-normal"
             onClick={() => onSelect(category)}
           >
             <span className="min-w-0 break-words">

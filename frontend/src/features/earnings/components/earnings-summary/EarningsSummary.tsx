@@ -2,6 +2,9 @@
 
 import type { ReactElement } from "react";
 
+import { cn } from "@/lib/utils";
+
+import { StarGlyph } from "@/components/shared";
 import { Badge } from "@/ui";
 import { EarningsDate } from "@/features/earnings/components/earnings-details/EarningsDetails";
 import { EarningsPanel } from "@/features/earnings/components/earnings-panel/EarningsPanel";
@@ -59,11 +62,11 @@ export function EarningsSummary({ ownerId }: { ownerId: string }): ReactElement 
         <div aria-hidden="true" className="space-y-6 motion-safe:animate-pulse">
           <div className="grid gap-4 lg:grid-cols-3">
             {earnedBuckets.map(({ key }) => (
-              <div key={key} className="h-44 rounded-lg bg-muted" />
+              <div key={key} className="h-56 rounded-2xl bg-secondary" />
             ))}
           </div>
-          <div className="h-72 rounded-lg bg-muted sm:h-40" />
-          <div className="h-40 rounded-lg bg-muted" />
+          <div className="h-[32rem] rounded-2xl bg-muted sm:h-64" />
+          <div className="h-56 rounded-2xl bg-muted" />
         </div>
       }
     >
@@ -71,36 +74,63 @@ export function EarningsSummary({ ownerId }: { ownerId: string }): ReactElement 
         <div className="space-y-6">
           <dl className="grid gap-4 lg:grid-cols-3">
             {earnedBuckets.map(({ key, label, description }) => (
-              <div key={key} className="min-w-0 space-y-2 rounded-lg border p-4">
-                <dt className="text-sm font-medium">{label}</dt>
-                <dd className="space-y-2">
-                  <p className="font-mono text-xl font-semibold break-all tabular-nums">
-                    {summary[key].amount} <span className="text-sm">USDC</span>
+              <div
+                key={key}
+                className={cn(
+                  "min-w-0 space-y-4 rounded-2xl border border-t-2 p-5",
+                  key === "paid" ? "border-t-star bg-star/5" : "border-t-lavender bg-secondary/35"
+                )}
+              >
+                <dt className="flex items-center justify-between gap-3 text-sm font-semibold text-brand-link">
+                  {label}
+                  <StarGlyph className={cn("size-5", key !== "paid" && "fill-lavender")} />
+                </dt>
+                <dd className="space-y-3">
+                  <p className="font-mono text-2xl font-semibold tracking-tight break-all tabular-nums">
+                    {summary[key].amount}{" "}
+                    <span className="text-xs font-medium tracking-normal text-muted-foreground">
+                      USDC
+                    </span>
                   </p>
-                  <p className="text-sm">{summary[key].requestCount} requests</p>
-                  <p className="text-sm text-muted-foreground">{description}</p>
+                  <p className="text-sm font-medium tabular-nums">
+                    {summary[key].requestCount} requests
+                  </p>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
                 </dd>
               </div>
             ))}
           </dl>
           {[...earnedBuckets, ...excludedBuckets].every(
             ({ key }) => summary[key].requestCount === 0
-          ) && <p className="text-sm text-muted-foreground">No request earnings recorded yet.</p>}
-          <section aria-labelledby="excluded-earnings" className="space-y-3">
-            <h3 id="excluded-earnings" className="font-medium">
+          ) && (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-hero-glow p-6 text-center">
+              <StarGlyph className="size-7" />
+              <p className="text-sm text-muted-foreground">No request earnings recorded yet.</p>
+            </div>
+          )}
+          <section
+            aria-labelledby="excluded-earnings"
+            className="space-y-4 rounded-2xl border bg-muted/40 p-4 sm:p-5"
+          >
+            <h3 id="excluded-earnings" className="font-semibold">
               Not included in earned balances
             </h3>
-            <p className="text-sm text-muted-foreground">
+            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
               These request counts are separate from pending, in payout, and paid. They are not
               earned income or payable debt.
             </p>
             <dl className="grid gap-4 sm:grid-cols-3">
               {excludedBuckets.map(({ key, label, description }) => (
-                <div key={key}>
-                  <dt className="text-sm font-medium">{label}</dt>
-                  <dd className="space-y-1 text-sm">
-                    <p>{summary[key].requestCount} requests</p>
-                    <p className="text-muted-foreground">{description}</p>
+                <div
+                  key={key}
+                  className="min-w-0 space-y-3 rounded-xl border border-border/70 bg-card p-4"
+                >
+                  <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
+                  <dd className="space-y-2 text-sm">
+                    <p className="text-lg font-semibold tabular-nums">
+                      {summary[key].requestCount} requests
+                    </p>
+                    <p className="leading-relaxed text-muted-foreground">{description}</p>
                   </dd>
                 </div>
               ))}
@@ -108,11 +138,13 @@ export function EarningsSummary({ ownerId }: { ownerId: string }): ReactElement 
           </section>
           <section
             aria-labelledby="payout-schedule"
-            className="space-y-2 rounded-lg bg-muted/50 p-4 text-sm"
+            className="space-y-3 rounded-2xl border border-l-4 border-l-lavender bg-secondary/35 p-4 text-sm leading-relaxed sm:p-5"
           >
-            <h3 id="payout-schedule" className="flex flex-wrap items-center gap-2 font-medium">
+            <h3 id="payout-schedule" className="flex flex-wrap items-center gap-3 font-semibold">
               Payout configuration
-              <Badge variant="outline">{summary.payoutsEnabled ? "Enabled" : "Disabled"}</Badge>
+              <Badge variant={summary.payoutsEnabled ? "brand" : "outline"}>
+                {summary.payoutsEnabled ? "Enabled" : "Disabled"}
+              </Badge>
             </h3>
             <p>
               {summary.payoutsEnabled

@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { routes } from "@/config/routes";
 
+import { StarGlyph } from "@/components/shared";
 import { Badge, Button, Card, CardContent, CardHeader } from "@/ui";
 import type { ExplorerService } from "@/features/explorer/schemas/explorer.schema";
 import { copyText } from "@/features/provider/helpers/copy-text";
@@ -12,9 +13,9 @@ export function ServiceCard({ service }: { service: ExplorerService }) {
   const { successfulCalls30d, successRate30d } = service.stats;
 
   return (
-    <Card className="h-full min-w-0">
+    <Card className="h-full min-w-0 transition-shadow hover:border-brand/35 hover:shadow-lg hover:shadow-brand/5 motion-safe:transition-transform motion-safe:hover:-translate-y-1">
       <CardHeader>
-        <Badge variant="secondary" className="max-w-full break-all whitespace-normal">
+        <Badge variant="brand" className="max-w-full break-all whitespace-normal">
           {service.category || "Uncategorized"}
         </Badge>
         <h2 className="text-lg font-semibold break-words">
@@ -34,15 +35,20 @@ export function ServiceCard({ service }: { service: ExplorerService }) {
         <dl className="space-y-4">
           <div>
             <dt className="text-xs text-muted-foreground">Per call · platform fee included</dt>
-            <dd className="text-xl font-semibold break-all">{service.totalPrice} USDC</dd>
+            <dd className="text-2xl font-semibold tracking-tight break-all text-brand-link">
+              {service.totalPrice} USDC
+            </dd>
           </div>
-          <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/70 p-3 text-sm">
             <div>
               <dt className="text-muted-foreground">Successful calls (30d)</dt>
               <dd className="mt-1 font-medium">{successfulCalls30d.toLocaleString("en-US")}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Success rate (30d)</dt>
+              <dt className="flex items-center gap-1 text-muted-foreground">
+                <StarGlyph className="size-3" />
+                Success rate (30d)
+              </dt>
               <dd className="mt-1 font-medium">
                 {successRate30d === null
                   ? "No data"

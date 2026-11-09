@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { routes } from "@/config/routes";
 
+import { StarGlyph } from "@/components/shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import {
@@ -70,23 +71,31 @@ export function ProviderReadinessCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Setup checklist</CardTitle>
+        <CardTitle>
+          <h2 className="flex items-center gap-3 text-lg tracking-tight">
+            <StarGlyph />
+            Setup checklist
+          </h2>
+        </CardTitle>
       </CardHeader>
       <CardContent>
-        <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {checks.map((check) => (
-            <li key={check.title} className="min-w-0 rounded-lg border p-3">
+            <li
+              key={check.title}
+              className="min-w-0 space-y-3 rounded-xl border border-t-2 border-t-lavender bg-secondary/30 p-4 transition-colors hover:bg-secondary/60"
+            >
               <Link
-                className="text-sm font-medium hover:underline"
+                className="text-sm font-semibold text-brand-link underline-offset-4 hover:underline"
                 href={check.href}
                 aria-label={check.title}
               >
                 {check.title}
               </Link>
-              <p className="mt-1 text-sm" role="status">
+              <p className="text-sm leading-relaxed font-medium" role="status">
                 {check.value}
               </p>
-              <p className="mt-2 text-xs text-muted-foreground">{check.description}</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">{check.description}</p>
             </li>
           ))}
         </ol>

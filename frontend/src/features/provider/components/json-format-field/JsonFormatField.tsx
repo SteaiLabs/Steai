@@ -35,9 +35,9 @@ export function JsonFormatField({ name, label }: Props) {
         const setValue = (value: string) =>
           form.setValue(name, value, { shouldDirty: true, shouldValidate: true });
         return (
-          <FormItem className="min-w-0">
-            <FormLabel>{label}</FormLabel>
-            <div className="flex flex-wrap gap-2">
+          <FormItem className="min-w-0 gap-3">
+            <FormLabel className="font-semibold">{label}</FormLabel>
+            <div className="flex flex-wrap gap-2 rounded-xl border bg-secondary/30 p-2">
               <Button
                 type="button"
                 size="sm"
@@ -74,9 +74,14 @@ export function JsonFormatField({ name, label }: Props) {
               </DropdownMenu>
             </div>
             <FormControl>
-              <Textarea {...field} rows={10} spellCheck={false} className="font-mono text-xs" />
+              <Textarea
+                {...field}
+                rows={10}
+                spellCheck={false}
+                className="min-h-56 rounded-xl border-lavender/40 bg-brand-deep p-4 font-mono text-xs leading-relaxed text-primary-foreground dark:bg-brand-deep"
+              />
             </FormControl>
-            <FormDescription>
+            <FormDescription className="text-xs leading-relaxed">
               JSON object describing the format or an example payload.
             </FormDescription>
             <FormMessage />

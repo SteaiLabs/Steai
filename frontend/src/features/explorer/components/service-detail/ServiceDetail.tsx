@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { ArrowLeft } from "lucide-react";
+
 import { routes } from "@/config/routes";
 import { env } from "@/env";
 
@@ -17,16 +19,20 @@ export function ServiceDetail({ slug }: { slug: string }) {
 
   return (
     <section
-      className="container mx-auto max-w-5xl space-y-8 px-4 py-12 md:py-16"
+      className="container mx-auto max-w-6xl space-y-8 px-4 py-12 md:py-16"
       aria-label="Service details"
     >
-      <Link href={routes.services} className="text-sm underline underline-offset-4">
+      <Link
+        href={routes.services}
+        className="inline-flex items-center gap-2 text-sm font-medium text-brand-link hover:underline"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Service Explorer
       </Link>
       {query.isPending ? (
         <ServiceDetailLoading />
       ) : query.isError ? (
-        <div role="alert" className="space-y-4 rounded-xl border p-6">
+        <div role="alert" className="space-y-4 rounded-2xl border bg-card p-8">
           <h1 className="text-2xl font-semibold">
             {query.error.status === 404 ? "Service not found" : "Unable to load service"}
           </h1>
@@ -48,19 +54,22 @@ export function ServiceDetail({ slug }: { slug: string }) {
         <>
           <ServiceOverview service={query.data} />
           <AgentSetup gateway={gateway} slug={query.data.slug} />
-          <section aria-labelledby="discovery-title" className="space-y-3 rounded-xl border p-5">
+          <section
+            aria-labelledby="discovery-title"
+            className="space-y-4 rounded-2xl border bg-card p-6"
+          >
             <h2 id="discovery-title" className="text-lg font-semibold">
               Machine-readable discovery
             </h2>
             <div className="flex flex-wrap gap-4 text-sm">
               <a
-                className="underline underline-offset-4"
+                className="inline-flex min-h-10 items-center rounded-lg border border-brand/20 bg-secondary px-4 py-2 font-medium text-brand-link hover:bg-accent"
                 href={new URL("/v1/catalog/openapi.json", gateway).href}
               >
                 OpenAPI catalog
               </a>
               <a
-                className="underline underline-offset-4"
+                className="inline-flex min-h-10 items-center rounded-lg border border-brand/20 bg-secondary px-4 py-2 font-medium text-brand-link hover:bg-accent"
                 href={new URL("/discovery/resources", gateway).href}
               >
                 x402 Bazaar resources

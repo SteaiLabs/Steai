@@ -11,7 +11,7 @@ export function BridgeSetup({
   slug: string;
 }) {
   return (
-    <div className="space-y-5 text-sm">
+    <div className="space-y-5 text-sm leading-relaxed [&_strong]:text-foreground [&>p]:text-muted-foreground">
       <p>
         Local checkout only: the wallet bridge is not published. Use Node.js 24+ and the
         repository’s pinned pnpm with dependencies installed. Run these commands from the repository
@@ -25,7 +25,7 @@ export function BridgeSetup({
       <p>
         This explicitly opts in to writing {client === "claude" ? "Claude Desktop" : "Cursor"}{" "}
         configuration. Unrelated settings are preserved, changed files are backed up, and
-        conflicting STEAI entries are refused. Restart the client afterwards. Live client
+        conflicting Steai entries are refused. Restart the client afterwards. Live client
         interoperability has not yet been verified.
       </p>
       <p>

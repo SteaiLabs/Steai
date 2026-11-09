@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -32,16 +33,18 @@ export function ExplorerSearch({ query, disabled, onSearch }: Props) {
           type="search"
           placeholder="Search by name, description or category"
           maxLength={EXPLORER_QUERY_MAX_LENGTH}
-          className="min-w-0 basis-full sm:flex-1 sm:basis-auto"
+          className="h-11 min-w-0 basis-full rounded-xl bg-background sm:flex-1 sm:basis-auto"
           aria-invalid={Boolean(formState.errors.q)}
           aria-describedby={formState.errors.q ? "explorer-search-error" : undefined}
         />
-        <Button type="submit" disabled={disabled || formState.isSubmitting}>
+        <Button type="submit" className="h-11" disabled={disabled || formState.isSubmitting}>
+          <Search className="size-4" aria-hidden="true" />
           Search
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
+          className="h-11"
           disabled={disabled}
           onClick={() => {
             reset({ q: "" });
