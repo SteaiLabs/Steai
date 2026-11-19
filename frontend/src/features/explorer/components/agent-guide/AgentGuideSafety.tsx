@@ -1,4 +1,5 @@
 import { SetupCode } from "@/features/explorer/components/setup-code/SetupCode";
+import { bridgeCli } from "@/features/explorer/helpers/agent-setup";
 
 export function AgentGuideSafety() {
   return (
@@ -24,11 +25,13 @@ export function AgentGuideSafety() {
         Remaining budget is a policy number, not your on-chain USDC balance.
       </p>
       <SetupCode
-        label="Inspect and update policy — from packages/wallet-bridge after building"
-        code={`pnpm exec node dist/cli.js status
-pnpm exec node dist/cli.js limits --daily-budget 0.25
-pnpm exec node dist/cli.js limits --max-per-call 0.02 --categories text,image
-pnpm exec node dist/cli.js limits --categories ''`}
+        label="Inspect and update policy"
+        code={[
+          bridgeCli("status"),
+          bridgeCli("limits --daily-budget 0.25"),
+          bridgeCli("limits --max-per-call 0.02 --categories llm,demo"),
+          bridgeCli("limits --categories ''")
+        ].join("\n")}
       />
       <p>
         Amounts are nonnegative decimal USDC strings with at most seven decimal places; zero caps

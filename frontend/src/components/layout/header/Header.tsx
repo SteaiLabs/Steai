@@ -58,10 +58,13 @@ export const Header = () => {
                   <Link href={routes.agentsGuide}>For agents</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href={routes.dashboard.services}>Provider Portal</Link>
+                  <Link href={routes.providersGuide}>For providers</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href={routes.howItWorks}>How it works</Link>
+                  <Link href={routes.architecture}>Architecture</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={routes.dashboard.services}>Provider Portal</Link>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

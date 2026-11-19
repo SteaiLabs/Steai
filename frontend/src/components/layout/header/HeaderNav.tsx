@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: routes.services, label: "Explorer" },
   { href: routes.agentsGuide, label: "For agents" },
-  { href: routes.howItWorks, label: "How it works" }
+  { href: routes.providersGuide, label: "For providers" },
+  { href: routes.architecture, label: "Architecture" }
 ];
 
 export function HeaderNav(): ReactElement {

@@ -31,6 +31,18 @@ export function Footer() {
             >
               For agents
             </Link>
+            <Link
+              className="text-brand-link underline-offset-4 hover:underline"
+              href={routes.providersGuide}
+            >
+              For providers
+            </Link>
+            <Link
+              className="text-brand-link underline-offset-4 hover:underline"
+              href={routes.architecture}
+            >
+              Architecture
+            </Link>
             {env.NEXT_PUBLIC_FEEDBACK_URL ? (
               <a
                 className="text-brand-link underline-offset-4 hover:underline"

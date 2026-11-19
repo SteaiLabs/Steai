@@ -2,23 +2,38 @@ export function quoteShell(value: string): string {
   return `'${value.replaceAll("'", "'\"'\"'")}'`;
 }
 
-export function bridgeCommand(gateway: string, client: "claude" | "cursor"): string {
-  return `pnpm --filter @steai/wallet-bridge exec node dist/cli.js init --gateway ${quoteShell(gateway)} --client ${client} --max-per-call 0.05 --daily-budget 0.50`;
+/** Version-pinned published wallet bridge; keep in sync with packages/wallet-bridge. */
+export const BRIDGE_PACKAGE = "@zennomi/steai-wallet-bridge@0.1.0";
+
+/** `npx` invocation of a bridge CLI subcommand. */
+export function bridgeCli(args: string): string {
+  return `npx -y ${BRIDGE_PACKAGE} ${args}`;
+}
+
+export function bridgeCommand(gateway: string, client: "claude" | "cursor" | "print"): string {
+  return bridgeCli(
+    `init --gateway ${quoteShell(gateway)} --client ${client} --max-per-call 0.05 --daily-budget 0.50`
+  );
 }
 
 export const bridgeConfig = JSON.stringify(
   {
     mcpServers: {
       steai: {
-        command: "/absolute/path/to/node",
-        args: ["/absolute/path/to/steai/packages/wallet-bridge/dist/cli.js", "serve"],
-        env: { STEAI_HOME: "/absolute/path/to/private/steai-home" }
+        command: "npx",
+        args: ["-y", BRIDGE_PACKAGE, "serve"],
+        env: { STEAI_HOME: "/Users/you/.steai" }
       }
     }
   },
   null,
   2
 );
+
+/** Fallback for contributors running the bridge from a repository checkout. */
+export const checkoutBridgeCommands = `pnpm install
+pnpm --filter @zennomi/steai-wallet-bridge build
+pnpm --filter @zennomi/steai-wallet-bridge exec node dist/cli.js init --client print`;
 
 export function customAgentCode(gateway: string, slug: string): string {
   const literal = (value: string): string =>

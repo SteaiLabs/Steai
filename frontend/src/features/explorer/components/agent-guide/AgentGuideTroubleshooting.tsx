@@ -12,20 +12,22 @@ export function AgentGuideTroubleshooting() {
         <div>
           <dt className="font-semibold">Init, Friendbot or trustline setup failed</dt>
           <dd>
-            Confirm Node.js 24+, build the bridge, check gateway/Testnet RPC reachability and use
-            HTTPS for a remote gateway. Retry init with the same STEAI_HOME; repeated init preserves
-            identity and policy. Friendbot funds missing accounts only. Complete the trustline setup
-            before manually sending Circle faucet USDC. Testnet may reset; never replace this with
-            mainnet funding.
+            Confirm Node.js 24+ and that npx can download packages, check gateway/Testnet RPC
+            reachability and use HTTPS for a remote gateway. Retry init with the same STEAI_HOME;
+            repeated init preserves identity and policy. Friendbot funds missing accounts only.
+            Complete the trustline setup before manually sending Circle faucet USDC. Testnet may
+            reset; never replace this with mainnet funding.
           </dd>
         </div>
         <div>
           <dt className="font-semibold">Client does not show the tools</dt>
           <dd>
-            Use the exact absolute Node, built CLI and home paths printed by init, then restart the
-            client. Review an existing conflicting steai entry instead of overwriting it blindly.
-            Run serve as the MCP process; stdout is reserved for JSON-RPC and diagnostics go to
-            stderr. Run status/init in a separate terminal, not on the protocol stream.
+            Make sure npx is on the PATH the client sees (GUI apps may not load your shell profile;
+            use the absolute npx path if needed) and STEAI_HOME is the absolute path printed by
+            init, then fully restart the client. Review an existing conflicting steai entry instead
+            of overwriting it blindly. Run serve as the MCP process; stdout is reserved for JSON-RPC
+            and diagnostics go to stderr. Run status/init in a separate terminal, not on the
+            protocol stream.
           </dd>
         </div>
         <div>

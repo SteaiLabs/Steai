@@ -13,39 +13,32 @@ export function BridgeSetup({
   return (
     <div className="space-y-5 text-sm leading-relaxed [&_strong]:text-foreground [&>p]:text-muted-foreground">
       <p>
-        Local checkout only: the wallet bridge is not published. Use Node.js 24+ and the
-        repository’s pinned pnpm with dependencies installed. Run these commands from the repository
-        root with the gateway running separately.
+        Requires Node.js 24+. One command creates a private Testnet wallet, funds XLM through
+        Friendbot, adds the USDC trustline and installs the{" "}
+        {client === "claude" ? "Claude Desktop" : "Cursor"} MCP entry.
       </p>
-      <SetupCode label="Build wallet bridge" code="pnpm --filter @steai/wallet-bridge build" />
       <SetupCode
-        label="Initialize wallet and install client configuration (POSIX shell)"
+        label="Initialize wallet and install client configuration (macOS / Linux shell)"
         code={bridgeCommand(gateway, client)}
       />
       <p>
-        This explicitly opts in to writing {client === "claude" ? "Claude Desktop" : "Cursor"}{" "}
-        configuration. Unrelated settings are preserved, changed files are backed up, and
-        conflicting Steai entries are refused. Restart the client afterwards. Live client
-        interoperability has not yet been verified.
-      </p>
-      <p>
-        Init creates a private Testnet wallet, funds XLM through Friendbot, and adds the USDC
-        trustline. Send Testnet USDC manually to the printed address using the{" "}
+        Unrelated settings are preserved, changed files are backed up, and conflicting Steai entries
+        are refused. Use <code>--client print</code> to preview instead. Send Testnet USDC to the
+        printed address using the{" "}
         <a className="underline" href="https://faucet.circle.com/">
           Circle faucet
         </a>
-        . Remote gateways require HTTPS. Never use a valuable or mainnet seed.
+        , then restart the client. Never use a valuable or mainnet seed.
       </p>
       <p>
         These example caps allow 0.05 USDC per call and 0.50 USDC per UTC day, including fees and
-        unresolved reservations. Adjust them deliberately before setup; a service above the cap is
-        blocked. Limits are local software policy, not on-chain protection.
+        unresolved reservations. A service above the cap is blocked. Limits are local software
+        policy, not on-chain protection.
       </p>
-      <SetupCode label="MCP configuration — placeholder paths" code={bridgeConfig} />
+      <SetupCode label="MCP configuration installed by init" code={bridgeConfig} />
       <p>
-        Replace every absolute placeholder path with the actual paths printed by init. Paths are not
-        shell-expanded. Never put a seed in MCP configuration. Share one STEAI_HOME between clients
-        to share the spending ledger; keep it and its pending history intact.
+        Never put a seed in MCP configuration. Share one STEAI_HOME between clients to share the
+        spending ledger; keep it and its pending history intact.
       </p>
       <SetupCode
         label="Inspect this service with get_service"

@@ -59,9 +59,9 @@ export function AgentGuide() {
               Open catalog & custom frameworks
             </h2>
             <p>
-              Discover services through OpenAPI or x402 Bazaar on the configured gateway. These
-              links require that gateway to be running; they do not imply a hosted public
-              deployment. Inspect service formats and fee-inclusive pricing before purchasing.
+              Discover services through OpenAPI or x402 Bazaar on the public Stellar Testnet
+              gateway. Both list only active services with fee-inclusive prices; inspect service
+              formats before purchasing.
             </p>
             <div className="flex flex-wrap gap-4">
               <a

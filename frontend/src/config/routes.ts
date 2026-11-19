@@ -4,6 +4,8 @@ export const routes = {
   signIn: "/sign-in",
   services: "/services",
   agentsGuide: "/docs/agents",
+  providersGuide: "/docs/providers",
+  architecture: "/docs/architecture",
   service: (slug: string) => `/services/${encodeURIComponent(slug)}`,
   dashboard: {
     me: "/dashboard/me",
