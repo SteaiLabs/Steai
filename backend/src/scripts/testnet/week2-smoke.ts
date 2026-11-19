@@ -455,13 +455,13 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
       [
         'provider503',
         { prompt: 'fail', mock: { fail: true, status: 503 } },
-        502,
+        424,
         4,
       ],
       [
         'provider-timeout',
         { prompt: 'timeout', mock: { delayMs: 5000 } },
-        504,
+        424,
         8,
       ],
     ] as const) {

@@ -616,8 +616,7 @@ export class GatewayService {
       {
         status,
         failureReason: reason,
-        responseStatusCode:
-          status === ServiceRequestStatus.PROVIDER_TIMEOUT ? 504 : 502,
+        responseStatusCode: PROVIDER_FAILURE_HTTP_STATUS,
         ...(Number.isInteger(providerStatusCode) ? { providerStatusCode } : {}),
       },
     );
@@ -631,7 +630,7 @@ export class GatewayService {
     replay: boolean,
   ): GatewayCallResult {
     return {
-      status: row.status === ServiceRequestStatus.PROVIDER_TIMEOUT ? 504 : 502,
+      status: PROVIDER_FAILURE_HTTP_STATUS,
       headers: replay ? { 'X-Steai-Idempotent-Replay': 'true' } : {},
       body: {
         ...this.publicStatus(row),
@@ -794,6 +793,15 @@ export class GatewayService {
     };
   }
 }
+
+/**
+ * Provider failures and timeouts are reported as 424 Failed Dependency, not
+ * 502/504: CDN proxies such as Cloudflare replace origin 502/504 responses with
+ * their own HTML page and drop X-Steai-Request-Id, which would leave clients
+ * unable to confirm the conclusive not-charged outcome. The JSON body's
+ * `status` (provider_failed / provider_timeout) carries the distinction.
+ */
+export const PROVIDER_FAILURE_HTTP_STATUS = 424;
 
 function isRequestId(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(

@@ -100,8 +100,10 @@ export function buildCatalogOpenApi(
                   'Replay authorization required, input conflict or request in progress',
               },
               '429': { description: 'Payer concurrency or rate limit' },
-              '502': { description: 'Provider failed; not charged' },
-              '504': { description: 'Provider timed out; not charged' },
+              '424': {
+                description:
+                  'Provider failed or timed out (body status provider_failed / provider_timeout); not charged',
+              },
             },
             'x-payment-info': {
               protocol: 'x402',

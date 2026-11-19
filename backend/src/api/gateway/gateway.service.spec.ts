@@ -409,8 +409,12 @@ describe('provider outcomes', () => {
       });
       const response = await h.gateway.call('echo', body, 'p0', opts);
       expect(response).toMatchObject({
-        status: code === 'ECONNRESET' ? 502 : 504,
-        body: { charged: false },
+        status: 424,
+        body: {
+          charged: false,
+          status:
+            code === 'ECONNRESET' ? 'provider_failed' : 'provider_timeout',
+        },
       });
       expect(h.x402.settlePayment).not.toHaveBeenCalled();
       expect(JSON.stringify(response)).not.toContain('secret transport');
@@ -433,8 +437,8 @@ describe('provider outcomes', () => {
     const h = await createGateway();
     h.provider.forward.mockResolvedValue(response);
     expect(await h.gateway.call('echo', body, 'p0')).toMatchObject({
-      status: 502,
-      body: { charged: false },
+      status: 424,
+      body: { charged: false, status: 'provider_failed' },
     });
     expect(h.x402.settlePayment).not.toHaveBeenCalled();
     expect(h.rows[0].status).toBe(Status.PROVIDER_FAILED);
@@ -712,8 +716,8 @@ describe('result capability, privacy and replay', () => {
     const h = await createGateway();
     const opts = options();
     h.provider.forward.mockRejectedValueOnce(new Error('offline'));
-    expect((await h.gateway.call('echo', body, 'p0', opts)).status).toBe(502);
-    expect((await h.gateway.call('echo', body, 'p0', opts)).status).toBe(502);
+    expect((await h.gateway.call('echo', body, 'p0', opts)).status).toBe(424);
+    expect((await h.gateway.call('echo', body, 'p0', opts)).status).toBe(424);
     expect(
       (await h.gateway.call('echo', { changed: true }, 'p1', opts)).status,
     ).toBe(409);
