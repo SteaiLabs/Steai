@@ -62,7 +62,7 @@ const check = (value, message) => {
   if (!value) throw new SmokeError(message);
 };
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-const atomic = (value) => decimalToAtomic(value);
+const atomic = (value) => decimalToAtomic(value, true);
 const usdc = (value) => atomicToDecimal(value);
 
 const { values } = parseArgs({
@@ -525,8 +525,8 @@ async function main() {
     const failedId = failed.headers.get("X-Steai-Request-Id");
     await failed.body?.cancel();
     check(
-      [502, 504].includes(failed.status),
-      `Outage must fail with 502/504, got ${failed.status}.`,
+      failed.status === 424,
+      `Outage must fail with 424, got ${failed.status}.`,
     );
     const failedStatus = await api(`/v1/gateway/requests/${failedId}`);
     check(
