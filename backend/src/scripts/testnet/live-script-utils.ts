@@ -4,7 +4,7 @@ import { open, realpath } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, relative, resolve } from 'node:path';
 
 import { ConfigService } from '@nestjs/config';
-import { Asset, Keypair, Networks, xdr } from '@stellar/stellar-sdk';
+import { Asset, Keypair, Networks, WebAuth, xdr } from '@stellar/stellar-sdk';
 
 import type { AllConfigType } from '@/config/config.type';
 import { StellarNetwork } from '@/libs/stellar/config/stellar-config.type';
@@ -77,6 +77,89 @@ export function localAppUrl(value: string): string {
     'Application URL must be a localhost origin without credentials',
   );
   return url.origin;
+}
+
+/** HTTPS origin, or a loopback HTTP(S) origin, without credentials or path. */
+export function apiOrigin(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new ScriptError('Invalid API URL');
+  }
+  if (url.protocol === 'http:') return localAppUrl(value);
+  check(
+    url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      url.pathname === '/',
+    'API URL must be an HTTPS origin (or localhost) without credentials or path',
+  );
+  return url.origin;
+}
+
+/**
+ * Real SEP-10 provider login: verifies the server challenge (signing key, home and
+ * web-auth domains, testnet) before signing it with the provider key.
+ */
+export async function sep10Login(input: {
+  apiUrl: string;
+  provider: Keypair;
+  serverSigningKey: string;
+  homeDomain: string;
+  webAuthDomain: string;
+}): Promise<string> {
+  const challenge = await jsonRequest<{
+    transaction?: string;
+    networkPassphrase?: string;
+  }>(`${input.apiUrl}/v1/auth/stellar/challenge`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ address: input.provider.publicKey() }),
+  });
+  check(
+    challenge.response.ok && typeof challenge.body.transaction === 'string',
+    `SEP-10 challenge failed: HTTP ${challenge.response.status}`,
+  );
+  check(
+    challenge.body.networkPassphrase === Networks.TESTNET,
+    'SEP-10 network mismatch',
+  );
+  let clientAccountID: string;
+  let tx: ReturnType<typeof WebAuth.readChallengeTx>['tx'];
+  try {
+    ({ tx, clientAccountID } = WebAuth.readChallengeTx(
+      challenge.body.transaction,
+      input.serverSigningKey,
+      Networks.TESTNET,
+      input.homeDomain,
+      input.webAuthDomain,
+    ));
+  } catch {
+    throw new ScriptError(
+      'SEP-10 challenge did not match the expected signing key and domains',
+    );
+  }
+  check(
+    clientAccountID === input.provider.publicKey(),
+    'SEP-10 account mismatch',
+  );
+  tx.sign(input.provider);
+  const login = await jsonRequest<{ accessToken?: string }>(
+    `${input.apiUrl}/v1/auth/stellar/login`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transaction: tx.toXDR() }),
+    },
+  );
+  check(
+    login.response.ok && typeof login.body.accessToken === 'string',
+    `SEP-10 login failed: HTTP ${login.response.status}`,
+  );
+  return login.body.accessToken;
 }
 
 export function assertTestnet(): void {

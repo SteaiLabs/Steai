@@ -6,7 +6,24 @@ import {
   type ServerResponse,
 } from 'node:http';
 
-import { verifyGatewayRequest } from '@steai/provider-kit';
+import { verifyGatewayRequest } from '@zennomi/steai-provider-kit';
+
+/** OpenAI-compatible upstream used by the `POST /chat` sample service. */
+export type SampleLlmConfig = {
+  baseUrl: string;
+  apiKey: string;
+  /** Allowed upstream model IDs; the first one is the default. */
+  models: readonly string[];
+  /** Upstream calls per UTC day before `/chat` returns 503 (default 500). */
+  dailyRequestLimit?: number;
+  /** Concurrent upstream calls before `/chat` returns 503 (default 4). */
+  maxConcurrent?: number;
+  /** Upstream deadline; keep below the service timeout (default 25 s). */
+  timeoutMs?: number;
+  /** Test seam; defaults to global fetch. */
+  fetch?: typeof fetch;
+  now?: () => Date;
+};
 
 export type SampleProviderConfig = {
   gatewayPublicKey?: string;
@@ -15,7 +32,18 @@ export type SampleProviderConfig = {
   skipSignature?: boolean;
   videoDelayMinMs?: number;
   videoDelayMaxMs?: number;
+  llm?: SampleLlmConfig;
 };
+
+export const CHAT_LIMITS = {
+  promptChars: 4000,
+  systemChars: 2000,
+  maxTokens: 512,
+  defaultMaxTokens: 256,
+  upstreamResponseBytes: 256 * 1024,
+} as const;
+
+const SAMPLE_ROUTES = ['/echo', '/image', '/video', '/chat', '/fail'];
 
 export const MOCK_VIDEOS = [
   {
@@ -73,6 +101,7 @@ export function createSampleProviderServer(
   if (videoDelayMaxMs < videoDelayMinMs) {
     throw new Error('video-delay-max-ms must be at least video-delay-min-ms');
   }
+  const chat = config.llm ? createChatHandler(config.llm) : undefined;
   const tokens = new Set<string>();
   if (config.token !== undefined) {
     tokens.add(normalizeVerificationToken(config.token));
@@ -136,10 +165,7 @@ export function createSampleProviderServer(
       }
       return handleVerification(request.method, body, response, tokens);
     }
-    if (
-      request.method !== 'POST' ||
-      !['/echo', '/image', '/video'].includes(url.pathname)
-    ) {
+    if (request.method !== 'POST' || !SAMPLE_ROUTES.includes(url.pathname)) {
       return respond(response, 404, { error: 'Not found' });
     }
     const { parsedBody, requestId } = readSignedRequest(
@@ -151,11 +177,24 @@ export function createSampleProviderServer(
     if (url.pathname === '/echo') {
       return respond(response, 200, { ok: true, echo: parsedBody, requestId });
     }
+    if (url.pathname === '/fail') {
+      // Demonstrates charge-on-success: the gateway must not settle this call.
+      return respond(response, 503, {
+        error: 'demo provider outage',
+        requestId,
+      });
+    }
     if (!isRecord(parsedBody)) {
       throw new RequestError('Request body must be a JSON object');
     }
     if (url.pathname === '/image') {
       return handleImage(parsedBody, response, requestId);
+    }
+    if (url.pathname === '/chat') {
+      if (!chat) {
+        throw new RequestError('LLM upstream is not configured', 503);
+      }
+      return chat(parsedBody, response, requestId);
     }
     return handleVideo(
       parsedBody,
@@ -173,6 +212,7 @@ function main(): void {
     option('--gateway-public-key') ?? process.env.GATEWAY_SIGNING_PUBLIC_KEY;
 
   integerOption(port, 'port', 0, 65535);
+  const llm = llmConfigFromEnv(process.env);
   const skipSignature = process.argv.includes('--skip-signature');
   if (skipSignature) {
     console.warn(
@@ -186,6 +226,7 @@ function main(): void {
     skipSignature,
     videoDelayMinMs: Number(option('--video-delay-min-ms') ?? 500),
     videoDelayMaxMs: Number(option('--video-delay-max-ms') ?? 3000),
+    llm,
   });
   server.on('error', (error) => {
     console.error(error.message);
@@ -196,12 +237,290 @@ function main(): void {
     const boundPort =
       typeof address === 'object' && address ? address.port : port;
     console.log(`Sample provider listening at http://localhost:${boundPort}`);
-    console.log('Services: POST /echo, POST /image, POST /video');
+    console.log(
+      `Services: POST /echo, /image, /video, /fail${llm ? ', /chat' : ''}`,
+    );
     console.log('Set verification tokens at PUT /__mock/verification');
     console.warn(
       'Local mock only: never expose /__mock/* through a public tunnel.',
     );
   });
+}
+
+/** Reads optional LLM_* variables; returns undefined when LLM_BASE_URL is unset. */
+export function llmConfigFromEnv(
+  env: Record<string, string | undefined>,
+): SampleLlmConfig | undefined {
+  if (!env.LLM_BASE_URL) return undefined;
+  if (!env.LLM_API_KEY) throw new Error('LLM_API_KEY is required');
+  return {
+    baseUrl: env.LLM_BASE_URL,
+    apiKey: env.LLM_API_KEY,
+    models: (env.LLM_MODELS ?? '')
+      .split(',')
+      .map((model) => model.trim())
+      .filter(Boolean),
+    dailyRequestLimit: env.LLM_DAILY_REQUEST_LIMIT
+      ? Number(env.LLM_DAILY_REQUEST_LIMIT)
+      : undefined,
+  };
+}
+
+type ChatHandler = (
+  input: Record<string, unknown>,
+  response: ServerResponse,
+  requestId: string,
+) => Promise<void>;
+
+function createChatHandler(llm: SampleLlmConfig): ChatHandler {
+  let endpoint: URL;
+  try {
+    endpoint = new URL(
+      'chat/completions',
+      llm.baseUrl.endsWith('/') ? llm.baseUrl : `${llm.baseUrl}/`,
+    );
+  } catch {
+    throw new Error('LLM base URL must be an absolute URL');
+  }
+  if (
+    !['http:', 'https:'].includes(endpoint.protocol) ||
+    endpoint.username ||
+    endpoint.password
+  ) {
+    throw new Error('LLM base URL must be HTTP(S) without credentials');
+  }
+  if (!llm.apiKey) throw new Error('LLM API key is required');
+  const models = [...new Set(llm.models)];
+  if (
+    models.length === 0 ||
+    models.some((model) => !/^[\w.:/-]{1,100}$/.test(model))
+  ) {
+    throw new Error('LLM models must be a non-empty list of model IDs');
+  }
+  const dailyLimit = boundedConfig(llm.dailyRequestLimit, 500, 1, 100_000);
+  const maxConcurrent = boundedConfig(llm.maxConcurrent, 4, 1, 64);
+  const timeoutMs = boundedConfig(llm.timeoutMs, 25_000, 100, 110_000);
+  const doFetch = llm.fetch ?? fetch;
+  const now = llm.now ?? (() => new Date());
+  let day = '';
+  let used = 0;
+  let inFlight = 0;
+
+  return async (input, response, requestId) => {
+    const request = chatRequest(input, models);
+    const today = now().toISOString().slice(0, 10);
+    if (today !== day) {
+      day = today;
+      used = 0;
+    }
+    if (used >= dailyLimit) {
+      throw new RequestError('Daily demo LLM quota reached', 503);
+    }
+    if (inFlight >= maxConcurrent) {
+      throw new RequestError('Demo LLM is busy, try again later', 503);
+    }
+    used += 1;
+    inFlight += 1;
+    const startedAt = Date.now();
+    try {
+      const completion = await callUpstream(
+        doFetch,
+        endpoint,
+        llm.apiKey,
+        request,
+        timeoutMs,
+      );
+      respond(response, 200, {
+        ok: true,
+        requestId,
+        model: request.model,
+        text: completion.text,
+        finishReason: completion.finishReason,
+        usage: completion.usage,
+        latencyMs: Date.now() - startedAt,
+        createdAt: new Date().toISOString(),
+      });
+    } finally {
+      inFlight -= 1;
+    }
+  };
+}
+
+type ChatRequest = {
+  model: string;
+  prompt: string;
+  system?: string;
+  maxTokens: number;
+  temperature?: number;
+};
+
+function chatRequest(
+  input: Record<string, unknown>,
+  models: readonly string[],
+): ChatRequest {
+  const allowed = new Set([
+    'prompt',
+    'system',
+    'model',
+    'maxTokens',
+    'temperature',
+  ]);
+  const unknown = Object.keys(input).find((key) => !allowed.has(key));
+  if (unknown) throw new RequestError(`Unknown field: ${unknown}`);
+  const { prompt, system, model, temperature } = input;
+  if (
+    typeof prompt !== 'string' ||
+    prompt.trim().length === 0 ||
+    prompt.length > CHAT_LIMITS.promptChars
+  ) {
+    throw new RequestError(
+      `prompt must be a non-empty string of at most ${CHAT_LIMITS.promptChars} characters`,
+    );
+  }
+  if (
+    system !== undefined &&
+    (typeof system !== 'string' || system.length > CHAT_LIMITS.systemChars)
+  ) {
+    throw new RequestError(
+      `system must be a string of at most ${CHAT_LIMITS.systemChars} characters`,
+    );
+  }
+  if (
+    model !== undefined &&
+    (typeof model !== 'string' || !models.includes(model))
+  ) {
+    throw new RequestError(`model must be one of: ${models.join(', ')}`);
+  }
+  if (
+    temperature !== undefined &&
+    (typeof temperature !== 'number' ||
+      !Number.isFinite(temperature) ||
+      temperature < 0 ||
+      temperature > 2)
+  ) {
+    throw new RequestError('temperature must be a number between 0 and 2');
+  }
+  return {
+    model: typeof model === 'string' ? model : models[0],
+    prompt,
+    system: typeof system === 'string' ? system : undefined,
+    maxTokens: integerOption(
+      input.maxTokens === undefined
+        ? CHAT_LIMITS.defaultMaxTokens
+        : input.maxTokens,
+      'maxTokens',
+      1,
+      CHAT_LIMITS.maxTokens,
+    ),
+    temperature: typeof temperature === 'number' ? temperature : undefined,
+  };
+}
+
+async function callUpstream(
+  doFetch: typeof fetch,
+  endpoint: URL,
+  apiKey: string,
+  request: ChatRequest,
+  timeoutMs: number,
+): Promise<{
+  text: string;
+  finishReason: string | null;
+  usage: {
+    promptTokens: number | null;
+    completionTokens: number | null;
+    totalTokens: number | null;
+  };
+}> {
+  // Upstream details (status bodies, headers, key) are never forwarded.
+  const failure = () => new RequestError('LLM upstream failed', 502);
+  let raw: string;
+  try {
+    const upstream = await doFetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        model: request.model,
+        messages: [
+          ...(request.system
+            ? [{ role: 'system', content: request.system }]
+            : []),
+          { role: 'user', content: request.prompt },
+        ],
+        max_tokens: request.maxTokens,
+        ...(request.temperature === undefined
+          ? {}
+          : { temperature: request.temperature }),
+        stream: false,
+      }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!upstream.ok) {
+      await upstream.body?.cancel().catch(() => undefined);
+      throw failure();
+    }
+    raw = await upstream.text();
+  } catch (error) {
+    if (error instanceof RequestError) throw error;
+    // DOMException is not always an Error subclass across realms.
+    const name =
+      typeof error === 'object' && error !== null && 'name' in error
+        ? String(error.name)
+        : '';
+    throw name === 'TimeoutError' || name === 'AbortError'
+      ? new RequestError('LLM upstream timed out', 504)
+      : failure();
+  }
+  if (Buffer.byteLength(raw, 'utf8') > CHAT_LIMITS.upstreamResponseBytes) {
+    throw failure();
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw failure();
+  }
+  const choice =
+    isRecord(parsed) && Array.isArray(parsed.choices)
+      ? (parsed.choices[0] as unknown)
+      : undefined;
+  const message = isRecord(choice) ? choice.message : undefined;
+  const text = isRecord(message) ? message.content : undefined;
+  if (typeof text !== 'string' || text.trim().length === 0) throw failure();
+  const usage = isRecord(parsed) && isRecord(parsed.usage) ? parsed.usage : {};
+  const count = (value: unknown) =>
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+      ? value
+      : null;
+  return {
+    text,
+    finishReason:
+      isRecord(choice) && typeof choice.finish_reason === 'string'
+        ? choice.finish_reason
+        : null,
+    usage: {
+      promptTokens: count(usage.prompt_tokens),
+      completionTokens: count(usage.completion_tokens),
+      totalTokens: count(usage.total_tokens),
+    },
+  };
+}
+
+function boundedConfig(
+  value: number | undefined,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  const result = value ?? fallback;
+  if (!Number.isInteger(result) || result < min || result > max) {
+    throw new Error(`LLM option must be an integer between ${min} and ${max}`);
+  }
+  return result;
 }
 
 class RequestError extends Error {

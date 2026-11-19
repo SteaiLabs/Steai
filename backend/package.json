@@ -39,6 +39,8 @@
     "payout:run": "env-cmd --no-override ts-node src/scripts/payout/run-payout.ts",
     "testnet:setup-accounts": "env-cmd --no-override ts-node src/scripts/testnet/setup-accounts.ts",
     "testnet:week2-smoke": "env-cmd --no-override ts-node src/scripts/testnet/week2-smoke.ts",
+    "testnet:list-sample-services": "env-cmd --no-override ts-node src/scripts/testnet/list-sample-services.ts",
+    "testnet:fund-usdc": "env-cmd --no-override ts-node src/scripts/testnet/fund-usdc.ts",
     "provider:sample": "env-cmd ts-node src/scripts/dev/sample-provider.ts",
     "x402:pay": "env-cmd --no-override ts-node src/scripts/x402/pay-service.ts",
     "spike:x402-mcp": "env-cmd ts-node src/scripts/spikes/x402-mcp.ts"
@@ -58,7 +60,7 @@
     "@nestjs/terminus": "^10.2.3",
     "@nestjs/throttler": "^6.5.0",
     "@nestjs/typeorm": "^10.0.2",
-    "@steai/provider-kit": "workspace:*",
+    "@zennomi/steai-provider-kit": "workspace:*",
     "@stellar/stellar-sdk": "catalog:",
     "@x402/core": "2.29.0",
     "@x402/stellar": "2.29.0",

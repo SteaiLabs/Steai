@@ -5,10 +5,6 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  type GatewayRequestSignatureHeaders,
-  signGatewayRequest,
-} from '@steai/provider-kit';
 import { Keypair } from '@stellar/stellar-sdk';
 import {
   decodePaymentSignatureHeader,
@@ -25,6 +21,10 @@ import {
   type VerifyResponse,
 } from '@x402/core/types';
 import { ExactStellarScheme } from '@x402/stellar/exact/server';
+import {
+  type GatewayRequestSignatureHeaders,
+  signGatewayRequest,
+} from '@zennomi/steai-provider-kit';
 
 import type { AllConfigType } from '@/config/config.type';
 import {

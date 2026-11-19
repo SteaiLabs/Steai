@@ -1,12 +1,15 @@
-import type { Server } from 'node:http';
+import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { signGatewayRequest } from '@steai/provider-kit';
 import { Keypair } from '@stellar/stellar-sdk';
+import { signGatewayRequest } from '@zennomi/steai-provider-kit';
 
 import {
+  CHAT_LIMITS,
   createSampleProviderServer,
+  llmConfigFromEnv,
   MOCK_VIDEOS,
+  type SampleLlmConfig,
   type SampleProviderConfig,
 } from './sample-provider';
 
@@ -391,6 +394,269 @@ describe('sample provider', () => {
     });
     expect((await signed('/unknown')).status).toBe(404);
     expect((await fetch(`${baseUrl}/image`)).status).toBe(404);
+  });
+
+  it('returns 503 from the signed demo outage route and rejects unsigned calls', async () => {
+    const response = await signed('/fail', '{"anything":true}');
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: 'demo provider outage',
+      requestId: 'test-request-id',
+    });
+    const unsigned = await fetch(`${baseUrl}/fail`, {
+      method: 'POST',
+      body: '{}',
+    });
+    expect(unsigned.status).toBe(401);
+  });
+
+  it('returns 503 for /chat when no LLM upstream is configured', async () => {
+    const response = await signed('/chat', '{"prompt":"hi"}');
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: 'LLM upstream is not configured',
+    });
+  });
+
+  describe('/chat with a fake OpenAI-compatible upstream', () => {
+    const apiKey = 'sk-test-secret-value';
+    let upstreamUrl: string;
+    let upstreamRequests: { auth?: string; body: Record<string, unknown> }[];
+    let reply: (request: IncomingMessage) => {
+      status: number;
+      body: string;
+      delayMs?: number;
+    };
+
+    beforeEach(async () => {
+      upstreamRequests = [];
+      reply = () => ({
+        status: 200,
+        body: JSON.stringify({
+          choices: [
+            {
+              message: { content: 'Hello from upstream' },
+              finish_reason: 'stop',
+            },
+          ],
+          usage: { prompt_tokens: 7, completion_tokens: 3, total_tokens: 10 },
+        }),
+      });
+      const upstream = createServer((request, response) => {
+        const chunks: Buffer[] = [];
+        request.on('data', (chunk: Buffer) => chunks.push(chunk));
+        request.on('end', () => {
+          upstreamRequests.push({
+            auth: request.headers.authorization,
+            body: JSON.parse(Buffer.concat(chunks).toString('utf8')),
+          });
+          const { status, body, delayMs = 0 } = reply(request);
+          setTimeout(() => {
+            if (response.destroyed) return;
+            response.writeHead(status, { 'Content-Type': 'application/json' });
+            response.end(body);
+          }, delayMs);
+        });
+      });
+      servers.push(upstream);
+      await new Promise<void>((resolve) =>
+        upstream.listen(0, '127.0.0.1', resolve),
+      );
+      upstreamUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1`;
+    });
+
+    function llm(overrides: Partial<SampleLlmConfig> = {}): SampleLlmConfig {
+      return {
+        baseUrl: upstreamUrl,
+        apiKey,
+        models: ['model-a', 'model-b'],
+        ...overrides,
+      };
+    }
+
+    it('proxies a bounded chat completion with the configured key', async () => {
+      baseUrl = await start({ llm: llm() });
+      const response = await signed(
+        '/chat',
+        JSON.stringify({
+          prompt: 'Say hi',
+          system: 'Be brief',
+          model: 'model-b',
+          maxTokens: 32,
+          temperature: 0.2,
+        }),
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
+        ok: true,
+        requestId: 'test-request-id',
+        model: 'model-b',
+        text: 'Hello from upstream',
+        finishReason: 'stop',
+        usage: { promptTokens: 7, completionTokens: 3, totalTokens: 10 },
+        latencyMs: expect.any(Number),
+        createdAt: expect.any(String),
+      });
+      expect(upstreamRequests).toEqual([
+        {
+          auth: `Bearer ${apiKey}`,
+          body: {
+            model: 'model-b',
+            messages: [
+              { role: 'system', content: 'Be brief' },
+              { role: 'user', content: 'Say hi' },
+            ],
+            max_tokens: 32,
+            temperature: 0.2,
+            stream: false,
+          },
+        },
+      ]);
+    });
+
+    it('defaults to the first model and default max tokens', async () => {
+      baseUrl = await start({ llm: llm() });
+      expect((await signed('/chat', '{"prompt":"hi"}')).status).toBe(200);
+      expect(upstreamRequests[0].body).toMatchObject({
+        model: 'model-a',
+        max_tokens: CHAT_LIMITS.defaultMaxTokens,
+        messages: [{ role: 'user', content: 'hi' }],
+      });
+    });
+
+    it.each([
+      [{}, 'prompt must be a non-empty string'],
+      [{ prompt: '  ' }, 'prompt must be a non-empty string'],
+      [{ prompt: 'a'.repeat(CHAT_LIMITS.promptChars + 1) }, 'prompt must be'],
+      [{ prompt: 'hi', system: 'a'.repeat(2001) }, 'system must be'],
+      [
+        { prompt: 'hi', model: 'other' },
+        'model must be one of: model-a, model-b',
+      ],
+      [{ prompt: 'hi', maxTokens: 513 }, 'maxTokens must be an integer'],
+      [{ prompt: 'hi', maxTokens: 0 }, 'maxTokens must be an integer'],
+      [{ prompt: 'hi', temperature: 3 }, 'temperature must be'],
+      [{ prompt: 'hi', extra: true }, 'Unknown field: extra'],
+    ])(
+      'rejects invalid input case %# without calling upstream',
+      async (input, message) => {
+        baseUrl = await start({ llm: llm() });
+        const response = await signed('/chat', JSON.stringify(input));
+        expect(response.status).toBe(400);
+        expect((await response.json()).error).toContain(message);
+        expect(upstreamRequests).toHaveLength(0);
+      },
+    );
+
+    it.each([
+      [{ status: 500, body: '{"error":"sk-leaked upstream detail"}' }],
+      [{ status: 200, body: 'not json' }],
+      [{ status: 200, body: '{"choices":[]}' }],
+      [{ status: 200, body: '{"choices":[{"message":{"content":null}}]}' }],
+    ])(
+      'maps upstream failure %j to 502 without leaking details',
+      async (result) => {
+        reply = () => result;
+        baseUrl = await start({ llm: llm() });
+        const response = await signed('/chat', '{"prompt":"hi"}');
+        expect(response.status).toBe(502);
+        const text = await response.text();
+        expect(JSON.parse(text)).toEqual({ error: 'LLM upstream failed' });
+        expect(text).not.toContain('sk-');
+      },
+    );
+
+    it('maps an upstream timeout to 504', async () => {
+      reply = () => ({ status: 200, body: '{}', delayMs: 500 });
+      baseUrl = await start({ llm: llm({ timeoutMs: 100 }) });
+      const response = await signed('/chat', '{"prompt":"hi"}');
+      expect(response.status).toBe(504);
+      expect(await response.json()).toEqual({
+        error: 'LLM upstream timed out',
+      });
+    });
+
+    it('enforces a daily quota that resets at the next UTC day', async () => {
+      let now = new Date('2026-11-19T23:59:00Z');
+      baseUrl = await start({
+        llm: llm({ dailyRequestLimit: 1, now: () => now }),
+      });
+      expect((await signed('/chat', '{"prompt":"hi"}')).status).toBe(200);
+      const limited = await signed('/chat', '{"prompt":"hi"}');
+      expect(limited.status).toBe(503);
+      expect(await limited.json()).toEqual({
+        error: 'Daily demo LLM quota reached',
+      });
+      now = new Date('2026-11-20T00:00:01Z');
+      expect((await signed('/chat', '{"prompt":"hi"}')).status).toBe(200);
+      expect(upstreamRequests).toHaveLength(2);
+    });
+
+    it('limits concurrent upstream calls', async () => {
+      reply = () => ({
+        status: 200,
+        body: '{"choices":[{"message":{"content":"ok"}}]}',
+        delayMs: 150,
+      });
+      baseUrl = await start({ llm: llm({ maxConcurrent: 1 }) });
+      const [first, second] = await Promise.all([
+        signed('/chat', '{"prompt":"one"}'),
+        new Promise<Response>((resolve) =>
+          setTimeout(() => resolve(signed('/chat', '{"prompt":"two"}')), 40),
+        ),
+      ]);
+      expect(first.status).toBe(200);
+      expect(second.status).toBe(503);
+      expect(upstreamRequests).toHaveLength(1);
+    });
+
+    it('validates LLM configuration before listening', () => {
+      const base = { gatewayPublicKey: gatewayKey.publicKey() };
+      expect(() =>
+        createSampleProviderServer({
+          ...base,
+          llm: llm({ baseUrl: 'ftp://x' }),
+        }),
+      ).toThrow('HTTP(S)');
+      expect(() =>
+        createSampleProviderServer({
+          ...base,
+          llm: llm({ baseUrl: 'https://user:pass@example.com/v1' }),
+        }),
+      ).toThrow('without credentials');
+      expect(() =>
+        createSampleProviderServer({ ...base, llm: llm({ models: [] }) }),
+      ).toThrow('model IDs');
+      expect(() =>
+        createSampleProviderServer({ ...base, llm: llm({ apiKey: '' }) }),
+      ).toThrow('API key');
+      expect(() =>
+        createSampleProviderServer({
+          ...base,
+          llm: llm({ dailyRequestLimit: 0 }),
+        }),
+      ).toThrow('between 1 and 100000');
+    });
+
+    it('reads optional LLM settings from the environment', () => {
+      expect(llmConfigFromEnv({})).toBeUndefined();
+      expect(() => llmConfigFromEnv({ LLM_BASE_URL: 'https://x/v1' })).toThrow(
+        'LLM_API_KEY',
+      );
+      expect(
+        llmConfigFromEnv({
+          LLM_BASE_URL: 'https://x/v1',
+          LLM_API_KEY: 'k',
+          LLM_MODELS: ' a , b ,',
+          LLM_DAILY_REQUEST_LIMIT: '7',
+        }),
+      ).toEqual({
+        baseUrl: 'https://x/v1',
+        apiKey: 'k',
+        models: ['a', 'b'],
+        dailyRequestLimit: 7,
+      });
+    });
   });
 
   it('rejects invalid video delay configuration before listening', () => {
