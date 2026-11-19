@@ -83,6 +83,34 @@ test("rejects a stale timestamp", () => {
   assert.deepEqual(result, { ok: false, reason: "timestamp_out_of_range" });
 });
 
+test("accepts single-value header arrays and rejects repeated ones", () => {
+  const headers = headersFor();
+  const single = verifyGatewayRequest({
+    gatewayPublicKey: gateway.publicKey(),
+    ...request,
+    headers: {
+      ...headers,
+      "X-Steai-Signature": [headers["X-Steai-Signature"]],
+    },
+    now: request.timestamp,
+  });
+  assert.deepEqual(single, { ok: true, requestId: request.requestId });
+
+  const repeated = verifyGatewayRequest({
+    gatewayPublicKey: gateway.publicKey(),
+    ...request,
+    headers: {
+      ...headers,
+      "X-Steai-Signature": [headers["X-Steai-Signature"], "x"],
+    },
+    now: request.timestamp,
+  });
+  assert.deepEqual(repeated, {
+    ok: false,
+    reason: "missing_signature_headers",
+  });
+});
+
 test("rejects missing headers", () => {
   const result = verifyGatewayRequest({
     gatewayPublicKey: gateway.publicKey(),

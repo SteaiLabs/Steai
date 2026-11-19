@@ -6,7 +6,7 @@ Run package commands below from the repository root. All three package commands 
 
 ## Prerequisites
 
-- Migrated local Postgres and Redis; built `@steai/provider-kit/dist`; Node 24 and installed workspace dependencies.
+- Migrated local Postgres and Redis; built `@zennomi/steai-provider-kit/dist`; Node 24 and installed workspace dependencies.
 - Existing configured payer with USDC, treasury with its USDC trustline, and provider signing/payout key. `STELLAR_NETWORK=TESTNET`, testnet passphrase/RPC/USDC SAC, `X402_NETWORK=stellar:testnet`, and real `X402_FACILITATOR_URL=https://channels.openzeppelin.com/x402/testnet` (plus API key if needed).
 - `AUTH_STELLAR_SIGNING_SECRET`, `AUTH_STELLAR_HOME_DOMAIN`, and `AUTH_STELLAR_WEB_AUTH_DOMAIN` must match the API. The script verifies the real SEP-10 server challenge and signs/logs in with `PROVIDER_PAYOUT_SECRET_KEY`; it does not mint JWTs locally.
 - API and worker use the **same DB/network/treasury/signing configuration** as the script. The script uses a read-only, logging-disabled database connection for narrowly selected evidence. Its database host must be localhost/loopback; this local harness does not support DB TLS options.

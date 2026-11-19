@@ -58,10 +58,10 @@ Prerequisites: Node 24, pnpm 12.16.1, already migrated local Postgres/Redis, and
 From repository root:
 
 ```sh
-pnpm --filter @steai/provider-kit build
+pnpm --filter @zennomi/steai-provider-kit build
 pnpm --filter @steai/backend build
-pnpm --filter @steai/wallet-bridge build
-pnpm --filter @steai/wallet-bridge testnet:smoke --live-testnet --claude
+pnpm --filter @zennomi/steai-wallet-bridge build
+pnpm --filter @zennomi/steai-wallet-bridge testnet:smoke --live-testnet --claude
 ```
 
 The live execution used the equivalent direct command:

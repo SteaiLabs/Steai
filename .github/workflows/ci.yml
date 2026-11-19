@@ -37,7 +37,7 @@ jobs:
 
       - name: Build shared workspace dependencies
         if: matrix.package == 'backend'
-        run: pnpm --filter @steai/provider-kit build
+        run: pnpm --filter @zennomi/steai-provider-kit build
 
       - name: Typecheck
         run: pnpm --filter "@steai/${{ matrix.package }}" run typecheck

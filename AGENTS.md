@@ -4,8 +4,8 @@
 
 - `backend/`: NestJS API and background worker (`@steai/backend`)
 - `frontend/`: Next.js web app (Provider Portal, Service Explorer) (`@steai/frontend`)
-- `packages/provider-kit/` (`@steai/provider-kit`): gateway request signing/verification helpers, consumed by the backend through `dist/`
-- `packages/wallet-bridge/` (`@steai/wallet-bridge`): local stdio MCP server, testnet wallet, durable spending policy and x402 client; publishable but not published
+- `packages/provider-kit/` (`@zennomi/steai-provider-kit`): gateway request signing/verification helpers, consumed by the backend through `dist/`
+- `packages/wallet-bridge/` (`@zennomi/steai-wallet-bridge`): local stdio MCP server, testnet wallet, durable spending policy and x402 client; publishable but not published
 - `packages/*`: add reusable TypeScript packages only after a real shared contract binding or schema exists
 - `contracts/`: Soroban/Rust workspace when contracts are introduced; it is not a pnpm package
 
@@ -45,7 +45,7 @@ pnpm --filter @steai/<package> test
 pnpm --filter @steai/<package> build
 ```
 
-- The backend imports `@steai/provider-kit` from its built `dist/`. After changing `packages/provider-kit/src`, run `pnpm --filter @steai/provider-kit build` before checking the backend.
+- The backend imports `@zennomi/steai-provider-kit` from its built `dist/`. After changing `packages/provider-kit/src`, run `pnpm --filter @zennomi/steai-provider-kit build` before checking the backend.
 - Run a single backend Jest file with `pnpm --filter @steai/backend test -- src/api/gateway/gateway.service.spec.ts`.
 - The frontend has no test script; its `lint:ci` also runs `prettier --check` with `--max-warnings=0`.
 

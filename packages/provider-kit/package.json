@@ -1,25 +1,49 @@
 {
-  "name": "@steai/provider-kit",
+  "name": "@zennomi/steai-provider-kit",
   "version": "0.1.0",
-  "private": true,
-  "description": "Gateway request signing and verification helpers for STEAI providers",
+  "description": "Verify STEAI gateway request signatures in your API (Stellar Testnet AI service gateway)",
+  "license": "MIT",
+  "keywords": [
+    "steai",
+    "stellar",
+    "x402",
+    "ai-agents",
+    "provider",
+    "signature"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zennomi/steai.git",
+    "directory": "packages/provider-kit"
+  },
+  "homepage": "https://steai.zenno.moe/docs/providers",
+  "engines": {
+    "node": ">=20"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "require": "./dist/index.js"
-    }
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepare": "pnpm build",
+    "prepack": "pnpm build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint:ci": "prettier --check src test",
-    "test": "pnpm build && node --test test/provider-kit.test.mjs"
+    "test": "pnpm build && node --test test/*.test.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "catalog:"

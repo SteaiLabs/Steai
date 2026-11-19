@@ -1,8 +1,24 @@
 {
-  "name": "@steai/wallet-bridge",
+  "name": "@zennomi/steai-wallet-bridge",
   "version": "0.1.0",
   "description": "Local stdio MCP wallet bridge for STEAI on Stellar Testnet",
   "license": "MIT",
+  "keywords": [
+    "steai",
+    "stellar",
+    "x402",
+    "mcp",
+    "claude",
+    "cursor",
+    "ai-agents",
+    "usdc"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zennomi/steai.git",
+    "directory": "packages/wallet-bridge"
+  },
+  "homepage": "https://steai.zenno.moe/docs/agents",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -31,6 +47,7 @@
     "lint:ci": "prettier --check src test scripts",
     "test": "pnpm build && node --test test/*.test.mjs",
     "testnet:smoke": "node scripts/week3-smoke.mjs",
+    "testnet:week4-smoke": "node scripts/week4-smoke.mjs",
     "prepack": "pnpm build"
   },
   "dependencies": {

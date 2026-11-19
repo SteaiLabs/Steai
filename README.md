@@ -52,8 +52,8 @@ docker compose -f backend/docker-compose.yml up -d
 Build bridge một lần, sau đó khởi tạo bằng một lệnh (chỉ Stellar Testnet):
 
 ```sh
-pnpm --filter @steai/wallet-bridge build
-pnpm --filter @steai/wallet-bridge exec node dist/cli.js init --gateway http://localhost:3000 --client print
+pnpm --filter @zennomi/steai-wallet-bridge build
+pnpm --filter @zennomi/steai-wallet-bridge exec node dist/cli.js init --gateway http://localhost:3000 --client print
 ```
 
 Lệnh init tạo ví/trustline và in cấu hình Claude Desktop / Cursor; USDC được nạp thủ công qua Circle faucet. Dùng `--client claude` hoặc `--client cursor` khi muốn ghi cấu hình ứng dụng. Secret chỉ nằm trong file private, không nằm trong MCP config. Package **chưa publish npm**.

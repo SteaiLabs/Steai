@@ -89,7 +89,7 @@ export function createClientEntry(
         : "npx"
       : runtime.execPath,
     args: runtime.distributed
-      ? ["-y", `@steai/wallet-bridge@${VERSION}`, "serve"]
+      ? ["-y", `@zennomi/steai-wallet-bridge@${VERSION}`, "serve"]
       : [runtime.cliPath, "serve"],
     env: { STEAI_HOME: home },
   };

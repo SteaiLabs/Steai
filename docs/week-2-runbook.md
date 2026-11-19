@@ -40,7 +40,7 @@ Existing Week 1 credentials are reused. Keep keys in local environment files, ne
 Prerequisites: Node 24, pnpm, local Postgres/Redis, funded testnet payer, real OZ Channels key, API signing/auth keys and USDC trustlines. Commands run from repository root.
 
 ```bash
-pnpm --filter @steai/provider-kit build
+pnpm --filter @zennomi/steai-provider-kit build
 pnpm --filter @steai/backend migration:up
 pnpm --filter @steai/backend build
 ```
@@ -141,7 +141,7 @@ The browser provider owner saw **0.1400000 USDC paid across 14 requests**; the s
 Final verification passed: backend typecheck, lint, **48 suites / 667 tests**, build; frontend typecheck, lint/Prettier, production build; provider-kit build. Integration tests were intentionally not run/reintroduced. Owned API/worker/frontend test processes were stopped after verification.
 
 ```bash
-pnpm --filter @steai/provider-kit build
+pnpm --filter @zennomi/steai-provider-kit build
 pnpm --filter @steai/backend typecheck
 pnpm --filter @steai/backend lint:ci
 pnpm --filter @steai/backend test

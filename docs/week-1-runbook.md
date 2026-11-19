@@ -262,7 +262,7 @@ Live Testnet run on 2026-10-31. The backend ran locally with `GATEWAY_ALLOW_INSE
 If facilitator credentials, testnet USDC, or a reachable provider host are unavailable, record the missing prerequisite rather than substituting a fake settlement. Automated verification remains:
 
 ```bash
-pnpm --filter @steai/provider-kit test
+pnpm --filter @zennomi/steai-provider-kit test
 pnpm --filter @steai/backend typecheck
 pnpm --filter @steai/backend lint:ci
 pnpm --filter @steai/backend test

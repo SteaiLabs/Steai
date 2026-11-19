@@ -4,7 +4,7 @@ Stellar **Testnet only**. This delivers local stdio MCP, a durable wallet/spendi
 
 ## Architecture and reuse
 
-Claude Desktop / Cursor → local `@steai/wallet-bridge` stdio server → public REST catalog / x402 HTTP gateway → signed provider → existing Week 2 settlement, recovery and ledger. The bridge never settles separately and never stores the private seed on the backend. There is no hosted MCP endpoint.
+Claude Desktop / Cursor → local `@zennomi/steai-wallet-bridge` stdio server → public REST catalog / x402 HTTP gateway → signed provider → existing Week 2 settlement, recovery and ledger. The bridge never settles separately and never stores the private seed on the backend. There is no hosted MCP endpoint.
 
 Four tools: `search_services`, `get_service`, `call_service`, `wallet_status`. Provider payloads/catalog text are untrusted data. Read the [bridge README](../packages/wallet-bridge/README.md) for inputs and security limitations.
 
@@ -15,10 +15,10 @@ Node 24, pnpm 12.16.1; Postgres/Redis; configured API and worker; signed sample 
 Build and start from the root:
 
 ~~~sh
-pnpm --filter @steai/provider-kit build
+pnpm --filter @zennomi/steai-provider-kit build
 pnpm --filter @steai/backend migration:up
 pnpm --filter @steai/backend build
-pnpm --filter @steai/wallet-bridge build
+pnpm --filter @zennomi/steai-wallet-bridge build
 pnpm dev
 # In another terminal, with local configuration loaded:
 pnpm --filter @steai/backend start:bg:dev
@@ -31,7 +31,7 @@ Do not stop or reset unrelated existing processes/data. For an isolated test API
 After building, from the repository root:
 
 ~~~sh
-pnpm --filter @steai/wallet-bridge exec node dist/cli.js init \
+pnpm --filter @zennomi/steai-wallet-bridge exec node dist/cli.js init \
   --gateway http://localhost:3000 --client print \
   --max-per-call 0.05 --daily-budget 0.50
 ~~~
@@ -43,8 +43,8 @@ Init uses Friendbot for a missing account and creates its USDC trustline. Fund U
 ## Policy and recovery
 
 ~~~sh
-pnpm --filter @steai/wallet-bridge exec node dist/cli.js status
-pnpm --filter @steai/wallet-bridge exec node dist/cli.js limits --max-per-call 0.02 --daily-budget 0.20 --categories test
+pnpm --filter @zennomi/steai-wallet-bridge exec node dist/cli.js status
+pnpm --filter @zennomi/steai-wallet-bridge exec node dist/cli.js limits --max-per-call 0.02 --daily-budget 0.20 --categories test
 ~~~
 
 Limits apply to the **provider price + platform fee** using seven-decimal integer amounts. Spending state is locked across processes sharing one home. Daily budget is confirmed-today + **all unresolved reservations**, including previous UTC days. An actual 402 challenge must match the approved price, treasury, pinned Testnet USDC and sponsored-fee policy before signing.

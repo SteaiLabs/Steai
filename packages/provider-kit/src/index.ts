@@ -8,7 +8,11 @@ export const PROVIDER_SIGNATURE_HEADERS = {
   signature: "X-Steai-Signature",
 } as const;
 
-export type GatewayRequestHeaders = Record<string, string | undefined>;
+/** Accepts Node.js `IncomingHttpHeaders` directly; repeated signature headers are rejected. */
+export type GatewayRequestHeaders = Record<
+  string,
+  string | readonly string[] | undefined
+>;
 
 export type SignGatewayRequestInput = {
   secret: string;
@@ -85,7 +89,11 @@ function headerValue(
   const entry = Object.entries(headers).find(
     ([key]) => key.toLowerCase() === expected,
   );
-  return entry?.[1];
+  const value = entry?.[1];
+  if (value === undefined || typeof value === "string") {
+    return value;
+  }
+  return value.length === 1 ? value[0] : undefined;
 }
 
 export function signGatewayRequest(
