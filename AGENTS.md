@@ -4,8 +4,8 @@
 
 - `backend/`: NestJS API and background worker (`@steai/backend`)
 - `frontend/`: Next.js web app (Provider Portal, Service Explorer) (`@steai/frontend`)
-- `packages/provider-kit/` (`@zennomi/steai-provider-kit`): gateway request signing/verification helpers, consumed by the backend through `dist/`
-- `packages/wallet-bridge/` (`@zennomi/steai-wallet-bridge`): local stdio MCP server, testnet wallet, durable spending policy and x402 client; publishable but not published
+- `packages/provider-kit/` (`@zennomi/steai-provider-kit`): gateway request signing/verification helpers, consumed by the backend through `dist/`; published to npm manually (see `docs/publishing.md`)
+- `packages/wallet-bridge/` (`@zennomi/steai-wallet-bridge`): local stdio MCP server, testnet wallet, durable spending policy and x402 client; published to npm manually (see `docs/publishing.md`)
 - `packages/*`: add reusable TypeScript packages only after a real shared contract binding or schema exists
 - `contracts/`: Soroban/Rust workspace when contracts are introduced; it is not a pnpm package
 
@@ -21,7 +21,7 @@ docker compose -f backend/docker-compose.yml up -d   # Postgres + Redis
 pnpm dev                                             # backend :3004, frontend :3005
 ```
 
-The backend reads env from a local file based on `backend/.env.example`. The frontend validates `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_API_URL` in `frontend/src/env.ts`, so set them for `build` (CI uses `http://localhost:3001` and `http://localhost:3000`). For the end-to-end testnet flow (provider onboarding, x402 paid call, settlement), follow `docs/week-1-runbook.md`. For safe retries, recovery, earnings, batch payouts and live evidence, follow `docs/week-2-runbook.md`. For agent discovery, the local wallet bridge, spending controls and Explorer, follow `docs/week-3-runbook.md` and `packages/wallet-bridge/README.md`.
+The backend reads env from a local file based on `backend/.env.example`. The frontend validates `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_API_URL` in `frontend/src/env.ts`, so set them for `build` (CI uses `http://localhost:3001` and `http://localhost:3000`). For the end-to-end testnet flow (provider onboarding, x402 paid call, settlement), follow `docs/week-1-runbook.md`. For safe retries, recovery, earnings, batch payouts and live evidence, follow `docs/week-2-runbook.md`. For agent discovery, the local wallet bridge, spending controls and Explorer, follow `docs/week-3-runbook.md` and `packages/wallet-bridge/README.md`. For the public deployment, sample services, smoke tests and handover docs, start at `docs/runbook.md`, `docs/week-4-runbook.md` and `docs/evidence.md`.
 
 ## Dependencies
 

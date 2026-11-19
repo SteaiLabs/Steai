@@ -1,76 +1,78 @@
-# STEAI
+# Steai — Stellar AI Service Gateway
 
-STEAI là một pnpm workspace monorepo gồm ứng dụng Next.js và API NestJS.
+*One Stellar wallet. Every AI service your agent needs.*
 
-## Yêu cầu
+Steai is a payment and discovery layer for AI agents on Stellar. Agents find third-party AI services and pay **per successful request in USDC** using the [x402](https://github.com/x402-foundation/x402) standard; providers list their API once and receive batch USDC payouts without building accounts or billing. This repository contains the **Stellar Testnet MVP**.
 
-- Node.js 24
-- pnpm 12.16.1
+| | |
+| --- | --- |
+| Web app (Explorer, guides, Provider Portal) | <https://steai.zenno.moe> |
+| Gateway API | <https://api-steai.zenno.moe> · [OpenAPI catalog](https://api-steai.zenno.moe/v1/catalog/openapi.json) · [x402 Bazaar](https://api-steai.zenno.moe/discovery/resources) |
+| Evidence for reviewers | [docs/evidence.md](docs/evidence.md) · [Week 4 smoke test report](docs/week-4-test-report.md) |
 
-## Cấu trúc
+## How it works
 
-```text
-backend/     NestJS API, worker và database integration
-frontend/    Next.js web app (Provider Portal, Service Explorer)
-packages/provider-kit/   Gateway signing/verification helpers
-packages/wallet-bridge/  Local MCP server + testnet wallet + spending limits
-```
+Provider lists a service (description, formats, USDC price, payout wallet) → agent discovers it (MCP or public catalog) → agent calls and pays with x402 (USDC only, fees sponsored) → gateway forwards a signed request and **charges only on success** → revenue split (provider share + 10% platform fee) → batch USDC payout to providers. Details: [architecture](docs/architecture.md).
 
-## Bắt đầu
+## Quick start
 
-```bash
-pnpm install
-pnpm dev
-```
-
-Frontend chạy ở `http://localhost:3001`, backend ở cổng `3000`.
-
-Các lệnh thường dùng:
-
-```bash
-pnpm dev:backend
-pnpm dev:frontend
-pnpm build
-pnpm typecheck
-pnpm lint
-pnpm test
-```
-
-Chạy Postgres và Redis local:
-
-```bash
-docker compose -f backend/docker-compose.yml up -d
-```
-
-## Week 3: Agent discovery
-
-- Service Explorer: [http://localhost:3001/services](http://localhost:3001/services)
-- Agent guide: [http://localhost:3001/docs/agents](http://localhost:3001/docs/agents)
-- OpenAPI catalog: [http://localhost:3000/v1/catalog/openapi.json](http://localhost:3000/v1/catalog/openapi.json)
-- x402 Bazaar: [http://localhost:3000/discovery/resources](http://localhost:3000/discovery/resources)
-
-Build bridge một lần, sau đó khởi tạo bằng một lệnh (chỉ Stellar Testnet):
+**Agent developers** (Claude Desktop / Cursor, Node.js 24+):
 
 ```sh
-pnpm --filter @zennomi/steai-wallet-bridge build
-pnpm --filter @zennomi/steai-wallet-bridge exec node dist/cli.js init --gateway http://localhost:3000 --client print
+npx -y @zennomi/steai-wallet-bridge@0.1.0 init \
+  --gateway https://api-steai.zenno.moe --client claude --max-per-call 0.05 --daily-budget 0.50
 ```
 
-Lệnh init tạo ví/trustline và in cấu hình Claude Desktop / Cursor; USDC được nạp thủ công qua Circle faucet. Dùng `--client claude` hoặc `--client cursor` khi muốn ghi cấu hình ứng dụng. Secret chỉ nằm trong file private, không nằm trong MCP config. Package **chưa publish npm**.
+Fund the printed address with Testnet USDC at <https://faucet.circle.com/>, restart the client and ask it to search STEAI services. Guide: [docs/onboarding-agent.md](docs/onboarding-agent.md).
 
-Xem [Week 3 runbook](docs/week-3-runbook.md) và [wallet bridge README](packages/wallet-bridge/README.md) để cấu hình ngân sách, danh mục cho phép và khôi phục pending payment. Không gọi lại bằng yêu cầu mới khi kết quả thanh toán chưa rõ.
+**Providers:** sign in at <https://steai.zenno.moe/dashboard/services> with Freighter, verify your domain, protect your endpoint with [`@zennomi/steai-provider-kit`](packages/provider-kit/README.md) and publish. Guide: [docs/onboarding-provider.md](docs/onboarding-provider.md).
 
-## Dependency và workspace
+Sample services on the public gateway: `demo-echo` (0.011 USDC), `llm-chat` (real LLM, 0.022 USDC), `demo-provider-outage` (always fails, never charged).
 
-Dùng filter khi thêm dependency cho một package:
+## Repository layout
 
-```bash
-pnpm --filter @steai/backend add <package>
-pnpm --filter @steai/frontend add <package>
+```text
+backend/                 NestJS API, background worker (recovery, reconciliation, payouts), scripts
+frontend/                Next.js web app: Service Explorer, guides, Provider Portal
+packages/provider-kit/   @zennomi/steai-provider-kit — verify gateway request signatures
+packages/wallet-bridge/  @zennomi/steai-wallet-bridge — local MCP server, Testnet wallet, spending limits
+docs/                    architecture, onboarding guides, runbooks, test reports, evidence
 ```
 
-Dependency dùng chung nên khai báo qua `catalog` trong `pnpm-workspace.yaml`. Chưa tạo `packages/shared` cho tới khi có contract bindings hoặc schema thực sự dùng chung.
+## Local development
 
-## Commit
+Requirements: Node.js 24, pnpm 12.16.1, Docker.
 
-Commit dùng Conventional Commits với scope bắt buộc: `backend`, `frontend`, `shared`, `contracts`, `repo`, `ci`, `deps`, hoặc `docs`.
+```sh
+pnpm install
+docker compose -f backend/docker-compose.yml up -d    # Postgres + Redis
+cp backend/.env.example backend/.env                    # fill in Testnet keys
+pnpm --filter @zennomi/steai-provider-kit build
+pnpm --filter @steai/backend migration:up
+pnpm dev                                                # API :3004, web :3005
+pnpm --filter @steai/backend start:bg:dev               # worker
+```
+
+Checks (also run in CI): `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. Full instructions: [docs/runbook.md](docs/runbook.md).
+
+## Documentation
+
+| Topic | Document |
+| --- | --- |
+| Architecture and diagrams | [docs/architecture.md](docs/architecture.md) |
+| Provider onboarding | [docs/onboarding-provider.md](docs/onboarding-provider.md) |
+| Agent developer onboarding | [docs/onboarding-agent.md](docs/onboarding-agent.md) |
+| Operations runbook (config, deploy, payouts, incidents) | [docs/runbook.md](docs/runbook.md) |
+| Week 4 deployment and smoke tests | [docs/week-4-runbook.md](docs/week-4-runbook.md), [report](docs/week-4-test-report.md) |
+| Weekly history | [Week 1](docs/week-1-runbook.md) · [Week 2](docs/week-2-runbook.md) · [Week 3](docs/week-3-runbook.md) |
+| Demo script and client checklist | [docs/demo-script.md](docs/demo-script.md) |
+| Publishing the npm packages | [docs/publishing.md](docs/publishing.md) |
+| Evidence of completion (SOW §6) | [docs/evidence.md](docs/evidence.md) |
+
+## Scope
+
+Stellar Testnet only. Out of scope for this MVP: mainnet and real funds, custody/legal review, KYC/AML, third-party audit, MPP, usage-based pricing and streaming, on-chain registry or split contracts, passkey smart accounts, automated refunds and disputes.
+
+## Contributing
+
+Conventional Commits with a required scope: `backend`, `frontend`, `shared`, `contracts`, `repo`, `ci`, `deps`, `docs`. See [AGENTS.md](AGENTS.md) for workspace rules.
