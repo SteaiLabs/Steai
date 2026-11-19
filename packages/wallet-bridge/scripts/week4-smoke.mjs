@@ -78,6 +78,7 @@ const { values } = parseArgs({
     "max-usdc": { type: "string", default: "1" },
     "use-npx": { type: "boolean" },
     claude: { type: "boolean" },
+    debug: { type: "boolean" },
   },
   strict: true,
 });
@@ -164,7 +165,7 @@ async function main() {
   );
   const bridgeEnv = { ...cleanEnv, STEAI_HOME: home };
   const signedTotals = { bridge: 0n, agent: 0n };
-  let client, transport, failure, originalLimits;
+  let client, transport, failure, originalLimits, paidFetch;
   let stage = "preflight";
   const pass = (name, details = {}) =>
     report.cases.push({ name, result: "passed", ...details });
@@ -460,7 +461,7 @@ async function main() {
 
     // ---------- Custom agent over plain x402 HTTP ----------
     stage = "custom agent LLM";
-    const paidFetch = wrapFetchWithPaymentFromConfig(fetch, {
+    paidFetch = wrapFetchWithPaymentFromConfig(fetch, {
       schemes: [
         {
           network: TESTNET.network,
@@ -599,6 +600,8 @@ async function main() {
     report.result = "passed";
   } catch (error) {
     failure = error;
+    // --debug prints the raw error to the local terminal only, never to the report.
+    if (values.debug) console.error(error);
     report.result = "failed";
     report.failure = {
       stage,
