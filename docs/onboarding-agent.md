@@ -61,6 +61,7 @@ Tools: `search_services`, `get_service`, `call_service`, `wallet_status`. Every 
 | --- | --- | --- | --- |
 | `demo-echo` | demo | 0.011 USDC | Returns your JSON input |
 | `llm-chat` | llm | 0.022 USDC | One OpenAI-compatible chat completion (≤ 4 000-char prompt, ≤ 512 tokens, daily demo quota) |
+| `image-generation` | image | 0.055 USDC | One real PNG from a prompt; download `image.url` within 24 h. Anyone with the link can view it. |
 | `demo-provider-outage` | demo | 0.011 USDC | Always fails → `not_charged` |
 
 ## 4. Spending limits

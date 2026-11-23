@@ -1,5 +1,8 @@
+import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { Keypair } from '@stellar/stellar-sdk';
 import { signGatewayRequest } from '@zennomi/steai-provider-kit';
@@ -7,8 +10,10 @@ import { signGatewayRequest } from '@zennomi/steai-provider-kit';
 import {
   CHAT_LIMITS,
   createSampleProviderServer,
+  imageConfigFromEnv,
   llmConfigFromEnv,
   MOCK_VIDEOS,
+  type SampleImageConfig,
   type SampleLlmConfig,
   type SampleProviderConfig,
 } from './sample-provider';
@@ -418,7 +423,7 @@ describe('sample provider', () => {
     });
   });
 
-  describe('/chat with a fake OpenAI-compatible upstream', () => {
+  describe('with a fake OpenAI-compatible upstream', () => {
     const apiKey = 'sk-test-secret-value';
     let upstreamUrl: string;
     let upstreamRequests: { auth?: string; body: Record<string, unknown> }[];
@@ -473,6 +478,195 @@ describe('sample provider', () => {
         ...overrides,
       };
     }
+
+    describe('image generation', () => {
+      const png =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aAZkAAAAASUVORK5CYII=';
+      let dir: string;
+      let image: SampleImageConfig;
+      const generate = (input: unknown = { prompt: 'red circle' }) =>
+        signed('/generate-image', JSON.stringify(input));
+      beforeEach(async () => {
+        dir = await mkdtemp(join(tmpdir(), 'steai-images-'));
+        image = {
+          ...llm(),
+          storageDir: dir,
+          publicBaseUrl: 'https://media.example',
+        };
+        reply = (request) => ({
+          status: request.url === '/v1/images/generations' ? 200 : 404,
+          body: JSON.stringify({
+            data: [{ b64_json: png }],
+            usage: { input_tokens: 3, output_tokens: 4, total_tokens: 7 },
+          }),
+        });
+      });
+      afterEach(async () => {
+        await rm(dir, { recursive: true, force: true });
+      });
+      it('delivers a generated PNG via its opaque URL, without returning base64', async () => {
+        baseUrl = await start({ image });
+        expect(
+          (
+            await fetch(baseUrl + '/generate-image', {
+              method: 'POST',
+              body: '{}',
+            })
+          ).status,
+        ).toBe(401);
+        const result = await generate();
+        expect(result.status).toBe(200);
+        const body = await result.json();
+        const data = Buffer.from(png, 'base64');
+        expect(body).toMatchObject({
+          model: 'model-a',
+          quality: 'low',
+          requestId: 'test-request-id',
+          image: {
+            width: 1,
+            height: 1,
+            mimeType: 'image/png',
+            bytes: data.length,
+          },
+          usage: { inputTokens: 3, outputTokens: 4, totalTokens: 7 },
+        });
+        expect(JSON.stringify(body)).not.toContain(png);
+        expect(upstreamRequests).toEqual([
+          {
+            auth: 'Bearer ' + apiKey,
+            body: {
+              prompt: 'red circle',
+              model: 'model-a',
+              quality: 'low',
+              n: 1,
+              output_format: 'png',
+            },
+          },
+        ]);
+        const url = new URL(body.image.url);
+        expect(url.origin).toBe('https://media.example');
+        expect(url.pathname).toMatch(/^\/generated\/[A-Za-z0-9_-]{22}\.png$/);
+        const fetched = await fetch(baseUrl + url.pathname);
+        expect(fetched.status).toBe(200);
+        expect(fetched.headers.get('x-content-type-options')).toBe('nosniff');
+        expect(fetched.headers.get('content-type')).toBe('image/png');
+        expect(Buffer.from(await fetched.arrayBuffer())).toEqual(data);
+        expect(
+          (await stat(join(dir, url.pathname.split('/').pop()))).mode & 0o777,
+        ).toBe(0o600);
+        expect((await fetch(baseUrl + '/generated/not-an-id.png')).status).toBe(
+          404,
+        );
+      });
+      it('rejects invalid input before calling upstream', async () => {
+        baseUrl = await start({ image });
+        for (const bad of [
+          {},
+          { prompt: ' ' },
+          { prompt: 'a'.repeat(4001) },
+          { prompt: 'x', model: 'other' },
+          { prompt: 'x', quality: 'other' },
+          { prompt: 'x', stream: true },
+        ])
+          expect((await generate(bad)).status).toBe(400);
+        expect(upstreamRequests).toHaveLength(0);
+      });
+      it.each(['%%%', 'aGk=', png + ' '])(
+        'rejects invalid upstream image %#',
+        async (b64) => {
+          reply = () => ({
+            status: 200,
+            body: JSON.stringify({ data: [{ b64_json: b64 }] }),
+          });
+          baseUrl = await start({ image });
+          expect((await generate()).status).toBe(502);
+          expect(await readdir(dir)).toEqual([]);
+        },
+      );
+      it('maps a timeout to 504 and releases the concurrency slot', async () => {
+        let entered: () => void;
+        const called = new Promise<void>((resolve) => {
+          entered = resolve;
+        });
+        const success = reply;
+        reply = (req) => {
+          entered();
+          return { ...success(req), delayMs: 500 };
+        };
+        baseUrl = await start({
+          image: {
+            ...image,
+            timeoutMs: 200,
+            maxConcurrent: 1,
+            dailyRequestLimit: 2,
+          },
+        });
+        const pending = generate();
+        await called;
+        expect((await generate()).status).toBe(503);
+        expect((await pending).status).toBe(504);
+        reply = success;
+        expect((await generate()).status).toBe(200);
+        expect((await generate()).status).toBe(503);
+        expect(upstreamRequests).toHaveLength(2);
+      });
+      it('evicts the oldest file at the byte cap and never serves expired files', async () => {
+        let time = Date.UTC(2026, 1, 1);
+        baseUrl = await start({
+          image: {
+            ...image,
+            ttlMs: 10000,
+            maxStoredBytes: Buffer.from(png, 'base64').length,
+            now: () => new Date(time),
+          },
+        });
+        const generateUrl = async () =>
+          new URL((await (await generate()).json()).image.url).pathname;
+        const first = await generateUrl();
+        time += 1000;
+        const second = await generateUrl();
+        expect((await fetch(baseUrl + first)).status).toBe(404);
+        expect((await fetch(baseUrl + second)).status).toBe(200);
+        time += 10001;
+        expect((await fetch(baseUrl + second)).status).toBe(404);
+        const third = await generateUrl();
+        expect(await readdir(dir)).toEqual([third.split('/').pop()]);
+      });
+      it('validates image configuration and inherits server credentials only when enabled', () => {
+        expect(
+          imageConfigFromEnv({ LLM_BASE_URL: 'http://example/v1' }),
+        ).toBeUndefined();
+        expect(() => imageConfigFromEnv({ IMAGE_STORAGE_DIR: dir })).toThrow();
+        expect(
+          imageConfigFromEnv(
+            {
+              IMAGE_STORAGE_DIR: dir,
+              LLM_BASE_URL: 'https://example/v1',
+              LLM_API_KEY: 'test',
+            },
+            4000,
+          ),
+        ).toMatchObject({
+          storageDir: dir,
+          baseUrl: 'https://example/v1',
+          apiKey: 'test',
+          models: ['gpt-image-2.5', 'gpt-image-2'],
+          publicBaseUrl: 'http://localhost:4000',
+        });
+        for (const bad of [
+          { models: [] },
+          { maxStoredBytes: -1 },
+          { ttlMs: 0 },
+          { publicBaseUrl: 'file:///tmp' },
+        ])
+          expect(() =>
+            createSampleProviderServer({
+              skipSignature: true,
+              image: { ...image, ...bad },
+            }),
+          ).toThrow();
+      });
+    });
 
     it('proxies a bounded chat completion with the configured key', async () => {
       baseUrl = await start({ llm: llm() });
