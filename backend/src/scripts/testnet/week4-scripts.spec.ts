@@ -18,6 +18,7 @@ const desired = sampleServices({
   payoutWallet: wallet,
   llmPayoutWallet: wallet2,
   llmModels: ['model-a'],
+  imageModels: ['image-a'],
 });
 
 function existing(
@@ -69,6 +70,7 @@ describe('week 4 live scripts (offline)', () => {
       providerBaseUrl: 'https://217.216.35.43:4100',
       only: [...SAMPLE_SLUGS],
       llmModels: ['gpt-5.6-luna'],
+      imageModels: ['gpt-image-2.5', 'gpt-image-2'],
       ownerSecretEnv: 'PROVIDER_PAYOUT_SECRET_KEY',
       dryRun: false,
     });
@@ -82,12 +84,15 @@ describe('week 4 live scripts (offline)', () => {
         'llm-chat',
         '--llm-models',
         'a, b',
+        '--image-models',
+        'image-a',
         '--dry-run',
       ]),
     ).toMatchObject({
       providerBaseUrl: 'http://localhost:4100/base',
       only: ['llm-chat'],
       llmModels: ['a', 'b'],
+      imageModels: ['image-a'],
       dryRun: true,
     });
   });
@@ -138,13 +143,23 @@ describe('week 4 live scripts (offline)', () => {
     expect(() => parseListArgs(args)).toThrow();
   });
 
-  it('defines three bounded sample services on the provider base URL', () => {
+  it('defines four bounded sample services on the provider base URL', () => {
     expect(desired.map((service) => service.slug)).toEqual([...SAMPLE_SLUGS]);
     expect(desired.map((service) => service.endpointUrl)).toEqual([
       'https://provider.example:4100/echo',
       'https://provider.example:4100/chat',
+      'https://provider.example:4100/generate-image',
       'https://provider.example:4100/fail',
     ]);
+    expect(desired.find((s) => s.slug === 'image-generation')).toMatchObject({
+      payoutWallet: wallet2,
+      price: '0.05',
+      timeoutMs: 60000,
+      inputFormat: {
+        required: ['prompt'],
+        properties: { model: { enum: ['image-a'], default: 'image-a' } },
+      },
+    });
     const llm = desired.find((service) => service.slug === 'llm-chat')!;
     expect(llm.payoutWallet).toBe(wallet2);
     expect(llm.timeoutMs).toBeLessThanOrEqual(30_000);
@@ -176,6 +191,7 @@ describe('week 4 live scripts (offline)', () => {
         id: 'llm-chat-id',
         fields: ['name', 'price'],
       },
+      { action: 'create', slug: 'image-generation' },
       {
         action: 'publish',
         slug: 'demo-provider-outage',

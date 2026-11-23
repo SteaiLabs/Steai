@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { Keypair, StrKey } from '@stellar/stellar-sdk';
 
 import { decimalToAtomic } from '@/utils/stellar-amount';
+import { DEFAULT_IMAGE_MODELS } from '../dev/sample-provider';
 import {
   apiOrigin,
   assertTestnet,
@@ -18,8 +19,8 @@ import {
 
 const HELP = `Usage: testnet:list-sample-services --api-url https://api-steai.zenno.moe
   --provider-base-url https://217.216.35.43:4100
-  [--payout-wallet G...] [--llm-payout-wallet G...] [--llm-models a,b]
-  [--only demo-echo,llm-chat,demo-provider-outage]
+  [--payout-wallet G...] [--llm-payout-wallet G...] [--llm-models a,b] [--image-models a,b]
+  [--only demo-echo,llm-chat,image-generation,demo-provider-outage]
   [--home-domain steai.zenno.moe] [--web-auth-domain api-steai.zenno.moe]
   [--owner-secret-env PROVIDER_PAYOUT_SECRET_KEY|PAYER_SECRET_KEY] [--dry-run]
 Idempotently creates/updates and publishes the Week 4 sample services owned by the
@@ -30,13 +31,14 @@ The provider host must already be VERIFIED for this provider. Changed ACTIVE ser
 are re-published (an update returns them to Draft first). No payments are made.
 --dry-run logs in and prints the plan without writing. Domains default to
 AUTH_STELLAR_HOME_DOMAIN / AUTH_STELLAR_WEB_AUTH_DOMAIN; the challenge must be signed
-by AUTH_STELLAR_SIGNING_SECRET's public key. The LLM service is paid to
+by AUTH_STELLAR_SIGNING_SECRET's public key. The AI services are paid to
 --llm-payout-wallet (default PROVIDER2_PAYOUT_ADDRESS) so one payout batch can pay two
 providers.`;
 
 export const SAMPLE_SLUGS = [
   'demo-echo',
   'llm-chat',
+  'image-generation',
   'demo-provider-outage',
 ] as const;
 export type SampleSlug = (typeof SAMPLE_SLUGS)[number];
@@ -78,6 +80,7 @@ export function parseListArgs(args: string[]) {
       '--payout-wallet',
       '--llm-payout-wallet',
       '--llm-models',
+      '--image-models',
       '--only',
       '--home-domain',
       '--web-auth-domain',
@@ -101,14 +104,17 @@ export function parseListArgs(args: string[]) {
       only.every((slug) => (SAMPLE_SLUGS as readonly string[]).includes(slug)),
     `--only accepts: ${SAMPLE_SLUGS.join(', ')}`,
   );
-  const models = (options['--llm-models'] ?? 'gpt-5.6-luna')
-    .split(',')
-    .map((model) => model.trim())
-    .filter(Boolean);
-  check(
-    models.length > 0 && models.every((m) => /^[\w.:/-]{1,100}$/.test(m)),
-    'Invalid --llm-models',
-  );
+  function models(name: string, fallback: string) {
+    const ids = (options[name] ?? fallback)
+      .split(',')
+      .map((m) => m.trim())
+      .filter(Boolean);
+    check(
+      ids.length > 0 && ids.every((m) => /^[\w.:/-]{1,100}$/.test(m)),
+      'Invalid ' + name,
+    );
+    return ids;
+  }
   const ownerSecretEnv =
     options['--owner-secret-env'] ?? 'PROVIDER_PAYOUT_SECRET_KEY';
   check(
@@ -128,7 +134,8 @@ export function parseListArgs(args: string[]) {
     providerBaseUrl,
     payoutWallet: options['--payout-wallet'],
     llmPayoutWallet: options['--llm-payout-wallet'],
-    llmModels: models,
+    llmModels: models('--llm-models', 'gpt-5.6-luna'),
+    imageModels: models('--image-models', DEFAULT_IMAGE_MODELS.join(',')),
     only: only as SampleSlug[],
     homeDomain: options['--home-domain'],
     webAuthDomain: options['--web-auth-domain'],
@@ -160,6 +167,7 @@ export function sampleServices(input: {
   payoutWallet: string;
   llmPayoutWallet: string;
   llmModels: readonly string[];
+  imageModels: readonly string[];
 }): ServiceDefinition[] {
   const base = input.providerBaseUrl;
   return [
@@ -240,6 +248,66 @@ export function sampleServices(input: {
       price: '0.02',
       payoutWallet: input.llmPayoutWallet,
       timeoutMs: 30_000,
+    },
+    {
+      slug: 'image-generation',
+      name: 'Image Generation (gpt-image)',
+      category: 'image',
+      description:
+        'Generate one PNG from a prompt. Download it from the returned URL: anyone with the link can view it. Images expire after 24 hours (or earlier at the storage limit). A shared daily demo quota applies.',
+      price: '0.05',
+      timeoutMs: 60_000,
+      payoutWallet: input.llmPayoutWallet,
+      endpointUrl: base + '/generate-image',
+      inputFormat: {
+        type: 'object',
+        required: ['prompt'],
+        additionalProperties: false,
+        properties: {
+          prompt: { type: 'string', minLength: 1, maxLength: 4000 },
+          model: {
+            type: 'string',
+            enum: [...input.imageModels],
+            default: input.imageModels[0],
+          },
+          quality: {
+            type: 'string',
+            enum: ['low', 'medium', 'high'],
+            default: 'low',
+          },
+        },
+        example: { prompt: 'A red circle on a white background' },
+      },
+      outputFormat: {
+        type: 'object',
+        properties: {
+          ok: { type: 'boolean' },
+          requestId: { type: 'string' },
+          model: { type: 'string' },
+          quality: { type: 'string' },
+          image: {
+            type: 'object',
+            properties: {
+              url: { type: 'string', format: 'uri' },
+              mimeType: { type: 'string', const: 'image/png' },
+              bytes: { type: 'integer' },
+              width: { type: 'integer' },
+              height: { type: 'integer' },
+              expiresAt: { type: 'string', format: 'date-time' },
+            },
+          },
+          usage: {
+            type: 'object',
+            properties: {
+              inputTokens: { type: ['integer', 'null'] },
+              outputTokens: { type: ['integer', 'null'] },
+              totalTokens: { type: ['integer', 'null'] },
+            },
+          },
+          latencyMs: { type: 'integer' },
+          createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
     },
     {
       slug: 'demo-provider-outage',
@@ -323,6 +391,7 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
     payoutWallet,
     llmPayoutWallet,
     llmModels: options.llmModels,
+    imageModels: options.imageModels,
   }).filter((service) => options.only.includes(service.slug));
 
   const jwt = await sep10Login({
