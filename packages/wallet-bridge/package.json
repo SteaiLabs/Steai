@@ -1,5 +1,5 @@
 {
-  "name": "@zennomi/steai-wallet-bridge",
+  "name": "steai-wallet-bridge",
   "version": "0.1.0",
   "description": "Local stdio MCP wallet bridge for STEAI on Stellar Testnet",
   "license": "MIT",

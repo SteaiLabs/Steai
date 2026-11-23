@@ -60,8 +60,8 @@ From repository root:
 ```sh
 pnpm --filter @zennomi/steai-provider-kit build
 pnpm --filter @steai/backend build
-pnpm --filter @zennomi/steai-wallet-bridge build
-pnpm --filter @zennomi/steai-wallet-bridge testnet:smoke --live-testnet --claude
+pnpm --filter steai-wallet-bridge build
+pnpm --filter steai-wallet-bridge testnet:smoke --live-testnet --claude
 ```
 
 The live execution used the equivalent direct command:

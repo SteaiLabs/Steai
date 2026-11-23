@@ -48,15 +48,14 @@ test("local config uses absolute node/CLI paths; distributed npx is version pinn
   assert.equal(published.command, "npx");
   assert.deepEqual(published.args, [
     "-y",
-    "@zennomi/steai-wallet-bridge@0.1.0",
+    "steai-wallet-bridge@0.1.0",
     "serve",
   ]);
   const cliPath = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
   assert.equal(commandRuntime(cliPath).distributed, false);
   assert.equal(
-    commandRuntime(
-      "/different/node_modules/@zennomi/steai-wallet-bridge/dist/cli.js",
-    ).distributed,
+    commandRuntime("/different/node_modules/steai-wallet-bridge/dist/cli.js")
+      .distributed,
     true,
   );
   assert.throws(() => createClientEntry("relative", runtime));

@@ -58,7 +58,7 @@ The signed provider endpoint remains on the verified host. Configure a separate 
 ```sh
 mkdir -m 700 ~/.steai-week4
 for h in bridge agent; do
-  STEAI_HOME=$HOME/.steai-week4/$h npx -y @zennomi/steai-wallet-bridge@0.1.0 \
+  STEAI_HOME=$HOME/.steai-week4/$h npx -y steai-wallet-bridge@0.1.0 \
     init --gateway https://api-steai.zenno.moe --client print
 done
 # from a checkout before publication:
@@ -72,8 +72,8 @@ pnpm --filter @steai/backend testnet:fund-usdc --to <agent address> --amount 0.5
 ## 4. Run the smoke test
 
 ```sh
-pnpm --filter @zennomi/steai-wallet-bridge build
-pnpm --filter @zennomi/steai-wallet-bridge testnet:week4-smoke --live-testnet \
+pnpm --filter steai-wallet-bridge build
+pnpm --filter steai-wallet-bridge testnet:week4-smoke --live-testnet \
   --home $HOME/.steai-week4/bridge --agent-home $HOME/.steai-week4/agent \
   --report $HOME/.steai-week4/reports/week4-smoke.json \
   --provider-wallets GBIF3EX2UWMMMCD2IFNCV2EH6RDSKMKJKHNWOUYUVAE36M5GV4RJNLJS,GDALRKXQGRC2XFEEWEUE3A4S7FTNF7UAXGJ6GUGZSBPRTBTVHLN2DBOA \

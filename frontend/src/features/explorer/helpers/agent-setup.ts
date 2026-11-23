@@ -3,7 +3,7 @@ export function quoteShell(value: string): string {
 }
 
 /** Version-pinned published wallet bridge; keep in sync with packages/wallet-bridge. */
-export const BRIDGE_PACKAGE = "@zennomi/steai-wallet-bridge@0.1.0";
+export const BRIDGE_PACKAGE = "steai-wallet-bridge@0.1.0";
 
 /** `npx` invocation of a bridge CLI subcommand. */
 export function bridgeCli(args: string): string {
@@ -32,8 +32,8 @@ export const bridgeConfig = JSON.stringify(
 
 /** Fallback for contributors running the bridge from a repository checkout. */
 export const checkoutBridgeCommands = `pnpm install
-pnpm --filter @zennomi/steai-wallet-bridge build
-pnpm --filter @zennomi/steai-wallet-bridge exec node dist/cli.js init --client print`;
+pnpm --filter steai-wallet-bridge build
+pnpm --filter steai-wallet-bridge exec node dist/cli.js init --client print`;
 
 export function customAgentCode(gateway: string, slug: string): string {
   const literal = (value: string): string =>

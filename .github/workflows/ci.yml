@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [backend, frontend, provider-kit, wallet-bridge]
+        package: ["@steai/backend", "@steai/frontend", "@zennomi/steai-provider-kit", "steai-wallet-bridge"]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,23 +33,23 @@ jobs:
           install: false
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter "@steai/${{ matrix.package }}..."
+        run: pnpm install --frozen-lockfile --fail-if-no-match --filter "${{ matrix.package }}..."
 
       - name: Build shared workspace dependencies
-        if: matrix.package == 'backend'
+        if: matrix.package == '@steai/backend'
         run: pnpm --filter @zennomi/steai-provider-kit build
 
       - name: Typecheck
-        run: pnpm --filter "@steai/${{ matrix.package }}" run typecheck
+        run: pnpm --fail-if-no-match --filter "${{ matrix.package }}" run typecheck
 
       - name: Lint
-        run: pnpm --filter "@steai/${{ matrix.package }}" run lint:ci
+        run: pnpm --fail-if-no-match --filter "${{ matrix.package }}" run lint:ci
 
       - name: Test
-        run: pnpm --filter "@steai/${{ matrix.package }}" run --if-present test
+        run: pnpm --fail-if-no-match --filter "${{ matrix.package }}" run --if-present test
 
       - name: Build
         env:
           NEXT_PUBLIC_SITE_URL: http://localhost:3001
           NEXT_PUBLIC_API_URL: http://localhost:3000
-        run: pnpm --filter "@steai/${{ matrix.package }}" run build
+        run: pnpm --fail-if-no-match --filter "${{ matrix.package }}" run build

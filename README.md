@@ -19,7 +19,7 @@ Provider lists a service (description, formats, USDC price, payout wallet) → a
 **Agent developers** (Claude Desktop / Cursor, Node.js 24+):
 
 ```sh
-npx -y @zennomi/steai-wallet-bridge@0.1.0 init \
+npx -y steai-wallet-bridge@0.1.0 init \
   --gateway https://api-steai.zenno.moe --client claude --max-per-call 0.05 --daily-budget 0.50
 ```
 
@@ -35,7 +35,7 @@ Sample services on the public gateway: `demo-echo` (0.011 USDC), `llm-chat` (rea
 backend/                 NestJS API, background worker (recovery, reconciliation, payouts), scripts
 frontend/                Next.js web app: Service Explorer, guides, Provider Portal
 packages/provider-kit/   @zennomi/steai-provider-kit — verify gateway request signatures
-packages/wallet-bridge/  @zennomi/steai-wallet-bridge — local MCP server, Testnet wallet, spending limits
+packages/wallet-bridge/  steai-wallet-bridge — local MCP server, Testnet wallet, spending limits
 docs/                    architecture, onboarding guides, runbooks, test reports, evidence
 ```
 

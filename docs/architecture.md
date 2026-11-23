@@ -8,7 +8,7 @@ Stellar **Testnet** MVP. *One Stellar wallet. Every AI service your agent needs.
 flowchart LR
   subgraph Access["Access layer"]
     Agent["AI agent<br/>Claude Desktop · Cursor · custom framework"]
-    Bridge["Wallet bridge<br/>@zennomi/steai-wallet-bridge<br/>local stdio MCP + Testnet key + spending ledger"]
+    Bridge["Wallet bridge<br/>steai-wallet-bridge<br/>local stdio MCP + Testnet key + spending ledger"]
     Web["Web app (Next.js)<br/>Service Explorer · guides · Provider Portal"]
     Provider["Provider<br/>(Freighter wallet)"]
   end
@@ -45,7 +45,7 @@ flowchart LR
 | Background worker | `backend/src/background.ts`, `backend/src/background/*` | PM2 `[steai] worker` (no HTTP) |
 | Web app | `frontend/` | <https://steai.zenno.moe> (PM2 `[steai] ui`) |
 | Sample providers | `backend/src/scripts/dev/sample-provider.ts` + VPS HTTPS wrapper | `https://217.216.35.43:4100` (`/echo`, `/chat`, `/fail`) |
-| Wallet bridge (MCP) | `packages/wallet-bridge/` | runs on the agent's machine (`npx -y @zennomi/steai-wallet-bridge@0.1.0`) |
+| Wallet bridge (MCP) | `packages/wallet-bridge/` | runs on the agent's machine (`npx -y steai-wallet-bridge@0.1.0`) |
 | Provider verification library | `packages/provider-kit/` | inside each provider's API |
 | Database / queue | Postgres, Redis | VPS (shared instances, `steai` DB, `steai:` Redis prefix) |
 

@@ -153,7 +153,7 @@ async function main() {
     network: TESTNET.network,
     apiUrl,
     bridge: values["use-npx"]
-      ? `npx @zennomi/steai-wallet-bridge@${VERSION}`
+      ? `npx steai-wallet-bridge@${VERSION}`
       : "local build",
     cases: [],
     result: "incomplete",
@@ -661,7 +661,7 @@ async function main() {
     return values["use-npx"]
       ? {
           command: process.platform === "win32" ? "npx.cmd" : "npx",
-          args: ["-y", `@zennomi/steai-wallet-bridge@${VERSION}`, ...args],
+          args: ["-y", `steai-wallet-bridge@${VERSION}`, ...args],
         }
       : { command: process.execPath, args: [cli, ...args] };
   }

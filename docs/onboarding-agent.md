@@ -10,7 +10,7 @@ Requires Node.js 24+.
 
 ```sh
 # Claude Desktop
-npx -y @zennomi/steai-wallet-bridge@0.1.0 init \
+npx -y steai-wallet-bridge@0.1.0 init \
   --gateway https://api-steai.zenno.moe --client claude \
   --max-per-call 0.05 --daily-budget 0.50
 
@@ -27,7 +27,7 @@ npx -y @zennomi/steai-wallet-bridge@0.1.0 init \
   "mcpServers": {
     "steai": {
       "command": "npx",
-      "args": ["-y", "@zennomi/steai-wallet-bridge@0.1.0", "serve"],
+      "args": ["-y", "steai-wallet-bridge@0.1.0", "serve"],
       "env": { "STEAI_HOME": "/Users/you/.steai" }
     }
   }
@@ -36,11 +36,11 @@ npx -y @zennomi/steai-wallet-bridge@0.1.0 init \
 
 Restart the client after init. If the client cannot find `npx` (GUI apps may not load your shell `PATH`), replace `"npx"` with its absolute path (`which npx`).
 
-> Before the npm package is published (see [publishing guide](publishing.md)), run from a checkout: `pnpm install && pnpm --filter @zennomi/steai-wallet-bridge build && pnpm --filter @zennomi/steai-wallet-bridge exec node dist/cli.js init --gateway https://api-steai.zenno.moe --client print`, then use the printed absolute paths.
+> Before the npm package is published (see [publishing guide](publishing.md)), run from a checkout: `pnpm install && pnpm --filter steai-wallet-bridge build && pnpm --filter steai-wallet-bridge exec node dist/cli.js init --gateway https://api-steai.zenno.moe --client print`, then use the printed absolute paths.
 
 ## 2. Test funds
 
-- **USDC:** <https://faucet.circle.com/> → Stellar Testnet → paste the address printed by `init` (or `npx -y @zennomi/steai-wallet-bridge@0.1.0 status`).
+- **USDC:** <https://faucet.circle.com/> → Stellar Testnet → paste the address printed by `init` (or `npx -y steai-wallet-bridge@0.1.0 status`).
 - **Beta testers:** ask the team for a few test USDC; operators send them with `pnpm --filter @steai/backend testnet:fund-usdc --to G… --amount 1` (max 5 USDC per run).
 - **XLM:** only needed for the trustline, already handled by Friendbot. Payments are fee-sponsored.
 
@@ -67,9 +67,9 @@ Tools: `search_services`, `get_service`, `call_service`, `wallet_status`. Every 
 ## 4. Spending limits
 
 ```sh
-npx -y @zennomi/steai-wallet-bridge@0.1.0 status
-npx -y @zennomi/steai-wallet-bridge@0.1.0 limits --max-per-call 0.03 --daily-budget 0.20 --categories llm,demo
-npx -y @zennomi/steai-wallet-bridge@0.1.0 limits --categories ''   # allow all
+npx -y steai-wallet-bridge@0.1.0 status
+npx -y steai-wallet-bridge@0.1.0 limits --max-per-call 0.03 --daily-budget 0.20 --categories llm,demo
+npx -y steai-wallet-bridge@0.1.0 limits --categories ''   # allow all
 ```
 
 Limits use the fee-inclusive total. The daily budget (UTC) counts confirmed spend **plus every unresolved reservation**. Blocked calls never sign a payment. Limits are local software policy, not on-chain protection.

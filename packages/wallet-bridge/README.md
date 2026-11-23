@@ -1,4 +1,4 @@
-# @zennomi/steai-wallet-bridge
+# steai-wallet-bridge
 
 Local stdio MCP server and wallet for STEAI paid APIs on **Stellar Testnet only**. Four tools discover services, pay within local spending policy, recover uncertain requests, and inspect the wallet. Node.js 24+ is required.
 
@@ -9,7 +9,7 @@ Public testnet gateway: `https://api-steai.zenno.moe` · Service Explorer: <http
 One command creates a private Testnet wallet, funds it with XLM through Friendbot, adds the USDC trustline and prints the MCP configuration for your client:
 
 ```sh
-npx -y @zennomi/steai-wallet-bridge@0.1.0 init \
+npx -y steai-wallet-bridge@0.1.0 init \
   --gateway https://api-steai.zenno.moe --client print \
   --max-per-call 0.10 --daily-budget 1.00
 ```
@@ -20,7 +20,7 @@ Then:
 2. Paste the printed `mcpServers.steai` entry into Claude Desktop or Cursor (or rerun with `--client claude`, `--client cursor` or `--client all` to merge it for you, with a backup), then restart the client.
 3. Ask the agent to "search STEAI services", "show details of llm-chat" or "call demo-echo with {\"message\":\"hi\"}".
 
-The published configuration runs a version-pinned `npx` command (`npx.cmd` on Windows) with args `["-y", "@zennomi/steai-wallet-bridge@0.1.0", "serve"]` and only `STEAI_HOME` in its environment. Check the wallet any time with `npx -y @zennomi/steai-wallet-bridge@0.1.0 status`; change limits with `… limits --max-per-call 0.05`.
+The published configuration runs a version-pinned `npx` command (`npx.cmd` on Windows) with args `["-y", "steai-wallet-bridge@0.1.0", "serve"]` and only `STEAI_HOME` in its environment. Check the wallet any time with `npx -y steai-wallet-bridge@0.1.0 status`; change limits with `… limits --max-per-call 0.05`.
 
 Automated tests cover the protocol, fake gateway/RPC, CLI and configuration merging. Live stdio MCP payments and a Claude Code model run are recorded in the repository evidence; validate Claude Desktop / Cursor UI yourself with the checklist in `docs/demo-script.md`.
 
@@ -29,7 +29,7 @@ Automated tests cover the protocol, fake gateway/RPC, CLI and configuration merg
 From the repository root (dependencies installed with the repository's pinned pnpm):
 
 ```sh
-pnpm --filter @zennomi/steai-wallet-bridge build
+pnpm --filter steai-wallet-bridge build
 cd packages/wallet-bridge
 pnpm exec node dist/cli.js init --gateway http://localhost:3000 --client print --max-per-call 0.05 --daily-budget 0.50
 ```
@@ -137,8 +137,8 @@ From the repository root, with existing migrated local Postgres/Redis and privat
 ```sh
 pnpm --filter @zennomi/steai-provider-kit build
 pnpm --filter @steai/backend build
-pnpm --filter @zennomi/steai-wallet-bridge build
-pnpm --filter @zennomi/steai-wallet-bridge testnet:smoke --live-testnet --claude
+pnpm --filter steai-wallet-bridge build
+pnpm --filter steai-wallet-bridge testnet:smoke --live-testnet --claude
 ```
 
 The Week 4 public-deployment smoke (`scripts/week4-smoke.mjs`) runs the same bridge against the hosted gateway; see `docs/week-4-runbook.md`.
@@ -154,10 +154,10 @@ A canonical OS-temporary 0700 directory contains the bridge home and 0600 report
 From the repository root:
 
 ```sh
-pnpm --filter @zennomi/steai-wallet-bridge typecheck
-pnpm --filter @zennomi/steai-wallet-bridge lint:ci
-pnpm --filter @zennomi/steai-wallet-bridge test
-pnpm --filter @zennomi/steai-wallet-bridge build
+pnpm --filter steai-wallet-bridge typecheck
+pnpm --filter steai-wallet-bridge lint:ci
+pnpm --filter steai-wallet-bridge test
+pnpm --filter steai-wallet-bridge build
 ```
 
 Tests use SDK `InMemoryTransport`, fake fetch/RPC and temporary private homes, plus a real stdio child process. They do not make live payments or install host client configuration. The package exports `createMcpServer` and `GatewayClient`; builds emit ESM and declarations into `dist/`. The executable is `dist/cli.js`; the package file allowlist includes only `dist` and this README (plus npm's required metadata). `prepack` builds it. Do not include local homes, private files, `node_modules` or test evidence in a release. Publishing is manual; follow `docs/publishing.md` in the repository.

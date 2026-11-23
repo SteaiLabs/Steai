@@ -29,7 +29,7 @@ Record the result of each step (screenshot or tick) in [evidence.md](evidence.md
 
 1. **Install** — Node.js 24+, then:
    ```sh
-   npx -y @zennomi/steai-wallet-bridge@0.1.0 init --gateway https://api-steai.zenno.moe \
+   npx -y steai-wallet-bridge@0.1.0 init --gateway https://api-steai.zenno.moe \
      --client claude --max-per-call 0.05 --daily-budget 0.50     # or --client cursor
    ```
    (Before npm publication: build from a checkout and use the printed absolute paths, see [onboarding-agent.md](onboarding-agent.md).)
@@ -39,6 +39,6 @@ Record the result of each step (screenshot or tick) in [evidence.md](evidence.md
 5. **Pay** — "Call demo-echo with {"message":"hello"}" → success, 0.011 USDC, Stellar Expert link opens a successful transaction.
 6. **LLM** — "Use llm-chat to answer: what is x402?" → answer text, 0.022 USDC.
 7. **Failure not charged** — "Call demo-provider-outage" → `not_charged`; wallet balance unchanged.
-8. **Limit blocks** — `npx -y @zennomi/steai-wallet-bridge@0.1.0 limits --max-per-call 0.01`, restart not needed; "Call llm-chat …" → blocked by maximum price per call. Restore with `limits --max-per-call 0.05`.
+8. **Limit blocks** — `npx -y steai-wallet-bridge@0.1.0 limits --max-per-call 0.01`, restart not needed; "Call llm-chat …" → blocked by maximum price per call. Restore with `limits --max-per-call 0.05`.
 9. **Wallet status** — confirmed today equals the sum of successful calls; reserved 0.
 10. **Earnings** — after ≤ 10 minutes the provider's Earnings page shows the requests and a payout transaction.

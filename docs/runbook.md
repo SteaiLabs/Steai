@@ -31,7 +31,7 @@ pnpm --filter <package> typecheck && pnpm --filter <package> lint:ci \
   && pnpm --filter <package> test && pnpm --filter <package> build
 ```
 
-Packages: `@steai/backend`, `@steai/frontend` (needs `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL` for build; no test script), `@zennomi/steai-provider-kit`, `@zennomi/steai-wallet-bridge`.
+Packages: `@steai/backend`, `@steai/frontend` (needs `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL` for build; no test script), `@zennomi/steai-provider-kit`, `steai-wallet-bridge`.
 
 ## 2. Configuration reference (`backend/.env`)
 
