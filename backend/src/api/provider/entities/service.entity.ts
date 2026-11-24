@@ -23,7 +23,10 @@ export enum ServiceStatus {
 export type ServiceFormat = Record<string, unknown>;
 
 @Entity('service')
-@Index('UQ_service_slug', ['slug'], { unique: true })
+@Index('UQ_service_live_slug', ['slug'], {
+  unique: true,
+  where: '"deleted_at" IS NULL',
+})
 @Index('IDX_service_user_id', ['userId'])
 @Index('IDX_service_status', ['status'])
 export class ServiceEntity extends AbstractEntity {

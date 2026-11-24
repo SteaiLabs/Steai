@@ -7,6 +7,7 @@ import { ApiAuth } from '@/decorators/http.decorators';
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -73,6 +74,16 @@ export class ProviderServiceController {
     @Body() reqDto: UpdateServiceReqDto,
   ): Promise<ServiceResDto> {
     return await this.providerService.update(userToken.id as Uuid, id, reqDto);
+  }
+
+  @Delete(':id')
+  @ApiAuth({ summary: 'Delete a provider service', statusCode: 204 })
+  @ApiParam({ name: 'id', type: 'String' })
+  async remove(
+    @CurrentUser() userToken: JwtPayloadType,
+    @Param('id', ParseUUIDPipe) id: Uuid,
+  ): Promise<void> {
+    await this.providerService.remove(userToken.id as Uuid, id);
   }
 
   @Post(':id/publish')

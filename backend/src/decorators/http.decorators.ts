@@ -9,6 +9,7 @@ import {
   ApiBasicAuth,
   ApiBearerAuth,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiResponse,
@@ -120,7 +121,9 @@ export const ApiAuth = (options: IApiAuthOptions = {}): MethodDecorator => {
       ? ApiPaginatedResponse(ok)
       : options.statusCode === 201
         ? ApiCreatedResponse(ok)
-        : ApiOkResponse(ok),
+        : options.statusCode === HttpStatus.NO_CONTENT
+          ? ApiNoContentResponse()
+          : ApiOkResponse(ok),
     ...authDecorators,
     ...errorResponses,
   );

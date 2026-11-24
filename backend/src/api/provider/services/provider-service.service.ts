@@ -35,8 +35,6 @@ export class ProviderServiceService {
   constructor(
     @InjectRepository(ServiceEntity)
     private readonly serviceRepository: Repository<ServiceEntity>,
-    @InjectRepository(ProviderDomainEntity)
-    private readonly domainRepository: Repository<ProviderDomainEntity>,
     private readonly stellarAccountService: StellarAccountService,
     private readonly x402Service: X402Service,
     private readonly configService: ConfigService<AllConfigType>,
@@ -47,7 +45,6 @@ export class ProviderServiceService {
     reqDto: CreateServiceReqDto,
   ): Promise<ServiceResDto> {
     const input = this.toEntityInput(reqDto);
-    await this.assertVerifiedEndpoint(userId, input.endpointUrl);
 
     const service = this.serviceRepository.create({
       userId,
@@ -57,15 +54,7 @@ export class ProviderServiceService {
       updatedBy: userId,
     });
 
-    try {
-      await this.serviceRepository.save(service);
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new ConflictException('A service with this slug already exists');
-      }
-      throw error;
-    }
-
+    await this.saveOnVerifiedHost(service);
     return this.toResponse(service);
   }
 
@@ -100,36 +89,28 @@ export class ProviderServiceService {
   ): Promise<ServiceResDto> {
     const service = await this.getOwnedService(userId, id);
     const input = this.toPartialEntityInput(reqDto);
-    const endpointUrl =
-      (input.endpointUrl as string | undefined) ?? service.endpointUrl;
-    await this.assertVerifiedEndpoint(userId, endpointUrl);
-
     Object.assign(service, input);
     service.updatedBy = userId;
     if (service.status === ServiceStatus.ACTIVE) {
       service.status = ServiceStatus.DRAFT;
     }
-
-    try {
-      await this.serviceRepository.save(service);
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new ConflictException('A service with this slug already exists');
-      }
-      throw error;
-    }
-
+    await this.saveOnVerifiedHost(service);
     return this.toResponse(service);
+  }
+
+  async remove(userId: Uuid, id: Uuid): Promise<void> {
+    const service = await this.getOwnedService(userId, id);
+    service.updatedBy = userId;
+    await this.serviceRepository.softRemove(service);
   }
 
   async publish(userId: Uuid, id: Uuid): Promise<ServiceResDto> {
     const service = await this.getOwnedService(userId, id);
-    await this.assertVerifiedEndpoint(userId, service.endpointUrl);
     await this.stellarAccountService.assertCanReceiveUsdc(service.payoutWallet);
 
     service.status = ServiceStatus.ACTIVE;
     service.updatedBy = userId;
-    await this.serviceRepository.save(service);
+    await this.saveOnVerifiedHost(service);
 
     return this.toResponse(service);
   }
@@ -165,30 +146,49 @@ export class ProviderServiceService {
     return service;
   }
 
-  private async assertVerifiedEndpoint(
-    userId: Uuid,
-    endpointUrl: string,
-  ): Promise<void> {
+  private async saveOnVerifiedHost(service: ServiceEntity): Promise<void> {
+    let host: string;
     try {
-      const safeUrl = await assertSafeProviderUrl(endpointUrl, {
+      const url = await assertSafeProviderUrl(service.endpointUrl, {
         allowInsecureLocalhost: this.x402Service.allowInsecureProviderUrls,
       });
-      const host = normalizeProviderHost(safeUrl.host);
-      const domain = await this.domainRepository.findOne({
-        where: {
-          userId,
-          host,
-          status: ProviderDomainStatus.VERIFIED,
-        },
-      });
-      if (!domain) {
-        throw new BadRequestException(
-          'Endpoint host must be verified before creating or publishing a service',
-        );
-      }
+      host = normalizeProviderHost(url.host);
     } catch (error) {
-      if (error instanceof BadRequestException) throw error;
       throw new BadRequestException(errorMessage(error));
+    }
+
+    try {
+      await this.serviceRepository.manager.transaction(async (manager) => {
+        // Keep the verification valid until the service write commits. Domain
+        // deletion takes the conflicting write lock before checking for users.
+        const domain = await manager.findOne(ProviderDomainEntity, {
+          select: { id: true },
+          where: {
+            userId: service.userId,
+            host,
+            status: ProviderDomainStatus.VERIFIED,
+          },
+          lock: { mode: 'pessimistic_read' },
+        });
+        if (!domain)
+          throw new BadRequestException(
+            'Endpoint host must be verified before creating or publishing a service',
+          );
+        if (service.id) {
+          const live = await manager.findOne(ServiceEntity, {
+            select: { id: true },
+            where: { id: service.id, userId: service.userId },
+            lock: { mode: 'pessimistic_write' },
+          });
+          if (!live) throw new NotFoundException('Service not found');
+        }
+        await manager.save(service);
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('A service with this slug already exists');
+      }
+      throw error;
     }
   }
 

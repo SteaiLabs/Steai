@@ -12,14 +12,19 @@ import { formatAddress } from "@/lib/format-address";
 
 import { ExplorerLink, StarGlyph } from "@/components/shared";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/ui";
+import { ConfirmDeleteDialog } from "@/features/provider/components/confirm-delete-dialog/ConfirmDeleteDialog";
 import { copyText } from "@/features/provider/helpers/copy-text";
-import { usePublishProviderService } from "@/features/provider/hooks/use-provider-services";
+import {
+  useDeleteProviderService,
+  usePublishProviderService
+} from "@/features/provider/hooks/use-provider-services";
 import type { ProviderService } from "@/features/provider/schemas/provider-service.schema";
 
 const statusLabels: Record<number, string> = { 0: "Draft", 1: "Active", 2: "Paused" };
 
 export function ProviderServiceCard({ service }: { service: ProviderService }) {
   const publish = usePublishProviderService();
+  const remove = useDeleteProviderService();
   const pending = publish.isPending && publish.variables === service.id;
   const { callUrl } = service;
   const active = service.status === 1;
@@ -115,7 +120,7 @@ export function ProviderServiceCard({ service }: { service: ProviderService }) {
             <Button
               size="sm"
               variant="star"
-              disabled={pending}
+              disabled={pending || remove.isPending}
               onClick={() =>
                 publish.mutate(service.id, {
                   onSuccess: () => toast.success("Service published."),
@@ -131,6 +136,14 @@ export function ProviderServiceCard({ service }: { service: ProviderService }) {
               Publish
             </Button>
           )}
+          <ConfirmDeleteDialog
+            target={service.name}
+            description={`The slug /${service.slug} becomes available again. Past calls and earnings are kept.`}
+            successMessage="Service deleted."
+            disabled={pending}
+            pending={remove.isPending}
+            onConfirm={() => remove.mutateAsync(service.id)}
+          />
         </div>
         {publish.isError && (
           <p role="alert" className="text-sm text-destructive">

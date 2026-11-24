@@ -230,7 +230,7 @@ async function createGateway() {
     encodePaymentResponse: jest.fn().mockReturnValue('payment-response'),
   };
   const provider = { forward: jest.fn().mockResolvedValue(providerResponse) };
-  const services = { findOne: jest.fn().mockResolvedValue(service) };
+  const services = { find: jest.fn().mockResolvedValue([service]) };
   const gateway = new GatewayService(
     services as never,
     store as never,
@@ -296,7 +296,7 @@ describe('gateway admission', () => {
 
   it('returns 404 for missing/inactive services and 503 when unconfigured', async () => {
     const h = await createGateway();
-    h.services.findOne.mockResolvedValueOnce(null);
+    h.services.find.mockResolvedValueOnce([]);
     expect((await h.gateway.call('missing', body)).status).toBe(404);
     h.service.status = ServiceStatus.PAUSED;
     expect((await h.gateway.call('echo', body, 'p0')).status).toBe(404);
@@ -606,6 +606,42 @@ describe('ambiguous settlement and CAS races', () => {
 });
 
 describe('result capability, privacy and replay', () => {
+  it('routes historical paid replays by service ID and fresh calls to the live slug owner', async () => {
+    const h = await createGateway();
+    const opts = options();
+    expect((await h.gateway.call('echo', body, 'p0', opts)).status).toBe(200);
+    const replacement = new ServiceEntity({
+      ...h.service,
+      id: randomUUID() as Uuid,
+      userId: randomUUID() as Uuid,
+    });
+    h.service.deletedAt = new Date();
+    expect((await h.gateway.call('echo', body, 'p1')).status).toBe(404);
+    h.services.find.mockResolvedValue([h.service, replacement]);
+    for (const payment of ['p0', 'p1']) {
+      // Same payment hash, then fresh authorization with original idempotency key.
+      expect(await h.gateway.call('echo', body, payment, opts)).toMatchObject({
+        status: 200,
+        body: { private: 'provider-result' },
+        headers: { 'X-Steai-Idempotent-Replay': 'true' },
+      });
+    }
+    expect(h.provider.forward).toHaveBeenCalledTimes(1);
+    expect(
+      (
+        await h.gateway.call('echo', body, 'p2', {
+          ...options(),
+          idempotencyKey: 'new-call',
+        })
+      ).status,
+    ).toBe(200);
+    expect(h.rows.map((row) => row.serviceId)).toEqual([
+      h.service.id,
+      replacement.id,
+    ]);
+    expect(h.rows[1].providerUserId).toBe(replacement.userId);
+  });
+
   it('never authorizes cached bodies with public signed auth alone; token replay survives pause/price edits/outage', async () => {
     const h = await createGateway();
     const opts = options();
@@ -666,9 +702,9 @@ describe('result capability, privacy and replay', () => {
       status: 409,
       body: { code: 'payment_identity_conflict' },
     });
-    h.services.findOne.mockResolvedValue(
+    h.services.find.mockResolvedValue([
       new ServiceEntity({ ...h.service, id: randomUUID() as Uuid }),
-    );
+    ]);
     expect(
       (await h.gateway.call('other-service', body, 'p0', opts)).status,
     ).toBe(409);
