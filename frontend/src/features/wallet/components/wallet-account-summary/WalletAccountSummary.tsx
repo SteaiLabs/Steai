@@ -139,9 +139,9 @@ export function WalletAccountSummary({
             {isReady && <CircleCheck className="size-4" aria-hidden="true" />}
             {getReadinessLabel(account)}
           </Badge>
-          <span className="text-sm text-muted-foreground">
-            {account.usdc.hasTrustline ? "USDC trustline active" : "USDC trustline not configured"}
-          </span>
+          {!isReady && account.usdc.hasTrustline && (
+            <span className="text-sm text-muted-foreground">USDC trustline active</span>
+          )}
         </div>
       </CardContent>
     </>

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { InfoTip } from "@/components/shared";
 import {
   Badge,
   Table,
@@ -33,18 +34,32 @@ export function PayoutTable({ payouts }: { payouts: EarningsPayout[] }): ReactEl
           <TableRow className="hover:bg-transparent">
             <TableHead scope="col">Payout / wallet</TableHead>
             <TableHead scope="col">Planned USDC</TableHead>
-            <TableHead scope="col">Status</TableHead>
+            <TableHead scope="col">
+              <span className="inline-flex items-center gap-1">
+                Status
+                <InfoTip label="Payout status">
+                  Only Paid rows are confirmed payments. Don&apos;t add pending, failed or retried
+                  amounts together as income.
+                </InfoTip>
+              </span>
+            </TableHead>
             <TableHead scope="col">Dates (UTC)</TableHead>
-            <TableHead scope="col">Transaction</TableHead>
+            <TableHead scope="col">
+              <span className="inline-flex items-center gap-1">
+                Transaction
+                <InfoTip label="Transaction">A hash alone is not proof of payment.</InfoTip>
+              </span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {payouts.map((payout) => (
             <TableRow key={payout.id} className="hover:bg-secondary/40">
-              <TableCell className="space-y-2 align-top whitespace-normal">
+              <TableCell className="space-y-1.5 align-top whitespace-normal">
                 <p className="font-mono text-xs break-all">{payout.id}</p>
-                <p className="text-xs text-muted-foreground">Payout wallet</p>
-                <p className="font-mono text-xs break-all">{payout.payoutWallet}</p>
+                <p className="font-mono text-xs break-all text-muted-foreground">
+                  {payout.payoutWallet}
+                </p>
               </TableCell>
               <TableCell className="space-y-2 align-top whitespace-normal">
                 <p className="font-mono font-semibold break-all text-brand-link tabular-nums">
@@ -56,11 +71,6 @@ export function PayoutTable({ payouts }: { payouts: EarningsPayout[] }): ReactEl
                 <Badge variant={isPaidPayout(payout) ? "brand" : "outline"}>
                   {isPaidPayout(payout) ? "Paid" : earningsStatusLabel("payout", payout.status)}
                 </Badge>
-                {!isPaidPayout(payout) && (
-                  <p className="rounded-lg border border-star/25 bg-star/5 px-2 py-1.5 text-xs text-muted-foreground">
-                    Payment not confirmed
-                  </p>
-                )}
                 {payout.batch ? (
                   <>
                     <p>Batch: {earningsStatusLabel("batch", payout.batch.status)}</p>
@@ -93,9 +103,6 @@ export function PayoutTable({ payouts }: { payouts: EarningsPayout[] }): ReactEl
                   network={payout.batch?.network ?? null}
                   label="Payout transaction"
                 />
-                <p className="border-l-2 border-lavender pl-2 text-xs text-muted-foreground">
-                  A hash alone is not proof of payment.
-                </p>
               </TableCell>
             </TableRow>
           ))}

@@ -15,7 +15,6 @@ export function EarningsPayouts({ ownerId }: { ownerId: string }): ReactElement 
     <EarningsPanel
       id="earnings-payouts"
       title="Payout history"
-      description="One row per provider payout attempt. Pending, failed, and retried amounts must not be added together as paid income."
       isPending={query.isPending}
       isFetching={query.isFetching}
       error={query.error}

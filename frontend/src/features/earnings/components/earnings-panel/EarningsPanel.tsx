@@ -4,12 +4,13 @@ import { RefreshCw } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import { InfoTip } from "@/components/shared";
 import { Button } from "@/ui";
 
 export function EarningsPanel({
   id,
   title,
-  description,
+  info,
   isPending,
   isFetching,
   error,
@@ -19,7 +20,7 @@ export function EarningsPanel({
 }: {
   id: string;
   title: string;
-  description: string;
+  info?: ReactNode;
   isPending: boolean;
   isFetching: boolean;
   error: Error | null;
@@ -32,12 +33,12 @@ export function EarningsPanel({
       aria-labelledby={id}
       className="min-w-0 space-y-6 rounded-2xl border border-border/80 bg-card p-4 shadow-sm shadow-brand-deep/5 sm:p-6"
     >
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-5">
-        <div className="min-w-0 flex-1 basis-64 space-y-2">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <h2 id={id} className="text-xl font-semibold tracking-tight">
             {title}
           </h2>
-          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+          {info && <InfoTip label={title}>{info}</InfoTip>}
         </div>
         <Button
           variant="secondary"

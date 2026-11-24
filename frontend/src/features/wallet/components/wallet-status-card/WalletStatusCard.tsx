@@ -63,7 +63,7 @@ export function WalletStatusCard(): ReactElement | null {
 
   return (
     <section className="mx-auto max-w-6xl min-w-0 space-y-8">
-      <PageHeader title="Wallet" description="Your Stellar account and USDC balance." />
+      <PageHeader title="Wallet" />
 
       <Card className="bg-hero-glow">
         <WalletAccountSummary

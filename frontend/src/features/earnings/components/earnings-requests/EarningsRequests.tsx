@@ -15,7 +15,7 @@ export function EarningsRequests({ ownerId }: { ownerId: string }): ReactElement
     <EarningsPanel
       id="earnings-requests"
       title="Request history"
-      description="Original amount snapshots. Settled means collection, not provider payout. Service names reflect the latest stored name."
+      info="Amounts are snapshots at request time. Service names show the latest stored name."
       isPending={query.isPending}
       isFetching={query.isFetching}
       error={query.error}

@@ -15,11 +15,7 @@ export function EarningsPage(): ReactElement {
   );
   return (
     <section className="mx-auto max-w-6xl min-w-0 space-y-8">
-      <PageHeader
-        eyebrow="Provider portal · Stellar Testnet"
-        title="Earnings"
-        description="Review your provider balances, payout attempts, and request history."
-      />
+      <PageHeader eyebrow="Provider portal · Stellar Testnet" title="Earnings" />
       {ownerId ? (
         <div key={ownerId} className="min-w-0 space-y-8">
           <EarningsSummary ownerId={ownerId} />

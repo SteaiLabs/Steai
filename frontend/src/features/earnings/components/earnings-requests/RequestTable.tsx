@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { InfoTip } from "@/components/shared";
 import {
   Badge,
   Table,
@@ -36,7 +37,15 @@ export function RequestTable({ requests }: { requests: EarningsRequest[] }): Rea
             <TableHead scope="col">Amounts (USDC)</TableHead>
             <TableHead scope="col">Status</TableHead>
             <TableHead scope="col">Dates (UTC)</TableHead>
-            <TableHead scope="col">Settlement</TableHead>
+            <TableHead scope="col">
+              <span className="inline-flex items-center gap-1">
+                Settlement
+                <InfoTip label="Settlement">
+                  Settled = collected from the agent, not paid out to you. The link is a collection
+                  lookup, not a payout.
+                </InfoTip>
+              </span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -85,9 +94,6 @@ export function RequestTable({ requests }: { requests: EarningsRequest[] }): Rea
                   network="stellar:testnet"
                   label="Collection lookup"
                 />
-                <p className="border-l-2 border-lavender pl-2 text-xs text-muted-foreground">
-                  Collection hash or lookup hint, not a provider payout.
-                </p>
                 {request.payoutId && (
                   <p className="text-xs break-all text-muted-foreground">
                     Payout item: {request.payoutId}

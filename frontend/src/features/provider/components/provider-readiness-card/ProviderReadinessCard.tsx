@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { routes } from "@/config/routes";
 
-import { StarGlyph } from "@/components/shared";
+import { InfoTip, StarGlyph } from "@/components/shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import {
@@ -34,8 +34,7 @@ export function ProviderReadinessCard() {
           ? "Connected wallet can receive USDC"
           : "Action needed — prepare your connected wallet"
       ),
-      description:
-        "Applies to your connected wallet only. Custom payout wallets must also be ready."
+      info: "Applies to your connected wallet only. Custom payout wallets must also be ready."
     },
     {
       title: "2. Domain verified",
@@ -45,7 +44,7 @@ export function ProviderReadinessCard() {
         domains.isError,
         `${verifiedDomains} of ${domains.data?.data.length ?? 0} loaded domains verified`
       ),
-      description: "Verify at least one domain for your service endpoint."
+      info: "Verify at least one domain for your service endpoint."
     },
     {
       title: "3. Service published",
@@ -55,7 +54,7 @@ export function ProviderReadinessCard() {
         services.isError,
         `${activeServices} of ${services.data?.data.length ?? 0} loaded services active`
       ),
-      description: "Publish at least one service to appear in the Explorer."
+      info: "Publish at least one service to appear in the Explorer."
     },
     {
       title: "4. Earnings",
@@ -65,7 +64,7 @@ export function ProviderReadinessCard() {
         services.isError,
         activeServices > 0 ? "Available to review" : "Available once a service is published"
       ),
-      description: "Review balances and payouts. Publishing does not mean a payout is complete."
+      info: "Review balances and payouts. Publishing does not mean a payout is complete."
     }
   ];
   return (
@@ -83,19 +82,21 @@ export function ProviderReadinessCard() {
           {checks.map((check) => (
             <li
               key={check.title}
-              className="min-w-0 space-y-3 rounded-xl border border-t-2 border-t-lavender bg-secondary/30 p-4 transition-colors hover:bg-secondary/60"
+              className="min-w-0 space-y-2 rounded-xl border border-t-2 border-t-lavender bg-secondary/30 p-4 transition-colors hover:bg-secondary/60"
             >
-              <Link
-                className="text-sm font-semibold text-brand-link underline-offset-4 hover:underline"
-                href={check.href}
-                aria-label={check.title}
-              >
-                {check.title}
-              </Link>
+              <div className="flex items-center gap-1.5">
+                <Link
+                  className="text-sm font-semibold text-brand-link underline-offset-4 hover:underline"
+                  href={check.href}
+                  aria-label={check.title}
+                >
+                  {check.title}
+                </Link>
+                <InfoTip label={check.title}>{check.info}</InfoTip>
+              </div>
               <p className="text-sm leading-relaxed font-medium" role="status">
                 {check.value}
               </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">{check.description}</p>
             </li>
           ))}
         </ol>
