@@ -24,9 +24,11 @@ import {
   FormMessage,
   Input
 } from "@/ui";
+import { ConfirmDeleteDialog } from "@/features/provider/components/confirm-delete-dialog/ConfirmDeleteDialog";
 import { copyText } from "@/features/provider/helpers/copy-text";
 import {
   useCreateProviderDomain,
+  useDeleteProviderDomain,
   useProviderDomains,
   useVerifyProviderDomain
 } from "@/features/provider/hooks/use-provider-services";
@@ -140,6 +142,7 @@ export function ProviderDomainsCard() {
 
 function DomainRow({ domain }: { domain: ProviderDomain }) {
   const verify = useVerifyProviderDomain();
+  const remove = useDeleteProviderDomain();
   const pending = verify.isPending && verify.variables === domain.id;
   const verified = domain.status === 1;
   return (
@@ -184,7 +187,7 @@ function DomainRow({ domain }: { domain: ProviderDomain }) {
             <Button
               size="sm"
               variant="star"
-              disabled={pending}
+              disabled={pending || remove.isPending}
               onClick={() =>
                 verify.mutate(domain.id, {
                   onSuccess: () => toast.success("Domain verified."),
@@ -198,6 +201,14 @@ function DomainRow({ domain }: { domain: ProviderDomain }) {
           </div>
         </>
       )}
+      <ConfirmDeleteDialog
+        target={domain.host}
+        description="To use this domain again, you’ll need to add it and verify ownership again."
+        successMessage="Domain deleted."
+        disabled={pending}
+        pending={remove.isPending}
+        onConfirm={() => remove.mutateAsync(domain.id)}
+      />
     </article>
   );
 }

@@ -30,6 +30,10 @@ export const getProviderService = async (
   );
 };
 
+export const deleteProviderService = async (id: string): Promise<void> => {
+  await api.delete<void>("/v1/provider/services/" + encodeURIComponent(id));
+};
+
 export const createProviderService = async (
   input: ProviderServicePayload
 ): Promise<ProviderService> => {

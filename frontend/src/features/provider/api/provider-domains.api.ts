@@ -15,6 +15,10 @@ export const getProviderDomains = async (signal?: AbortSignal) => {
   return ProviderDomainsResponseSchema.parse(response);
 };
 
+export const deleteProviderDomain = async (id: string): Promise<void> => {
+  await api.delete<void>("/v1/provider/domains/" + encodeURIComponent(id));
+};
+
 export const createProviderDomain = async (host: string): Promise<ProviderDomain> => {
   const response = await post<unknown, { host: string }>("/v1/provider/domains", { host });
   return ProviderDomainSchema.parse(response);

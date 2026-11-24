@@ -198,11 +198,13 @@ export class GatewayService {
     } catch {
       return this.badRequest('invalid_json_body');
     }
-    // Look up inactive/deleted services too: purchased results survive price/status edits.
-    const service = await this.serviceRepository.findOne({
+    // A slug can be reused, but purchased results belong to the original service ID.
+    const candidates = await this.serviceRepository.find({
       where: { slug },
-      withDeleted: true,
+      withDeleted: Boolean(paymentHeader),
+      order: { createdAt: 'DESC' },
     });
+    const service = candidates.find((item) => !item.deletedAt) ?? candidates[0];
     if (!service)
       return {
         status: 404,
@@ -222,14 +224,31 @@ export class GatewayService {
       const existing = await this.requests.findByPaymentHash(auth.paymentHash);
       if (existing) {
         context.requestId = existing.requestId;
-        return this.paymentReplay(existing, service, body, auth, options);
+        const original = candidates.find(
+          (item) => item.id === existing.serviceId,
+        );
+        return this.paymentReplay(
+          existing,
+          original ?? service,
+          body,
+          auth,
+          options,
+        );
       }
       if (options.idempotencyKey) {
-        const identity = this.identity(service, auth, options.idempotencyKey);
-        const prior = await this.requests.findByIdempotency(identity);
-        if (prior) {
+        for (const candidate of [
+          service,
+          ...candidates.filter((item) => item !== service),
+        ]) {
+          const identity = this.identity(
+            candidate,
+            auth,
+            options.idempotencyKey,
+          );
+          const prior = await this.requests.findByIdempotency(identity);
+          if (!prior) continue;
           context.requestId = prior.requestId;
-          if (!this.sameBody(prior, service, body))
+          if (!this.sameBody(prior, candidate, body))
             return this.conflict(prior, 'idempotency_body_conflict');
           if (!isRetryableFailure(prior)) {
             if (hasResultCapability(prior.resultTokenHash, options.resultToken))
@@ -238,6 +257,10 @@ export class GatewayService {
             // Only the independent off-chain capability authorizes cached data.
             return this.conflict(prior, 'replay_authorization_required');
           }
+          // Never retry a failed purchase against a replacement provider.
+          if (candidate !== service)
+            return this.conflict(prior, 'service_replaced');
+          break;
         }
       }
     }

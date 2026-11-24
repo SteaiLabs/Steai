@@ -5,11 +5,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getGatewayInfo } from "@/features/provider/api/gateway-info.api";
 import {
   createProviderDomain,
+  deleteProviderDomain,
   getProviderDomains,
   verifyProviderDomain
 } from "@/features/provider/api/provider-domains.api";
 import {
   createProviderService,
+  deleteProviderService,
   getProviderService,
   getProviderServices,
   publishProviderService,
@@ -54,6 +56,18 @@ export const useCreateProviderDomain = () => {
   });
 };
 
+export const useDeleteProviderDomain = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: deleteProviderDomain,
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: providerKeys.domains }),
+        client.invalidateQueries({ queryKey: providerKeys.services })
+      ])
+  });
+};
+
 export const useVerifyProviderDomain = () => {
   const client = useQueryClient();
   return useMutation({
@@ -71,6 +85,17 @@ export const useCreateProviderService = () => {
   return useMutation({
     mutationFn: (input: ProviderServicePayload) => createProviderService(input),
     onSuccess: () => client.invalidateQueries({ queryKey: providerKeys.services })
+  });
+};
+
+export const useDeleteProviderService = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: deleteProviderService,
+    onSuccess: (_, id) => {
+      client.removeQueries({ queryKey: providerKeys.service(id), exact: true });
+      return client.invalidateQueries({ queryKey: providerKeys.services });
+    }
   });
 };
 

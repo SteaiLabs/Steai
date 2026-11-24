@@ -7,6 +7,7 @@ import { ApiAuth } from '@/decorators/http.decorators';
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -50,6 +51,20 @@ export class ProviderDomainController {
     @Query() reqDto: PageOptionsDto,
   ): Promise<OffsetPaginatedDto<ProviderDomainResDto>> {
     return await this.domainService.findMany(userToken.id as Uuid, reqDto);
+  }
+
+  @Delete(':id')
+  @ApiAuth({
+    summary: 'Delete a provider domain',
+    statusCode: 204,
+    errorResponses: [400, 401, 403, 404, 409, 500],
+  })
+  @ApiParam({ name: 'id', type: 'String' })
+  async remove(
+    @CurrentUser() userToken: JwtPayloadType,
+    @Param('id', ParseUUIDPipe) id: Uuid,
+  ): Promise<void> {
+    await this.domainService.remove(userToken.id as Uuid, id);
   }
 
   @Post(':id/verify')
