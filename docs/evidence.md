@@ -2,7 +2,7 @@
 
 Reviewer entry point. Everything below runs on **Stellar Testnet**; every payment can be checked on Stellar Expert without technical setup.
 
-**Try it:** web app <https://steai.zenno.moe> · API <https://api-steai.zenno.moe/health> · repository `zennomi/steai` · demo video: *pending (see below)*.
+**Try it:** web app <https://steai.zenno.moe> · API <https://api-steai.zenno.moe/health> · repository `zennomi/steai` · [screenshot walkthrough](screenshot-walkthrough.md).
 
 ## 6.1 Planned evidence → delivered
 
@@ -19,22 +19,21 @@ Reviewer entry point. Everything below runs on **Stellar Testnet**; every paymen
 | | MCP and catalog links | [OpenAPI](https://api-steai.zenno.moe/v1/catalog/openapi.json) · [x402 Bazaar](https://api-steai.zenno.moe/discovery/resources) · [agent guide](https://steai.zenno.moe/docs/agents) |
 | | Agent paying for a service; spending limit blocking a call | Claude Code model run [7918f0fa…](https://stellar.expert/explorer/testnet/tx/7918f0faeed8645c2b9fde40cba03ad6ad805d8d80154e4fa43f9fa928e99a17); three limit blocks ([report](week-4-test-report.md#sow-smoke-scenarios)) |
 | | Live web app; provider managing services and payouts | <https://steai.zenno.moe> — Provider Portal (Freighter sign-in, domains, services, earnings with Stellar Expert links), Explorer, guides; [Week 3 browser evidence](week-3-browser-evidence.md) |
-| | Screen recording | Covered by the Loom demo (pending) |
+| | Claude Desktop and Provider Portal screenshots | [Walkthrough](screenshot-walkthrough.md): catalog search, one [Desktop payment](https://stellar.expert/explorer/testnet/tx/0fe0327f51cbdd6c0a60a296021d3c30a8e6a6de9b1183af074654d9ed5a59c7), a blocked call, wallet status and provider earnings |
 | **4. Testnet deployment, smoke tests & handover** | Live URL | <https://steai.zenno.moe>, <https://api-steai.zenno.moe> |
-| | Sample services (2–3) | `demo-echo`, `llm-chat` (real LLM), `demo-provider-outage` |
+| | Sample services in the 19 November smoke test | `demo-echo`, `llm-chat` (real LLM), `demo-provider-outage` |
 | | Smoke test report | [week-4-test-report.md](week-4-test-report.md) |
 | | Provider verification library | [`packages/provider-kit`](../packages/provider-kit/README.md) — npm `@zennomi/steai-provider-kit` *(publication pending)* |
 | | Onboarding guides (testnet wallet, USDC, test funds) | [Provider guide](onboarding-provider.md) ([web](https://steai.zenno.moe/docs/providers)) · [Agent guide](onboarding-agent.md) ([web](https://steai.zenno.moe/docs/agents)) |
 | | Documentation, architecture diagram, runbook | [Architecture](architecture.md) ([web](https://steai.zenno.moe/docs/architecture)) · [Runbook](runbook.md) · [Week 4 runbook](week-4-runbook.md) · weekly runbooks 1–3 |
-| | Loom demo (< 5 min) | Script ready: [demo-script.md](demo-script.md) — *recording pending* |
+| | Captioned screenshot walkthrough | [View the demo](screenshot-walkthrough.md) · [Repeat the capture](demo-script.md) |
 
 ## Pending items (owner: project team)
 
 | Item | Status | Next step |
 | --- | --- | --- |
 | npm publication of both packages | Ready (`pnpm pack` verified) | [publishing.md](publishing.md), then re-run the smoke with `--use-npx` |
-| Loom demo video | Script ready | Record with [demo-script.md](demo-script.md) and link it here |
-| Claude Desktop / Cursor UI run | Same bridge verified via MCP SDK client and Claude Code model | Run the [checklist](demo-script.md#claude-desktop--cursor-checklist), add screenshots |
+| Desktop provider-outage scenario | The 25 November Desktop attempt failed during lookup; the 19 November [smoke test](week-4-test-report.md#sow-smoke-scenarios) reached the failing provider | To capture that exact scenario in Desktop, use a published test outage service and compare balances before and after |
 | Web-search sample service | Deferred | Provide the search backend; add a `/search` route to the sample provider and list it |
 | Feedback form, Google Analytics | Hooks ready (`NEXT_PUBLIC_FEEDBACK_URL`, `NEXT_PUBLIC_GA_ID`) | Create the form/property, set the env, rebuild the web app |
 | Repository visibility | — | Make `zennomi/steai` public for reviewers, or share access |
@@ -42,7 +41,7 @@ Reviewer entry point. Everything below runs on **Stellar Testnet**; every paymen
 
 ## 6.2 Reviewer quick check (no technical background needed)
 
-1. Open <https://steai.zenno.moe/services> — three services with prices in USDC.
+1. Open <https://steai.zenno.moe/services> — current listings with their prices in USDC.
 2. Open the [payout transaction](https://stellar.expert/explorer/testnet/tx/e01314096a5edae4714bf6d9f9e26200d1e795e844178f2bb922f9415b6c0da4) — one Stellar transaction paying two providers.
 3. Open a [paid call](https://stellar.expert/explorer/testnet/tx/95498c64a243892a8213fb394b9ab55aae6044c2a89f0957052eae30ff123a53) — an agent paid 0.022 USDC for one LLM answer.
 4. Read the [smoke test report](week-4-test-report.md) — each SOW scenario with its link.

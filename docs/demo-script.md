@@ -1,44 +1,26 @@
-# Loom demo script (< 5 minutes) and client checklist
+# Demo screenshot shot list
 
-Audience: a non-technical reviewer. Goal: show the full loop on Stellar Testnet — a provider lists a service, an agent discovers it, pays per request in USDC (only on success), and providers get a batch payout — with Stellar Expert links as proof.
+Use this list to repeat the [captioned walkthrough](screenshot-walkthrough.md) on **Stellar Testnet**. Check current service names and prices before starting. Before uploading PNGs to Catbox, check that they contain no wallet secrets, result tokens, bridge home paths or unrelated conversations. Link the verified uploads in the evidence instead of keeping image files in the repository.
 
-## Before recording (10 min, not recorded)
-
-- Browser tabs: <https://steai.zenno.moe>, <https://steai.zenno.moe/services/llm-chat>, Provider Portal signed in with Freighter (Earnings page), a Stellar Expert tab.
-- Claude Desktop (or Cursor) with the bridge installed and funded (see the checklist below); `wallet_status` shows ≥ 0.2 USDC and limits 0.05 per call / 0.50 per day.
-- Close unrelated apps and notifications; zoom the browser to 110–125%.
-
-## Script
-
-| Time | Screen | Say |
+| Step | Screen | What the caption should explain |
 | --- | --- | --- |
-| 0:00–0:25 | Home page | "AI agents need many paid services — LLMs, search, data — and each one wants its own account and card. Steai gives an agent **one Stellar wallet** that pays any listed service per request in USDC, and gives small API providers a way to sell to agents without building billing. Everything here runs on Stellar Testnet." |
-| 0:25–1:10 | Provider Portal → Services, Domains, New service form | "A provider signs in with a Stellar wallet — no password. They prove they own their API domain, then list a service: description, input and output format, a fixed USDC price and the wallet to be paid. Publishing takes a few minutes." Show the active `llm-chat` service. |
-| 1:10–1:40 | Service Explorer → `llm-chat` detail | "Agents and developers see every active service with one total price: the provider's 0.02 USDC plus a 10% platform fee, 0.022 USDC. The catalog is also published as OpenAPI and x402 Bazaar so any agent framework can use it." |
-| 1:40–3:00 | Claude Desktop | Type: *"Search STEAI services for an LLM, show me its price, then use llm-chat to explain in one sentence what Stellar is."* Then: *"Now call demo-provider-outage with {"message":"test"}."* Then: *"Show my STEAI wallet status."* Say: "The agent found the service, paid 0.022 USDC from its own wallet — no XLM needed, fees are sponsored — and got the answer. When the provider fails, the agent is **not charged**. Spending limits run locally: price per call, a daily budget and allowed categories." |
-| 3:00–3:30 | Claude Desktop | Type: *"Call llm-chat with maxPrice 0.001."* Say: "Over the limit, the call is blocked before anything is signed." |
-| 3:30–4:10 | Stellar Expert (payment tx from Claude's answer), then Provider Portal → Earnings | "Every payment is a real Stellar transaction. The provider sees each paid request with their share and the platform fee, their pending balance, and payouts. A background worker pays all providers in batches — here one transaction paid two providers." Open the [batch payout](https://stellar.expert/explorer/testnet/tx/e01314096a5edae4714bf6d9f9e26200d1e795e844178f2bb922f9415b6c0da4). |
-| 4:10–4:45 | `docs/architecture` page, then `docs/week-4-test-report.md` | "Payments use the open x402 standard through OpenZeppelin Channels; agents connect through MCP. Our smoke tests cover successful calls, failed calls not charged, duplicates not charged twice, over-budget blocks, batch payouts and reconciliation — each with Stellar Expert links." |
-| 4:45–5:00 | Home page | "Testnet MVP is live at steai.zenno.moe. Next: beta testers, more services and a mainnet plan." |
-
-Tips: if a call returns *pending*, say "the result is being confirmed — the agent recovers it with the same reservation, never paying twice" and ask Claude to recover it with the reservation ID.
+| 1 | Home page | Where a buyer browses and a provider lists a service. |
+| 2 | Portal → Services, verified domain and New service form | Which endpoint is active. A blank form is not a newly published service. |
+| 3 | Explorer → selected LLM | Provider price, platform fee and total per successful call. |
+| 4 | Claude Desktop or Cursor searching via STEAI | The four bridge tools and current listings; discovery is free. |
+| 5 | One successful LLM call | Answer, amount charged and public transaction link. |
+| 6 | Stellar Expert receipt from step 5 | That same transaction succeeded on Testnet. |
+| 7 | Failed call with wallet status before and after | Whether the provider was reached, anything was charged or anything remains pending. |
+| 8 | Call with a price limit below the listed total | The bridge refused the call before payment. |
+| 9 | Wallet status | Confirmed spend, reserved amount and remaining daily budget. |
+| 10 | Portal → Earnings, request and payout history | Match the collection link to step 5. Distinguish the provider's share from the fee and from a completed payout. |
+| 11 | Stellar Expert batch payout | One transaction paid two recipients. Date the transfer if it is from another run. |
 
 ## Claude Desktop / Cursor checklist
 
-Record the result of each step (screenshot or tick) in [evidence.md](evidence.md).
-
-1. **Install** — Node.js 24+, then:
-   ```sh
-   npx -y steai-wallet-bridge@0.1.0 init --gateway https://api-steai.zenno.moe \
-     --client claude --max-per-call 0.05 --daily-budget 0.50     # or --client cursor
-   ```
-   (Before npm publication: build from a checkout and use the printed absolute paths, see [onboarding-agent.md](onboarding-agent.md).)
-2. **Fund** — send ≥ 0.2 Testnet USDC to the printed address ([Circle faucet](https://faucet.circle.com/) or `testnet:fund-usdc`).
-3. **Restart** the client; the `steai` MCP server shows four tools: `search_services`, `get_service`, `call_service`, `wallet_status`.
-4. **Discover** — "Search STEAI services" lists `demo-echo`, `llm-chat`, `demo-provider-outage` with total prices.
-5. **Pay** — "Call demo-echo with {"message":"hello"}" → success, 0.011 USDC, Stellar Expert link opens a successful transaction.
-6. **LLM** — "Use llm-chat to answer: what is x402?" → answer text, 0.022 USDC.
-7. **Failure not charged** — "Call demo-provider-outage" → `not_charged`; wallet balance unchanged.
-8. **Limit blocks** — `npx -y steai-wallet-bridge@0.1.0 limits --max-per-call 0.01`, restart not needed; "Call llm-chat …" → blocked by maximum price per call. Restore with `limits --max-per-call 0.05`.
-9. **Wallet status** — confirmed today equals the sum of successful calls; reserved 0.
-10. **Earnings** — after ≤ 10 minutes the provider's Earnings page shows the requests and a payout transaction.
+1. **Prepare.** Follow the [agent onboarding guide](onboarding-agent.md) to install the bridge for your client. Use its existing private wallet and ledger. Check the public gateway, Stellar Testnet, at least 0.2 test USDC, and limits of at most 0.05 per call / 0.50 per UTC day. Do not increase stricter limits for a screenshot.
+2. **Discover.** Ask the client to list its STEAI tools and search without paying. Cross-check the selected slug and total against the Explorer. The captured run used `reviewer-llm-chat` at 0.022 USDC.
+3. **Pay once.** Ask for a one-sentence answer using that service, with `maxPrice` set to the verified total. Open the returned public transaction link. If the result is pending, recover the **original reservation**, not a fresh paid request.
+4. **Check failure.** Read `wallet_status`, try the test outage service once, and read the wallet again. If the slug is unavailable, label the lookup failure accurately; the [Week 4 provider failure](week-4-test-report.md#sow-smoke-scenarios) is separate evidence.
+5. **Check limits.** Request the LLM again with a lower per-request `maxPrice` (0.001 in the walkthrough). Capture the refusal without changing wallet policy. Read `wallet_status` once more.
+6. **Verify as the provider.** In Earnings, find the request matching the Desktop receipt. Check payout status separately: a settled collection does not mean the provider has already been paid. Link the public receipts beside the screenshots and update the [evidence index](evidence.md).

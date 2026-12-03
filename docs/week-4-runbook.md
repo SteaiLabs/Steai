@@ -107,4 +107,4 @@ Expected: coverage complete; every run request either `SETTLED`/`MATCHED` with a
 
 - **Claude Desktop / Cursor UI:** follow the checklist in [demo-script.md](demo-script.md#claude-desktop--cursor-checklist).
 - **Provider Portal:** sign in with Freighter, open **Earnings**: Paid balance, payout rows and Stellar Expert links.
-- **Loom demo:** record with [demo-script.md](demo-script.md).
+- **Screenshot walkthrough:** follow the [shot list](demo-script.md) and compare with the [captioned screenshots](screenshot-walkthrough.md).

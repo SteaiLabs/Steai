@@ -1,6 +1,6 @@
 # Week 3 — discovery, local wallet bridge and web app
 
-Stellar **Testnet only**. This delivers local stdio MCP, a durable wallet/spending policy, public REST/OpenAPI/Bazaar catalogs, Service Explorer and onboarding polish. Public hosting, npm publication and a Desktop screen recording are separate Week 4 handover work, not claimed by a passing unit test.
+Stellar **Testnet only**. This delivers local stdio MCP, a durable wallet/spending policy, public REST/OpenAPI/Bazaar catalogs, Service Explorer and onboarding polish. Public hosting, npm publication and Desktop screenshots are separate Week 4 handover work, not claimed by a passing unit test.
 
 ## Architecture and reuse
 
