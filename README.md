@@ -65,7 +65,7 @@ Checks (also run in CI): `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build
 | Operations runbook (config, deploy, payouts, incidents) | [docs/runbook.md](docs/runbook.md) |
 | Week 4 deployment and smoke tests | [docs/week-4-runbook.md](docs/week-4-runbook.md), [report](docs/week-4-test-report.md) |
 | Weekly history | [Week 1](docs/week-1-runbook.md) · [Week 2](docs/week-2-runbook.md) · [Week 3](docs/week-3-runbook.md) |
-| Demo script and client checklist | [docs/demo-script.md](docs/demo-script.md) |
+| Demo screenshots and client checklist | [walkthrough](docs/screenshot-walkthrough.md), [shot list](docs/demo-script.md) |
 | Publishing the npm packages | [docs/publishing.md](docs/publishing.md) |
 | Evidence of completion (SOW §6) | [docs/evidence.md](docs/evidence.md) |
 
