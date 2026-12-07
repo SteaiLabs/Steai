@@ -7,12 +7,12 @@ Implements SOW Week 2 on **Stellar Testnet only**. Includes the minimal Provider
 - Charge only after a bounded, valid JSON/2xx provider response. Provider failure/timeout never invokes settlement.
 - Payment identity deduplication and payer-scoped PostgreSQL admission locks; default maximum three unresolved concurrent calls.
 - `Idempotency-Key` binds payer/service/canonical request body. Replays do not forward or settle again; changed bodies conflict.
-- **Retain an independent `X-Steai-Result-Token`** for retrieving a cached result. Signed payment authorization is public on-chain, including in failed transactions, so it is not a result-access credential. See [gateway contract](../backend/src/api/gateway/README.md).
+- **Retain an independent `X-Steai-Result-Token`** for retrieving a cached result. Signed payment authorization is public on-chain, including in failed transactions, so it is not a result-access credential. See [gateway contract](../../backend/src/api/gateway/README.md).
 - Ambiguous facilitator results, lost acknowledgements and timeouts return `202`, `charged: "unknown"`. Recovery confirms the exact on-chain authorization/transfer or establishes complete retained absence after expiry. It never retries settlement or guesses from a local timeout.
 - Integer atomic accounting, immutable provider/wallet/price snapshots, default 10% fee added to provider price, durable reconciliation proof.
 - Batch payouts group by provider/wallet, at most 100 classic USDC payment operations. Signed envelope/hash and reservations are committed **before submission**. Restart observes/resubmits only that envelope; unresolved batches block new treasury sequences. Reservations release only on conclusive failure/absence.
 - Separate background worker: recovery, reconciliation, scheduled payout and threshold payout. API processes never execute payout jobs.
-- JWT owner-scoped `/v1/provider/earnings/{summary,payouts,requests}` and `/dashboard/earnings`: pending, reserved, confirmed paid, unresolved records and Stellar Expert links. [API response contract](../backend/src/api/payout/earnings-api.md).
+- JWT owner-scoped `/v1/provider/earnings/{summary,payouts,requests}` and `/dashboard/earnings`: pending, reserved, confirmed paid, unresolved records and Stellar Expert links. [API response contract](../../backend/src/api/payout/earnings-api.md).
 
 ## Configuration
 
@@ -88,7 +88,7 @@ pnpm --filter @steai/backend reconcile:run \
   --csv /absolute/private/after-payout.csv
 ```
 
-Then run the frontend against `http://localhost:3000`, sign in as the provider, and open `/dashboard/earnings`. See [detailed script instructions](../backend/src/scripts/testnet/README.md), [worker operations](../backend/src/background/README.md), and [payout/reconciliation invariants](../backend/src/api/payout/README.md).
+Then run the frontend against `http://localhost:3000`, sign in as the provider, and open `/dashboard/earnings`. See [detailed script instructions](../../backend/src/scripts/testnet/README.md), [worker operations](../../backend/src/background/README.md), and [payout/reconciliation invariants](../../backend/src/api/payout/README.md).
 
 Do not clear reservations or change unknown settlements to failed manually. RPC errors/retention gaps are not evidence of non-payment. Keep the saved private wallet files for subsequent testing; exports are sanitized, exclusive-create files with mode `0600`.
 

@@ -8,7 +8,7 @@ Steai is a payment and discovery layer for AI agents on Stellar. Agents find thi
 | --- | --- |
 | Web app (Explorer, guides, Provider Portal) | <https://steai.zenno.moe> |
 | Gateway API | <https://api-steai.zenno.moe> · [OpenAPI catalog](https://api-steai.zenno.moe/v1/catalog/openapi.json) · [x402 Bazaar](https://api-steai.zenno.moe/discovery/resources) |
-| Evidence for reviewers | [docs/evidence.md](docs/evidence.md) · [Week 4 smoke test report](docs/week-4-test-report.md) |
+| SOW 1 evidence for reviewers | [docs/sow-1/](docs/sow-1/README.md) · [evidence](docs/sow-1/evidence.md) · [smoke test report](docs/sow-1/week-4-test-report.md) |
 
 ## How it works
 
@@ -27,7 +27,7 @@ Fund the printed address with Testnet USDC at <https://faucet.circle.com/>, rest
 
 **Providers:** sign in at <https://steai.zenno.moe/dashboard/services> with Freighter, verify your domain, protect your endpoint with [`@zennomi/steai-provider-kit`](packages/provider-kit/README.md) and publish. Guide: [docs/onboarding-provider.md](docs/onboarding-provider.md).
 
-Sample services on the public gateway: `demo-echo` (0.011 USDC), `llm-chat` (real LLM, 0.022 USDC), `demo-provider-outage` (always fails, never charged).
+Sample services on the public gateway: `reviewer-llm-chat` (real LLM, 0.022 USDC) and `image-generation` (real PNG, 0.055 USDC).
 
 ## Repository layout
 
@@ -36,7 +36,8 @@ backend/                 NestJS API, background worker (recovery, reconciliation
 frontend/                Next.js web app: Service Explorer, guides, Provider Portal
 packages/provider-kit/   @zennomi/steai-provider-kit — verify gateway request signatures
 packages/wallet-bridge/  steai-wallet-bridge — local MCP server, Testnet wallet, spending limits
-docs/                    architecture, onboarding guides, runbooks, test reports, evidence
+docs/                    architecture, onboarding guides, operations runbook, publishing
+docs/sow-1/              SOW 1 archive: SOW, evidence, weekly runbooks, smoke report, walkthrough
 ```
 
 ## Local development
@@ -63,11 +64,9 @@ Checks (also run in CI): `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build
 | Provider onboarding | [docs/onboarding-provider.md](docs/onboarding-provider.md) |
 | Agent developer onboarding | [docs/onboarding-agent.md](docs/onboarding-agent.md) |
 | Operations runbook (config, deploy, payouts, incidents) | [docs/runbook.md](docs/runbook.md) |
-| Week 4 deployment and smoke tests | [docs/week-4-runbook.md](docs/week-4-runbook.md), [report](docs/week-4-test-report.md) |
-| Weekly history | [Week 1](docs/week-1-runbook.md) · [Week 2](docs/week-2-runbook.md) · [Week 3](docs/week-3-runbook.md) |
-| Demo screenshots and client checklist | [walkthrough](docs/screenshot-walkthrough.md), [shot list](docs/demo-script.md) |
+| Smoke tests | [docs/runbook.md §10](docs/runbook.md#10-smoke-tests) |
 | Publishing the npm packages | [docs/publishing.md](docs/publishing.md) |
-| Evidence of completion (SOW §6) | [docs/evidence.md](docs/evidence.md) |
+| SOW 1 archive (evidence, weekly runbooks, smoke report, screenshot walkthrough, proof of work) | [docs/sow-1/](docs/sow-1/README.md) |
 
 ## Scope
 

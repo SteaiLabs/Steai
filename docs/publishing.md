@@ -56,7 +56,7 @@ mkdir /tmp/kit-check && cd /tmp/kit-check && npm init -y >/dev/null \
   && node --input-type=module -e 'import { verifyGatewayRequest } from "@zennomi/steai-provider-kit"; console.log(typeof verifyGatewayRequest)'
 ```
 
-Then re-run the public smoke test through the published bridge (see [week-4-runbook.md](week-4-runbook.md#4-run-the-smoke-test)) with `--use-npx`, and update [evidence.md](evidence.md).
+Then re-run the public smoke test through the published bridge with `--use-npx` (see [runbook §10](runbook.md#10-smoke-tests)).
 
 ## Releasing a new version
 

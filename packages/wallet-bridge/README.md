@@ -22,7 +22,7 @@ Then:
 
 The published configuration runs a version-pinned `npx` command (`npx.cmd` on Windows) with args `["-y", "steai-wallet-bridge@0.1.0", "serve"]` and only `STEAI_HOME` in its environment. Check the wallet any time with `npx -y steai-wallet-bridge@0.1.0 status`; change limits with `… limits --max-per-call 0.05`.
 
-Automated tests cover the protocol, fake gateway/RPC, CLI and configuration merging. Live stdio MCP payments and a Claude Code model run are recorded in the repository evidence; validate Claude Desktop / Cursor UI yourself with the checklist in `docs/demo-script.md`.
+Automated tests cover the protocol, fake gateway/RPC, CLI and configuration merging. Live stdio MCP payments and a Claude Code model run are recorded in the repository evidence; validate Claude Desktop / Cursor UI yourself with the checklist in `docs/sow-1/demo-script.md`.
 
 ## Local setup (repository checkout)
 
@@ -130,7 +130,7 @@ Recovery calls the existing recovery path: known request IDs use status lookup; 
 
 ## Opt-in live Testnet smoke
 
-The real stdio → local API → signed provider → OZ Channels/Testnet RPC loop was verified on 2026-11-05. See [sanitized live evidence](../../docs/week-3-live-evidence.md). Claude Code headless was attempted but blocked by missing login; Desktop UI/Cursor interoperability is **not** claimed.
+The real stdio → local API → signed provider → OZ Channels/Testnet RPC loop was verified on 2026-11-05. See [sanitized live evidence](../../docs/sow-1/week-3-live-evidence.md). Claude Code headless was attempted but blocked by missing login; Desktop UI/Cursor interoperability is **not** claimed.
 
 From the repository root, with existing migrated local Postgres/Redis and privately configured `backend/.env`:
 
@@ -141,7 +141,7 @@ pnpm --filter steai-wallet-bridge build
 pnpm --filter steai-wallet-bridge testnet:smoke --live-testnet --claude
 ```
 
-The Week 4 public-deployment smoke (`scripts/week4-smoke.mjs`) runs the same bridge against the hosted gateway; see `docs/week-4-runbook.md`.
+The public-deployment smoke (`scripts/week4-smoke.mjs`) runs the same bridge against the hosted gateway; see `docs/runbook.md` §10.
 
 This is not a unit test and is never run by `test` or CI. Without `--live-testnet` it only prints help. It requires the existing funded Testnet payer/provider keys, real SEP-10 configuration, OZ Channels credentials, and a 10% gateway fee. Do not use the payer concurrently. API port 3100 must be unused; ports 3000/3001 are untouched. The script starts its own API with matching APP_URL and payouts disabled, reuses the built signed sample provider on a unique loopback port, and returns only its own three services to Draft in `finally`. No worker, migrations, payout, or database reset is run.
 

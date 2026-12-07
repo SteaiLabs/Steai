@@ -1,6 +1,6 @@
 # STEAI Provider Portal
 
-Next.js frontend for the Stellar AI Service Gateway. Week 1 covers wallet sign-in, domain verification, service creation/editing, and publishing. Paid calls run through the backend testnet script, not the browser.
+Next.js frontend for the Stellar AI Service Gateway: the public Service Explorer and guides, and the Provider Portal (wallet sign-in, domain verification, services, earnings and payouts). Agents pay through the gateway API or the wallet bridge, not the browser.
 
 ## Local development
 
@@ -19,7 +19,7 @@ NEXT_PUBLIC_API_URL=http://localhost:3000
 NEXT_PUBLIC_STELLAR_NETWORK=TESTNET
 ```
 
-The API must be running for sign-in and the portal. See [Week 1 runbook](../docs/week-1-runbook.md) for Postgres/Redis, Freighter, test funds, and the signed mock provider.
+The API must be running for sign-in and the portal. See the [operations runbook](../docs/runbook.md) for Postgres/Redis, Freighter, test funds, and the signed sample provider.
 
 ## Routes
 

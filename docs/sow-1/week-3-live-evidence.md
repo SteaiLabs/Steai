@@ -89,7 +89,7 @@ No mainnet transactions, payouts, database resets, dependency changes, root/CI e
 - `packages/wallet-bridge/scripts/week3-smoke.mjs` — opt-in live driver and sanitized evidence writer
 - `packages/wallet-bridge/package.json` — `testnet:smoke`, script formatting included in `lint:ci`
 - `packages/wallet-bridge/README.md` — safe reproduction and evidence link
-- `docs/week-3-live-evidence.md` — this record
+- `docs/sow-1/week-3-live-evidence.md` — this record
 
 No live-only bridge defect was encountered; production source changes/regression fixes were unnecessary. After the live run, only report wording/auth-blocker classification and documentation were refined; no additional paid run was made.
 

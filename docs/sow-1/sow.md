@@ -121,7 +121,7 @@ Evidence should be clear, verifiable, and reviewable by the Ambassador Chapter L
 
 | **Evidence Type** | **Description** | **Expected Outcome** |
 | --- | --- | --- |
-| **Loom recording of a product demo** | The Deliverable 4 demo as a [captioned screenshot walkthrough](docs/screenshot-walkthrough.md). | Reviewer understands the full flow without technical background. |
+| **Loom recording of a product demo** | The Deliverable 4 demo as a [captioned screenshot walkthrough](screenshot-walkthrough.md). | Reviewer understands the full flow without technical background. |
 | **Prove user usages and feedback enhance**  *- Data records show that user actively use your product (database of transactions, volume, etc.), besides must have the form for user to feedback about product*  *- Real life usage (link video demo, etc)* | Export of beta testers' paid requests with Stellar transaction links; feedback form linked in the web app. | 5+ beta testers, 30+ paid testnet requests, 5+ feedback responses. |
 | **Google Analytics or website traffic report** | Web app traffic and wallet bridge downloads. | Baseline numbers for the next Instaward / SCF application. |
 | **Customer experience optimization plan**  *- You can list down evidence based on user experience that you have improved. Such as:*  *1st week: cut off user fee 20% 2nd week: speed up trx 1s*  *3rd week: beta test users*  *etc.* | Week 3: agent setup reduced to one command. Week 4: provider onboarding under 15 minutes; top beta issues fixed. | Before/after setup times and a list of fixed friction points. |

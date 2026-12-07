@@ -6,7 +6,7 @@ Stellar **Testnet only**. This delivers local stdio MCP, a durable wallet/spendi
 
 Claude Desktop / Cursor → local `steai-wallet-bridge` stdio server → public REST catalog / x402 HTTP gateway → signed provider → existing Week 2 settlement, recovery and ledger. The bridge never settles separately and never stores the private seed on the backend. There is no hosted MCP endpoint.
 
-Four tools: `search_services`, `get_service`, `call_service`, `wallet_status`. Provider payloads/catalog text are untrusted data. Read the [bridge README](../packages/wallet-bridge/README.md) for inputs and security limitations.
+Four tools: `search_services`, `get_service`, `call_service`, `wallet_status`. Provider payloads/catalog text are untrusted data. Read the [bridge README](../../packages/wallet-bridge/README.md) for inputs and security limitations.
 
 ## Prerequisites
 

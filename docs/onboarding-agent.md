@@ -49,9 +49,8 @@ Restart the client after init. If the client cannot find `npx` (GUI apps may not
 Ask the agent, for example:
 
 - "Search STEAI services for an LLM."
-- "Show details of `llm-chat`."
-- "Call `llm-chat` with prompt 'Explain x402 in one sentence' and maxTokens 80."
-- "Call `demo-provider-outage`" — shows that a failed provider is **not charged**.
+- "Show details of `reviewer-llm-chat`."
+- "Call `reviewer-llm-chat` with prompt 'Explain x402 in one sentence' and maxTokens 80."
 
 Tools: `search_services`, `get_service`, `call_service`, `wallet_status`. Every successful result includes the amount and a Stellar Expert transaction link.
 
@@ -59,10 +58,8 @@ Tools: `search_services`, `get_service`, `call_service`, `wallet_status`. Every 
 
 | Slug | Category | Total price | What it does |
 | --- | --- | --- | --- |
-| `demo-echo` | demo | 0.011 USDC | Returns your JSON input |
-| `llm-chat` | llm | 0.022 USDC | One OpenAI-compatible chat completion (≤ 4 000-char prompt, ≤ 512 tokens, daily demo quota) |
+| `reviewer-llm-chat` | llm | 0.022 USDC | One OpenAI-compatible chat completion (≤ 4 000-char prompt, ≤ 512 tokens, daily demo quota) |
 | `image-generation` | image | 0.055 USDC | One real PNG from a prompt; download `image.url` within 24 h. Anyone with the link can view it. |
-| `demo-provider-outage` | demo | 0.011 USDC | Always fails → `not_charged` |
 
 ## 4. Spending limits
 
@@ -94,7 +91,7 @@ const paidFetch = wrapFetchWithPaymentFromConfig(fetch, {
   }],
 });
 
-const response = await paidFetch("https://api-steai.zenno.moe/v1/gateway/services/llm-chat/call", {
+const response = await paidFetch("https://api-steai.zenno.moe/v1/gateway/services/reviewer-llm-chat/call", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",

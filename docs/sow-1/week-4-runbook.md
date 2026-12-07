@@ -1,6 +1,6 @@
 # Week 4 — public Testnet deployment, sample services and smoke tests
 
-Stellar **Testnet only**. This runbook reproduces Deliverable 4: the public deployment, the original three sample services, the end-to-end smoke test (custom agent script + MCP bridge + Claude Code), batch payout and reconciliation. Results: [week-4-test-report.md](week-4-test-report.md). Operations: [runbook.md](runbook.md).
+Stellar **Testnet only**. This runbook reproduces Deliverable 4: the public deployment, the original three sample services, the end-to-end smoke test (custom agent script + MCP bridge + Claude Code), batch payout and reconciliation. Results: [week-4-test-report.md](week-4-test-report.md). Operations: [runbook.md](../runbook.md).
 
 ## Live environment
 
@@ -23,7 +23,7 @@ The two payout wallets let one payout transaction pay two providers. A web-searc
 
 ## 1. Deploy
 
-Follow [runbook §4](runbook.md#4-deploy--redeploy). Week 4 shipped no new migrations. After the backend build, restart `[steai] mock` as well (it loads `backend/dist`).
+Follow [runbook §4](../runbook.md#4-deploy--redeploy). Week 4 shipped no new migrations. After the backend build, restart `[steai] mock` as well (it loads `backend/dist`).
 
 ## 2. List the sample services
 

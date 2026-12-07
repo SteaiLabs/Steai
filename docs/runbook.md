@@ -1,6 +1,6 @@
 # Operations runbook
 
-Consolidated runbook for the Steai Stellar **Testnet** MVP. Weekly runbooks keep the detailed history: [Week 1](week-1-runbook.md) (onboarding, x402), [Week 2](week-2-runbook.md) (safe retries, ledger, payouts), [Week 3](week-3-runbook.md) (discovery, wallet bridge), [Week 4](week-4-runbook.md) (deployment, sample services, smoke tests). Architecture: [architecture.md](architecture.md).
+Consolidated runbook for the Steai Stellar **Testnet** MVP: local development, configuration, deployment, sample services, worker jobs, recovery, test funds, incidents and smoke tests. Architecture: [architecture.md](architecture.md). SOW 1 history (weekly runbooks, evidence, smoke reports): [sow-1/](sow-1/README.md).
 
 ## 1. Local development
 
@@ -22,6 +22,23 @@ Run a local sample provider (echo/image/video/fail, plus `/chat` when `LLM_*` is
 
 ```sh
 pnpm --filter @steai/backend provider:sample --port 4100
+```
+
+### Local sample provider
+
+The sample provider binds `127.0.0.1` and accepts only gateway-signed `POST` requests (`--gateway-public-key` or `GATEWAY_SIGNING_PUBLIC_KEY`). Pay a local service end to end with `pnpm --filter @steai/backend x402:pay <slug> '<json body>'`; the script prints the settlement transaction and its Stellar Expert link.
+
+**Domain verification tokens.** `--token 'steai-verification=…'` or `STEAI_VERIFICATION_TOKEN` sets one token at startup. At runtime, the unsigned local admin route `/__mock/verification` reads (`GET`), replaces (`PUT {"token":"…"}`), adds (`POST`, deduplicated) or clears (`DELETE`) tokens; `GET /.well-known/steai-verification.txt` returns them as lines (404 when empty). Tokens are in memory and reset on restart. **Never expose `/__mock/*`** through a tunnel or reverse proxy, and never use `--skip-signature` on an exposed provider.
+
+**Mock image and video routes.** `/image` and `/video` return JSON with **external media URLs** (Picsum images, public sample clips); nothing is generated. Input examples: `{ "prompt": "a cat", "width": 512, "height": 512, "n": 2, "seed": "demo" }` and `{ "prompt": "ocean waves", "seed": "demo" }`. Limits: `prompt` ≤ 10 000 characters, dimensions 64–2048, `n` 1–4, `seed` 1–256 characters; video responds after a 500–3000 ms delay (`--video-delay-min-ms` / `--video-delay-max-ms`). Invalid input returns 400, a missing or invalid signature 401. Full input/output contracts: [SOW 1 Week 1 runbook](sow-1/week-1-runbook.md#image-and-video-contracts).
+
+**Failure testing.** Per-request knobs on `/image` and `/video`: `{"mock":{"fail":true,"status":503}}` (status 400–599, default 500) and `{"mock":{"delayMs":35000}}` (0–120000; exceeds a 30 s service timeout). `--fail` makes every signed route fail, `/echo` included. Expected: the gateway answers with `charged:false`, no `PAYMENT-RESPONSE`, request status `PROVIDER_FAILED` and no transaction.
+
+```sh
+pnpm --filter @steai/backend x402:pay mock-image '{"mock":{"fail":true,"status":503}}'
+# Unpaid direct check of the mock only (no signature, no settlement):
+pnpm --filter @steai/backend provider:sample -- --port 4100 --skip-signature
+curl -sS http://localhost:4100/image -H 'Content-Type: application/json' -d '{"prompt":"a cat","n":2}'
 ```
 
 Quality gates (same as CI) for each package you touch:
@@ -56,7 +73,7 @@ Frontend (`frontend/.env.production.local`): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLI
 | `[steai] api` | `backend/dist/main.js` | 3201 | <https://api-steai.zenno.moe> |
 | `[steai] worker` | `backend/dist/background.js` | — | — |
 | `[steai] ui` | `next start -p 3200` in `frontend/` | 3200 | <https://steai.zenno.moe> |
-| `[steai] mock` | demo HTTPS wrapper around `backend/dist/scripts/dev/sample-provider.js` | 4100 | `https://217.216.35.43:4100` |
+| `[steai] mock` | demo HTTPS wrapper around `backend/dist/scripts/dev/sample-provider.js` | 4100 | <https://mock-steai.zenno.moe> |
 
 Nginx Proxy Manager terminates TLS behind Cloudflare. Postgres and Redis are shared instances on the host (dedicated `steai` database, `steai` Redis prefix). The full host-specific procedure (SSH, nvm, PM2 binary, NPM) is kept privately by the operator; the steps below are the sanitized version.
 
@@ -88,16 +105,38 @@ Never use `pm2 restart all`/`delete all`, `git reset --hard`, `DATABASE_SYNCHRON
 
 ## 5. Sample services
 
-The demo provider wrapper exposes only `GET /health`, `GET /.well-known/steai-verification.txt` and signed `POST /echo`, `/chat`, `/fail` (the local admin route is not exposed). Its private 0600 config holds the gateway public key, verification token and the LLM upstream (`llm.baseUrl`, `llm.apiKey`, `llm.models`, `llm.dailyRequestLimit`). The `/chat` route caps prompts at 4 000 characters, 512 output tokens, 4 concurrent calls and a daily request quota (503 when exhausted, so agents are not charged).
+The demo provider runs on the verified host <https://mock-steai.zenno.moe> (TLS terminated by Cloudflare / Nginx Proxy Manager, `Host` preserved). The wrapper exposes only `GET /health`, `GET /.well-known/steai-verification.txt`, `GET /generated/<id>.png` and gateway-signed `POST /chat`, `/generate-image`; `/__mock/*` and every other route are not exposed. Its private 0600 config holds the gateway public key, verification token, the LLM upstream (`llm.baseUrl`, `llm.apiKey`, `llm.models`, `llm.dailyRequestLimit`) and the image upstream and storage. The `/chat` route caps prompts at 4 000 characters, 512 output tokens, 4 concurrent calls and a daily request quota (503 when exhausted, so agents are not charged).
 
-List or update the catalog entries idempotently (SEP-10 login as the owning provider; no payments):
+Live sample services (check <https://api-steai.zenno.moe/v1/services> for the current list):
+
+| Slug | Category | Price + fee = total | Route |
+| --- | --- | --- | --- |
+| `reviewer-llm-chat` | llm | 0.02 + 0.002 = **0.022 USDC** | `POST /chat` |
+| `image-generation` | image | 0.05 + 0.005 = **0.055 USDC** | `POST /generate-image` |
+
+`reviewer-llm-chat` is managed in the Provider Portal. The script below manages `demo-echo`, `llm-chat`, `image-generation` and `demo-provider-outage` idempotently (SEP-10 login as the owning provider; no payments). Review with `--dry-run` first; a second run prints `unchanged`:
 
 ```sh
 pnpm --filter @steai/backend testnet:list-sample-services \
-  --api-url https://api-steai.zenno.moe --provider-base-url https://217.216.35.43:4100 \
+  --api-url https://api-steai.zenno.moe --provider-base-url https://mock-steai.zenno.moe \
   --home-domain steai.zenno.moe --web-auth-domain api-steai.zenno.moe \
-  --owner-secret-env PAYER_SECRET_KEY --llm-payout-wallet G… [--dry-run]
+  --owner-secret-env PAYER_SECRET_KEY --llm-payout-wallet G… \
+  --only image-generation [--image-models gpt-image-2.5,gpt-image-2] [--dry-run]
 ```
+
+The host must already be VERIFIED for the owning provider. A second payout wallet (so one payout transaction pays two providers) can be created with `testnet:setup-accounts --second-provider --secrets-file /abs/private/file.env`.
+
+### Image service readiness checks
+
+The image wrapper serves generated files only through `GET /generated/<id>.png` from a dedicated private storage directory. Keep the listing's `--image-models` in line with the provider allowlist.
+
+1. `https://mock-steai.zenno.moe/health` returns 200 and lists `/generate-image`; an unsigned `POST /generate-image` returns 401; invalid image IDs return 404.
+2. The unpaid gateway challenge returns **402**:
+   ```sh
+   curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' \
+     -d '{"prompt":"A red circle on white"}' https://api-steai.zenno.moe/v1/gateway/services/image-generation/call
+   ```
+3. Only with separate spending approval, pay once via x402 and fetch the returned `image.url` without credentials: HTTP 200, `Content-Type: image/png`, valid PNG bytes. The URL is a bearer capability: keep it out of public logs and reports. Links expire after 24 h, or earlier when the 500 MB store fills.
 
 ## 6. Worker jobs, payouts and reconciliation
 
@@ -134,5 +173,52 @@ A healthy report shows coverage **complete**, `mismatch 0`, `notFound 0`, `issue
 2. Gateway `status: unavailable` (`/v1/gateway/info`): check facilitator URL/key, RPC reachability, treasury/signing keys.
 3. Paid calls pending for long: check worker logs for `settlement-recovery`; check Stellar RPC health.
 4. Payouts not happening: `PAYOUT_ENABLED`, treasury XLM/USDC balance, worker running, reconciliation `MATCHED` rows; run `reconcile:run`.
-5. Sample `/chat` failing: `curl --cacert mock.crt https://217.216.35.43:4100/health`, upstream quota/key; agents are not charged for these failures.
+5. Sample routes failing: `curl -fsS https://mock-steai.zenno.moe/health`, upstream quota/key; agents are not charged for these failures. Restart only `[steai] mock` if needed.
 6. Record the incident (time, request IDs, transactions) without secrets; never paste `.env`, `pm2 jlist` or `dump.pm2` output.
+
+## 10. Smoke tests
+
+### Public deployment smoke (MCP bridge + custom agent)
+
+`packages/wallet-bridge/scripts/week4-smoke.mjs` proves the SOW scenarios against the hosted gateway using only public evidence (REST/x402 API, Stellar Testnet RPC/Horizon). It looks up `demo-echo`, `llm-chat` and `demo-provider-outage`, which are **currently delisted**: before running, relist them with `testnet:list-sample-services` (§5) and make sure the public wrapper serves the matching signed routes (`/echo`, `/chat`, `/fail`).
+
+Prepare two agent wallets **outside the repository** and fund them:
+
+```sh
+mkdir -m 700 ~/.steai-smoke
+for h in bridge agent; do
+  STEAI_HOME=$HOME/.steai-smoke/$h npx -y steai-wallet-bridge@0.1.0 \
+    init --gateway https://api-steai.zenno.moe --client print
+done
+pnpm --filter @steai/backend testnet:fund-usdc --to <bridge address> --amount 0.5
+pnpm --filter @steai/backend testnet:fund-usdc --to <agent address> --amount 0.5
+```
+
+Run (local build of the bridge; add `--use-npx` to drive the published package, `--claude` to include a model-driven Claude Code run):
+
+```sh
+pnpm --filter steai-wallet-bridge build
+pnpm --filter steai-wallet-bridge testnet:week4-smoke --live-testnet \
+  --home $HOME/.steai-smoke/bridge --agent-home $HOME/.steai-smoke/agent \
+  --report $HOME/.steai-smoke/reports/smoke.json \
+  --provider-wallets G…,G… --payout-wait-minutes 30
+```
+
+| Case | Proof |
+| --- | --- |
+| Discovery | REST search, OpenAPI `x-payment-info`, Bazaar `accepts` and the 402 `PAYMENT-REQUIRED` agree on price, treasury and asset |
+| Over-budget blocked | max-per-call, daily budget and category rejected by the bridge; no new signing intent, unchanged balance |
+| Successful paid call | `success`, exact fee-inclusive debit, Stellar Expert link |
+| Duplicate not charged twice | MCP: same reservation; HTTP: same `Idempotency-Key` + result token returns `X-Steai-Idempotent-Replay: true`, no extra debit |
+| Failed provider not charged | `demo-provider-outage` via MCP (`not_charged`) and HTTP (424, `charged:false`), unchanged balance |
+| Batch payout received | treasury transaction with memo `steai-payout:*` paying both provider wallets |
+
+Every signed authorization counts toward `--max-usdc` (default and hard cap 1 USDC). The report (0600, never overwritten) holds only public addresses, request IDs, amounts and transaction links. On failure, preserve both homes and recover pending reservations instead of paying again. Afterwards reconcile on the host (§6): coverage complete, `mismatch 0`, `notFound 0`, `issues 0`. Last recorded run: [SOW 1 Week 4 smoke test report](sow-1/week-4-test-report.md).
+
+### Local fault-injection smoke
+
+`pnpm --filter @steai/backend testnet:week2-smoke --api-url … --unknown-api-url … --report /abs/private/smoke.json --max-usdc 1` runs against a local API, a second API with a short settle timeout and the worker. It covers provider failure, timeouts, unknown settlement and recovery, idempotency and concurrency limits, then a manual `payout:run` and `reconcile:run`. Setup (fresh second payout wallet, three processes): [SOW 1 Week 2 runbook](sow-1/week-2-runbook.md#reproduce).
+
+### Local bridge smoke
+
+`pnpm --filter steai-wallet-bridge testnet:smoke --live-testnet [--claude]` drives the built bridge over real stdio MCP; it starts its own local API with payouts disabled and a loopback signed sample provider. See the [wallet bridge README](../packages/wallet-bridge/README.md).

@@ -18,7 +18,7 @@ Use this list to repeat the [captioned walkthrough](screenshot-walkthrough.md) o
 
 ## Claude Desktop / Cursor checklist
 
-1. **Prepare.** Follow the [agent onboarding guide](onboarding-agent.md) to install the bridge for your client. Use its existing private wallet and ledger. Check the public gateway, Stellar Testnet, at least 0.2 test USDC, and limits of at most 0.05 per call / 0.50 per UTC day. Do not increase stricter limits for a screenshot.
+1. **Prepare.** Follow the [agent onboarding guide](../onboarding-agent.md) to install the bridge for your client. Use its existing private wallet and ledger. Check the public gateway, Stellar Testnet, at least 0.2 test USDC, and limits of at most 0.05 per call / 0.50 per UTC day. Do not increase stricter limits for a screenshot.
 2. **Discover.** Ask the client to list its STEAI tools and search without paying. Cross-check the selected slug and total against the Explorer.
 3. **Pay once.** Ask for a one-sentence answer using that service, with `maxPrice` set to the verified total. Open the returned public transaction link. If the result is pending, recover the **original reservation**, not a fresh paid request.
 4. **Check failure.** Read `wallet_status`, try the test outage service once, and read the wallet again. If the slug is unavailable, label the lookup failure accurately; the [Week 4 provider failure](week-4-test-report.md#sow-smoke-scenarios) is separate evidence.

@@ -76,5 +76,5 @@ Note: Weeks 1–2 recorded provider failures as HTTP 502/504; since Week 4 the g
 ## Not covered by this automated run
 
 - Claude Desktop and Cursor **UI** (the same bridge and MCP tools were exercised by an SDK client and by the Claude Code model): manual checklist in [demo-script.md](demo-script.md#claude-desktop--cursor-checklist).
-- `npx` installation of the published packages (publication pending, see [publishing.md](publishing.md)); the smoke supports `--use-npx` for the re-check.
+- `npx` installation of the published packages (publication pending, see [publishing.md](../publishing.md)); the smoke supports `--use-npx` for the re-check.
 - Freighter's interactive sign-in dialog (user action; the Earnings page was verified in a signed-in browser session).
