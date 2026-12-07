@@ -1,0 +1,66 @@
+name: checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify · ${{ matrix.package }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: "@steai/backend"
+            needs-provider-kit: true
+          - package: "@steai/frontend"
+            needs-provider-kit: false
+          - package: "@zennomi/steai-provider-kit"
+            needs-provider-kit: false
+          - package: "steai-wallet-bridge"
+            needs-provider-kit: false
+    env:
+      PKG: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pnpm and Node.js 24
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: Install ${{ matrix.package }} and its workspace deps
+        run: pnpm install --frozen-lockfile --fail-if-no-match --filter "$PKG..."
+
+      - name: Build @zennomi/steai-provider-kit (consumed from dist/)
+        if: matrix.needs-provider-kit
+        run: pnpm --filter @zennomi/steai-provider-kit build
+
+      - name: typecheck
+        run: pnpm --fail-if-no-match --filter "$PKG" run typecheck
+
+      - name: lint:ci
+        run: pnpm --fail-if-no-match --filter "$PKG" run lint:ci
+
+      - name: test
+        run: pnpm --fail-if-no-match --filter "$PKG" run --if-present test
+
+      - name: build
+        run: pnpm --fail-if-no-match --filter "$PKG" run build
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3001
+          NEXT_PUBLIC_API_URL: http://localhost:3000

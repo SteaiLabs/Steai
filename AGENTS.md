@@ -36,7 +36,7 @@ Use a `catalog:` entry in `pnpm-workspace.yaml` for versions shared by multiple 
 
 ## Verification
 
-CI (`.github/workflows/ci.yml`) runs `typecheck`, `lint:ci`, `test`, and `build` per package for `backend`, `frontend`, `provider-kit`, and `wallet-bridge`. Before reporting a package change, run the same checks for the packages you touched:
+CI (`.github/workflows/checks.yml`) runs `typecheck`, `lint:ci`, `test`, and `build` per package for `backend`, `frontend`, `provider-kit`, and `wallet-bridge`. Before reporting a package change, run the same checks for the packages you touched:
 
 ```bash
 pnpm --filter @steai/<package> typecheck
