@@ -7,7 +7,7 @@ import {
   StringFieldOptional,
   UUIDField,
 } from '@/common/decorators/field.decorators';
-import { UserRole } from '@/constants/role.constant';
+import { UserRole } from '@/constants/user-role';
 
 @Exclude()
 export class UserResDto {

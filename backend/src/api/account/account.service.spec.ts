@@ -1,5 +1,5 @@
-import { Uuid } from '@/common/types/common.type';
-import { UserRole } from '@/constants/role.constant';
+import { Uuid } from '@/common/types';
+import { UserRole } from '@/constants/user-role';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { EntityNotFoundError, Repository } from 'typeorm';

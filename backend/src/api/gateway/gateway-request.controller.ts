@@ -7,7 +7,7 @@ import {
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 
-import { Public } from '@/common/decorators/public.decorator';
+import { Public } from '@/common/decorators/access.decorators';
 import { GatewayRequestStatusResDto } from './dto/gateway-request-status.res.dto';
 import { GatewayService } from './gateway.service';
 import { RESULT_TOKEN_HEADER } from './result-capability';

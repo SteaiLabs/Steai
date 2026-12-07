@@ -14,7 +14,7 @@ import {
   ServiceRequestStatus as RequestStatus,
   ServiceRequestEntity,
 } from '@/api/provider/entities/service-request.entity';
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import {
   asset,
   contractId,

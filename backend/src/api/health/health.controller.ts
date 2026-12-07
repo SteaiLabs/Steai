@@ -1,4 +1,4 @@
-import { Public } from '@/common/decorators/public.decorator';
+import { Public } from '@/common/decorators/access.decorators';
 import { AllConfigType } from '@/config/config.type';
 import { Environment } from '@/constants/app.constant';
 import { Controller, Get } from '@nestjs/common';

@@ -1,139 +1,58 @@
 import { Transform } from 'class-transformer';
 
-/**
- * @description trim spaces from start and end, replace multiple spaces with one.
- *
- * @example
- * @ApiProperty()
- * @IsString()
- * @Trim()
- * name: string;
- *
- * @returns PropertyDecorator
- * @constructor
- */
+/** Transform applied only when plain request data becomes a DTO instance. */
+const onInput = (fn: (value: any) => unknown): PropertyDecorator =>
+  Transform(({ value }) => fn(value), { toClassOnly: true });
+
+/** Applies `fn` to a value or to every element of an array value. */
+const eachOrOne = <T>(value: T | T[], fn: (item: T) => unknown) =>
+  Array.isArray(value) ? value.map(fn) : fn(value);
+
+const collapseWhitespace = (text: string) =>
+  text.trim().replaceAll(/\s\s+/g, ' ');
+
+/** Trims and collapses repeated whitespace (string or string[]), in both directions. */
 export function Trim(): PropertyDecorator {
-  return Transform((params) => {
-    const value = params.value as string[] | string;
+  return Transform(({ value }) =>
+    eachOrOne(value as string | string[], collapseWhitespace),
+  );
+}
 
-    if (Array.isArray(value)) {
-      return value.map((v) => v.trim().replaceAll(/\s\s+/g, ' '));
+/** Query-string booleans: `'true'`/`'false'` become booleans, anything else is kept. */
+export const ToBoolean = (): PropertyDecorator =>
+  onInput((value) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  );
+
+export const ToNumber = (): PropertyDecorator =>
+  onInput((value) => (value === undefined ? undefined : Number(value)));
+
+/** Wraps a single query value in an array (`?tag=a` and `?tag=a&tag=b` both give string[]). */
+export const ToArray = (): PropertyDecorator =>
+  onInput((value) =>
+    value === undefined ? undefined : Array.isArray(value) ? value : [value],
+  );
+
+export const ToLowerCase = (): PropertyDecorator =>
+  onInput((value) =>
+    value == null
+      ? undefined
+      : eachOrOne(value as string | string[], (text) => text.toLowerCase()),
+  );
+
+export const ToUpperCase = (): PropertyDecorator =>
+  onInput((value) =>
+    value == null
+      ? undefined
+      : eachOrOne(value as string | string[], (text) => text.toUpperCase()),
+  );
+
+/** Accepts `1,2,3`, repeated params or a single value and returns number[]. */
+export const ToNumberArray = (): PropertyDecorator =>
+  onInput((value) => {
+    if (value == null) return value;
+    if (typeof value === 'string') {
+      return value.split(',').map((part) => Number(part.trim()));
     }
-
-    return value.trim().replaceAll(/\s\s+/g, ' ');
+    return Array.isArray(value) ? value.map(Number) : [Number(value)];
   });
-}
-
-export function ToBoolean(): PropertyDecorator {
-  return Transform(
-    (params) => {
-      switch (params.value) {
-        case 'true': {
-          return true;
-        }
-
-        case 'false': {
-          return false;
-        }
-
-        default: {
-          return params.value;
-        }
-      }
-    },
-    { toClassOnly: true },
-  );
-}
-
-export function ToNumber(): PropertyDecorator {
-  return Transform(
-    (params) => {
-      if (params.value === undefined) {
-        return undefined;
-      }
-
-      return Number(params.value);
-    },
-    { toClassOnly: true },
-  );
-}
-
-export function ToArray(): PropertyDecorator {
-  return Transform(
-    (params) => {
-      if (params.value === undefined) {
-        return undefined;
-      }
-
-      return Array.isArray(params.value) ? params.value : [params.value];
-    },
-    { toClassOnly: true },
-  );
-}
-
-export function ToLowerCase(): PropertyDecorator {
-  return Transform(
-    (params) => {
-      const value = params.value;
-
-      if (value === null || value === undefined) {
-        return;
-      }
-
-      if (!Array.isArray(value)) {
-        return value.toLowerCase();
-      }
-
-      return value.map((v) => v.toLowerCase());
-    },
-    {
-      toClassOnly: true,
-    },
-  );
-}
-
-export function ToUpperCase(): PropertyDecorator {
-  return Transform(
-    (params) => {
-      const value = params.value;
-
-      if (value === null || value === undefined) {
-        return;
-      }
-
-      if (!Array.isArray(value)) {
-        return value.toUpperCase();
-      }
-
-      return value.map((v) => v.toUpperCase());
-    },
-    {
-      toClassOnly: true,
-    },
-  );
-}
-
-export function ToNumberArray(): PropertyDecorator {
-  return Transform(
-    (params) => {
-      const value = params.value;
-
-      if (value === undefined || value === null) {
-        return value;
-      }
-
-      if (typeof value === 'string') {
-        return value.split(',').map((v) => Number(v.trim()));
-      }
-
-      if (Array.isArray(value)) {
-        return value.map((v) => Number(v));
-      }
-
-      return [Number(value)];
-    },
-    {
-      toClassOnly: true,
-    },
-  );
-}

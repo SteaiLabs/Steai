@@ -9,7 +9,7 @@ import { CircleUserRound, LogOut } from "lucide-react";
 import { routes } from "@/config/routes";
 
 import { useAuthStore } from "@/lib/auth-store";
-import { formatAddress } from "@/lib/format-address";
+import { formatAddress } from "@/lib/format";
 
 import {
   Button,

@@ -1,5 +1,7 @@
-const STELLAR_DECIMAL_PLACES = 7;
-const STELLAR_ATOMIC_UNITS = 10_000_000n;
+/** USDC (SEP-41) and XLM both use seven decimal places on Stellar. */
+export const STELLAR_DECIMAL_PLACES = 7;
+export const STELLAR_ATOMIC_UNITS = 10_000_000n;
+
 const ATOMIC_AMOUNT_PATTERN = /^-?\d+$/;
 const DECIMAL_AMOUNT_PATTERN = /^(-?)(\d+)(?:\.(\d+))?$/;
 
@@ -67,8 +69,6 @@ export const stroopsToDecimal = atomicToDecimal;
 
 /** Alias for the native Stellar name used for XLM amounts. */
 export const decimalToStroops = decimalToAtomic;
-
-export { STELLAR_ATOMIC_UNITS, STELLAR_DECIMAL_PLACES };
 
 function assertString(value: unknown, name: string): asserts value is string {
   if (typeof value !== 'string') {

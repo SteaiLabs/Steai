@@ -32,7 +32,7 @@ Sample services on the public gateway: `reviewer-llm-chat` (real LLM, 0.022 USDC
 ## Repository layout
 
 ```text
-backend/                 NestJS API, background worker (recovery, reconciliation, payouts), scripts
+backend/                 NestJS gateway API, background worker (recovery, reconciliation, payouts), scripts
 frontend/                Next.js web app: Service Explorer, guides, Provider Portal
 packages/provider-kit/   @zennomi/steai-provider-kit — verify gateway request signatures
 packages/wallet-bridge/  steai-wallet-bridge — local MCP server, Testnet wallet, spending limits

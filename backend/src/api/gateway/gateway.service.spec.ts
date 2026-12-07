@@ -13,7 +13,7 @@ import {
   ServiceEntity,
   ServiceStatus,
 } from '@/api/provider/entities/service.entity';
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import type { AllConfigType } from '@/config/config.type';
 import {
   asset,

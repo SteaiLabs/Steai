@@ -1,6 +1,6 @@
 import { ServiceRequestEntity } from '@/api/provider/entities/service-request.entity';
 import { OffsetPaginatedDto } from '@/common/dto/offset-pagination/paginated.dto';
-import { paginate } from '@/utils/offset-pagination';
+import { paginate } from '@/utils/paginate';
 import { atomicToDecimal } from '@/utils/stellar-amount';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';

@@ -6,7 +6,7 @@ import { AppError } from "@/lib/app-error";
 import { clearAuthSessionAfterLogout } from "@/lib/auth-store";
 import { disconnectWallet } from "@/lib/stellar-wallet";
 
-import { logout } from "@/features/auth/api/logout.api";
+import { logout } from "@/features/auth/api/auth.api";
 
 const clearLocalAuth = async (): Promise<void> => {
   await disconnectWallet();

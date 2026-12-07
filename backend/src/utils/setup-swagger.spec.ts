@@ -1,57 +1,45 @@
-import { INestApplication } from '@nestjs/common';
+import { type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SwaggerModule } from '@nestjs/swagger';
-import { Test, TestingModule } from '@nestjs/testing';
+import { type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import setupSwagger from './setup-swagger';
 
 describe('setupSwagger', () => {
-  let app: INestApplication;
-  let configService: ConfigService;
+  const getOrThrow = jest.fn((key: string) =>
+    key === 'app.name' ? 'STEAI API (test)' : undefined,
+  );
+  const app = {
+    get: jest.fn((token: unknown) =>
+      token === ConfigService ? { getOrThrow } : undefined,
+    ),
+  } as unknown as INestApplication;
+  const document = { openapi: '3.0.0' } as OpenAPIObject;
 
-  beforeEach(async () => {
-    const moduleRef: TestingModule = await Test.createTestingModule({
-      providers: [
-        {
-          provide: ConfigService,
-          useValue: {
-            getOrThrow: jest.fn((key: string) => {
-              if (key === 'app.name') return 'TestApp';
-              if (key === 'app.url') return 'http://localhost:3000';
-            }),
-          },
-        },
-      ],
-    }).compile();
+  let createDocument: jest.SpyInstance;
+  let setup: jest.SpyInstance;
 
-    app = moduleRef.createNestApplication();
-    configService = moduleRef.get<ConfigService>(ConfigService);
-    jest.spyOn(app, 'get').mockImplementation((service) => {
-      if (service === ConfigService) return configService;
-    });
+  beforeEach(() => {
+    createDocument = jest
+      .spyOn(SwaggerModule, 'createDocument')
+      .mockReturnValue(document);
+    setup = jest.spyOn(SwaggerModule, 'setup').mockImplementation();
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
+  afterEach(() => jest.restoreAllMocks());
 
-  it('should call ConfigService with correct parameters', () => {
+  it('titles the document with the configured app name', () => {
     setupSwagger(app);
-    expect(configService.getOrThrow).toHaveBeenCalledWith('app.name', {
-      infer: true,
-    });
+
+    expect(getOrThrow).toHaveBeenCalledWith('app.name', { infer: true });
+    const [, config] = createDocument.mock.calls[0];
+    expect(config.info.title).toBe('STEAI API (test)');
+    expect(config.components.securitySchemes).toHaveProperty('bearer');
   });
 
-  it('should call SwaggerModule.createDocument with correct parameters', () => {
-    const createDocumentSpy = jest.spyOn(SwaggerModule, 'createDocument');
+  it('serves the UI under /docs', () => {
     setupSwagger(app);
-    expect(createDocumentSpy).toHaveBeenCalled();
-  });
 
-  it('should call SwaggerModule.setup with correct parameters', () => {
-    const setupSpy = jest.spyOn(SwaggerModule, 'setup');
-    setupSwagger(app);
-    expect(setupSpy).toHaveBeenCalledWith('docs', app, expect.any(Object), {
-      customSiteTitle: 'TestApp',
+    expect(setup).toHaveBeenCalledWith('docs', app, document, {
+      customSiteTitle: 'STEAI API (test)',
     });
   });
 });

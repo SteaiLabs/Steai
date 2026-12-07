@@ -1,5 +1,5 @@
 import { UserEntity } from '@/api/account/entities/user.entity';
-import { Uuid } from '@/common/types/common.type';
+import { Uuid } from '@/common/types';
 import { AbstractEntity } from '@/infra/database/entities/abstract.entity';
 import {
   Column,

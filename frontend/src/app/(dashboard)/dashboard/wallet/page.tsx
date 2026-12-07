@@ -3,10 +3,8 @@ import type { Metadata } from "next";
 
 import { WalletStatusCard } from "@/features/wallet";
 
-export const metadata: Metadata = {
-  title: "Wallet"
-};
+export const metadata: Metadata = { title: "Wallet" };
 
-export default function DashboardWalletPage(): ReactElement {
+export default function WalletPage(): ReactElement {
   return <WalletStatusCard />;
 }

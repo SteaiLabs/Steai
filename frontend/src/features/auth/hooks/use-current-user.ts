@@ -9,7 +9,7 @@ import { routes } from "@/config/routes";
 
 import { useAuthStore } from "@/lib/auth-store";
 
-import { getCurrentUser } from "@/features/auth/api/get-current-user.api";
+import { getCurrentUser } from "@/features/auth/api/auth.api";
 import { authKeys } from "@/features/auth/api/query-keys";
 
 export const useCurrentUser = () => {

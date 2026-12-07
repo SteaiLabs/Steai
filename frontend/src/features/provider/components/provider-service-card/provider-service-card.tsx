@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { routes } from "@/config/routes";
 
 import { toAppError } from "@/lib/app-error";
-import { formatAddress } from "@/lib/format-address";
+import { formatAddress } from "@/lib/format";
 
 import { ExplorerLink, StarGlyph } from "@/components/shared";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/ui";

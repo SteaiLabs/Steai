@@ -6,9 +6,8 @@ import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button, CardContent } from "@/ui";
-import { useAddUsdcTrustline } from "@/features/wallet/hooks/use-add-usdc-trustline";
-import { useFundAccount } from "@/features/wallet/hooks/use-fund-account";
 import { useSignAndSubmit } from "@/features/wallet/hooks/use-sign-and-submit";
+import { useAddUsdcTrustline, useFundAccount } from "@/features/wallet/hooks/use-stellar-account";
 import type {
   StellarAccountStatus,
   StellarNetworkResponse

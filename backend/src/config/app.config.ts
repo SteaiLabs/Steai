@@ -1,4 +1,5 @@
 import { Environment, LogService } from '@/constants/app.constant';
+import validateConfig from '@/utils/validate-config';
 import { registerAs } from '@nestjs/config';
 import {
   IsBoolean,
@@ -12,9 +13,9 @@ import {
   Min,
 } from 'class-validator';
 import process from 'node:process';
-import validateConfig from '../utils/validate-config';
 import { AppConfig } from './app-config.type';
 
+/** Shape and bounds of the APP_* and RATE_LIMIT_* variables. */
 class EnvironmentVariablesValidator {
   @IsEnum(Environment)
   @IsOptional()
@@ -81,15 +82,26 @@ class EnvironmentVariablesValidator {
   RATE_LIMIT_STRICT_MAX: number;
 }
 
+/** First set variable among `names`, parsed as a base-10 integer, else `fallback`. */
+function readInt(names: string[], fallback: number): number {
+  const raw = names.map((name) => process.env[name]).find(Boolean);
+  return raw ? parseInt(raw, 10) : fallback;
+}
+
+function getCorsOrigin(): AppConfig['corsOrigin'] {
+  const corsOrigin = process.env.APP_CORS_ORIGIN;
+  if (corsOrigin === 'true') return true;
+  if (corsOrigin === '*') return '*';
+  if (!corsOrigin || corsOrigin === 'false') return false;
+
+  return corsOrigin.split(',').map((origin) => origin.trim());
+}
+
 export default registerAs<AppConfig>('app', () => {
   console.info(`Register AppConfig from environment variables`);
   validateConfig(process.env, EnvironmentVariablesValidator);
 
-  const port = process.env.APP_PORT
-    ? parseInt(process.env.APP_PORT, 10)
-    : process.env.PORT
-      ? parseInt(process.env.PORT, 10)
-      : 3000;
+  const port = readInt(['APP_PORT', 'PORT'], 3000);
 
   return {
     nodeEnv: process.env.NODE_ENV || Environment.DEVELOPMENT,
@@ -101,26 +113,9 @@ export default registerAs<AppConfig>('app', () => {
     logLevel: process.env.APP_LOG_LEVEL || 'warn',
     logService: process.env.APP_LOG_SERVICE || LogService.CONSOLE,
     corsOrigin: getCorsOrigin(),
-    rateLimitTtl: process.env.RATE_LIMIT_TTL
-      ? parseInt(process.env.RATE_LIMIT_TTL, 10)
-      : 60_000,
-    rateLimitMax: process.env.RATE_LIMIT_MAX
-      ? parseInt(process.env.RATE_LIMIT_MAX, 10)
-      : 100,
-    rateLimitStrictTtl: process.env.RATE_LIMIT_STRICT_TTL
-      ? parseInt(process.env.RATE_LIMIT_STRICT_TTL, 10)
-      : 60_000,
-    rateLimitStrictMax: process.env.RATE_LIMIT_STRICT_MAX
-      ? parseInt(process.env.RATE_LIMIT_STRICT_MAX, 10)
-      : 10,
+    rateLimitTtl: readInt(['RATE_LIMIT_TTL'], 60_000),
+    rateLimitMax: readInt(['RATE_LIMIT_MAX'], 100),
+    rateLimitStrictTtl: readInt(['RATE_LIMIT_STRICT_TTL'], 60_000),
+    rateLimitStrictMax: readInt(['RATE_LIMIT_STRICT_MAX'], 10),
   };
 });
-
-function getCorsOrigin() {
-  const corsOrigin = process.env.APP_CORS_ORIGIN;
-  if (corsOrigin === 'true') return true;
-  if (corsOrigin === '*') return '*';
-  if (!corsOrigin || corsOrigin === 'false') return false;
-
-  return corsOrigin.split(',').map((origin) => origin.trim());
-}

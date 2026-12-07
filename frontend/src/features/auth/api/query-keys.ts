@@ -1,4 +1,6 @@
+const root = ["auth"] as const;
+
 export const authKeys = {
-  all: ["auth"] as const,
-  currentUser: () => [...authKeys.all, "current-user"] as const
+  all: root,
+  currentUser: () => [...root, "current-user"] as const
 };

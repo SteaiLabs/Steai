@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { Asset } from '@stellar/stellar-sdk';
 
-import { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
+import { JwtPayloadType } from '@/api/auth/types/jwt.types';
 import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
 import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
 import { StellarService } from '@/infra/stellar/stellar.service';

@@ -1,3 +1,4 @@
+import { getOrder, Order } from '@/infra/database/decorators/order.decorator';
 import { plainToInstance } from 'class-transformer';
 import {
   BaseEntity,
@@ -6,8 +7,8 @@ import {
   DataSource,
   UpdateDateColumn,
 } from 'typeorm';
-import { getOrder, Order } from '../decorators/order.decorator';
 
+/** Audit columns shared by every table; they are ordered after the entity's own columns. */
 export abstract class AbstractEntity extends BaseEntity {
   @Order(9999)
   @CreateDateColumn({
@@ -47,11 +48,11 @@ export abstract class AbstractEntity extends BaseEntity {
     return plainToInstance(dtoClass, this);
   }
 
+  /** Sorts column metadata by @Order so audit columns come last in generated SQL. */
   static useDataSource(dataSource: DataSource) {
     BaseEntity.useDataSource.call(this, dataSource);
     const meta = dataSource.entityMetadatasMap.get(this);
     if (meta != null) {
-      // reorder columns here
       meta.columns = [...meta.columns].sort((x, y) => {
         const orderX = getOrder((x.target as any)?.prototype, x.propertyName);
         const orderY = getOrder((y.target as any)?.prototype, y.propertyName);

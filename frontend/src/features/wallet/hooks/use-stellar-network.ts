@@ -6,8 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { env } from "@/env";
 
-import { getStellarNetwork } from "@/features/wallet/api/get-network.api";
 import { walletKeys } from "@/features/wallet/api/query-keys";
+import { getStellarNetwork } from "@/features/wallet/api/stellar.api";
 
 export const useStellarNetwork = () => {
   const query = useQuery({

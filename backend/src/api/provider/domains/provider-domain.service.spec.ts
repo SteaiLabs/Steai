@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import type { AllConfigType } from '@/config/config.type';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import {

@@ -1,7 +1,7 @@
 import { SessionEntity } from '@/api/account/entities/session.entity';
 import { UserEntity } from '@/api/account/entities/user.entity';
-import { Uuid } from '@/common/types/common.type';
-import { UserRole } from '@/constants/role.constant';
+import { Uuid } from '@/common/types';
+import { UserRole } from '@/constants/user-role';
 import { StellarService } from '@/infra/stellar/stellar.service';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';

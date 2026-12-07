@@ -1,6 +1,5 @@
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { ApiAuth, ApiPublic } from '@/common/decorators/http.decorators';
-import { Throttle } from '@/common/decorators/throttle.decorator';
 import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
 import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
 import { StellarService } from '@/infra/stellar/stellar.service';
@@ -8,13 +7,14 @@ import { STELLAR_DECIMAL_PLACES } from '@/utils/stellar-amount';
 import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiParam, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { rpc } from '@stellar/stellar-sdk';
 import { Repository } from 'typeorm';
 
 import { UserEntity } from '@/api/account/entities/user.entity';
-import type { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
-import type { Uuid } from '@/common/types/common.type';
+import type { JwtPayloadType } from '@/api/auth/types/jwt.types';
+import type { Uuid } from '@/common/types';
 import type { AllConfigType } from '@/config/config.type';
 import { StellarAccountReqDto } from './dto/network-account.req.dto';
 import { StellarAccountResDto } from './dto/network-account.res.dto';

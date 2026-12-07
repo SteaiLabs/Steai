@@ -6,7 +6,7 @@ import {
   ServiceRequestEntity,
   ServiceRequestStatus as Status,
 } from '@/api/provider/entities/service-request.entity';
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import {
   contractId,
   paymentFixture,

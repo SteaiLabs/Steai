@@ -40,7 +40,7 @@ Features: `auth`, `dashboard`, `earnings`, `explorer`, `guides`, `home`, `provid
 ## Data and state
 
 - HTTP goes through the single axios instance in `src/lib/api.ts`; never call `fetch`/`axios` from components.
-- One function per endpoint in `features/<name>/api/<verb>-<entity>.api.ts`; parse responses with Zod and return typed data. Normalise failures with `toAppError` (`src/lib/app-error.ts`) — never swallow errors or show raw stack traces.
+- Group endpoint functions by backend resource in `features/<name>/api/<resource>.api.ts` (e.g. `wallet/api/stellar.api.ts` for `/v1/stellar`, `provider/api/provider-services.api.ts`); one exported function per endpoint, Zod-parsed, with an explicit return type. Hooks follow the same grouping (`hooks/use-<resource>.ts`). Normalise failures with `toAppError` (`src/lib/app-error.ts`) — never swallow errors or show raw stack traces.
 - Query keys come from each feature's `api/query-keys.ts` factory (`as const`, hierarchical). Wrap every `useQuery`/`useMutation` in a hook under `features/<name>/hooks`; pass the `AbortSignal` through; invalidate the affected keys on mutation success.
 - Zustand holds client state only (auth session in `src/lib/auth-store.ts`). Read it through selectors, keep side effects and server data out of stores, and never touch `window`/`localStorage` at module init.
 - Forms: react-hook-form + `zodResolver`, schemas in `features/<name>/schemas`, full `defaultValues`, `useWatch` instead of root `watch()`, disable submit while `isSubmitting`, map API errors with `setError`.

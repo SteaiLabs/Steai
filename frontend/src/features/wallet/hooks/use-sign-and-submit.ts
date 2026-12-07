@@ -8,7 +8,7 @@ import { signTransaction } from "@/lib/stellar-wallet";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import { walletKeys } from "@/features/wallet/api/query-keys";
-import { submitTransaction } from "@/features/wallet/api/submit-transaction.api";
+import { submitTransaction } from "@/features/wallet/api/stellar.api";
 import {
   SignAndSubmitInputSchema,
   type SignAndSubmitInput

@@ -1,6 +1,6 @@
-import type { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
+import type { JwtPayloadType } from '@/api/auth/types/jwt.types';
 import { IS_PUBLIC, ROLES_KEY } from '@/constants/app.constant';
-import { UserRole } from '@/constants/role.constant';
+import { UserRole } from '@/constants/user-role';
 import {
   ForbiddenException,
   Injectable,

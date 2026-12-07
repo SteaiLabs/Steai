@@ -1,7 +1,13 @@
 import { z } from "zod";
 
-import { UserRole } from "@/lib/user-role";
+/** Mirrors the backend `UserRole` int enum. */
+const UserRole = {
+  USER: 0,
+  ADMIN: 1,
+  MOD: 2
+} as const;
 
+/** `GET /v1/users/me`. */
 export const UserSchema = z.object({
   id: z.string().min(1),
   username: z.string().min(1).nullable().optional(),

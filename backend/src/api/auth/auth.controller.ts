@@ -1,9 +1,9 @@
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { ApiAuth, ApiPublic } from '@/common/decorators/http.decorators';
-import { Throttle } from '@/common/decorators/throttle.decorator';
 import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LoginResDto } from './dto/login.res.dto';
 import { RefreshReqDto } from './dto/refresh.req.dto';
@@ -11,7 +11,7 @@ import { RefreshResDto } from './dto/refresh.res.dto';
 import { StellarChallengeReqDto } from './dto/stellar-challenge.req.dto';
 import { StellarChallengeResDto } from './dto/stellar-challenge.res.dto';
 import { StellarLoginReqDto } from './dto/stellar-login.req.dto';
-import { JwtPayloadType } from './types/jwt-payload.type';
+import { JwtPayloadType } from './types/jwt.types';
 
 @ApiTags('auth')
 @Controller({

@@ -1,11 +1,11 @@
 import { Controller, Get, Header, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
-import type { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
+import type { JwtPayloadType } from '@/api/auth/types/jwt.types';
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { ApiAuth } from '@/common/decorators/http.decorators';
 import type { OffsetPaginatedDto } from '@/common/dto/offset-pagination/paginated.dto';
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import { EarningsPageReqDto } from './dto/earnings-page.req.dto';
 import { EarningsPayoutResDto } from './dto/earnings-payout.res.dto';
 import { EarningsRequestResDto } from './dto/earnings-request.res.dto';

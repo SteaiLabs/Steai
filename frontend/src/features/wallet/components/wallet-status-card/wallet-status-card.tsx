@@ -7,7 +7,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/ui";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import { WalletAccountSummary } from "@/features/wallet/components/wallet-account-summary/wallet-account-summary";
 import { WalletStatusActions } from "@/features/wallet/components/wallet-status-actions/wallet-status-actions";
-import { useAccountStatus } from "@/features/wallet/hooks/use-account-status";
+import { useAccountStatus } from "@/features/wallet/hooks/use-stellar-account";
 import { useStellarNetwork } from "@/features/wallet/hooks/use-stellar-network";
 
 const getErrorMessage = (error: unknown): string =>

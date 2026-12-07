@@ -1,5 +1,5 @@
-import { Uuid } from '@/common/types/common.type';
-import { UserRole } from '@/constants/role.constant';
+import { Uuid } from '@/common/types';
+import { UserRole } from '@/constants/user-role';
 import { AbstractEntity } from '@/infra/database/entities/abstract.entity';
 import {
   Column,

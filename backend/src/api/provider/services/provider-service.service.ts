@@ -1,7 +1,7 @@
 import { PageOptionsDto } from '@/common/dto/offset-pagination/page-options.dto';
 import { OffsetPaginatedDto } from '@/common/dto/offset-pagination/paginated.dto';
-import { Uuid } from '@/common/types/common.type';
-import { paginate } from '@/utils/offset-pagination';
+import { Uuid } from '@/common/types';
+import { paginate } from '@/utils/paginate';
 import {
   assertSafeProviderUrl,
   normalizeProviderHost,

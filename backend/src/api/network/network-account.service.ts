@@ -4,10 +4,9 @@ import { Keypair, xdr } from '@stellar/stellar-sdk';
 import type { Cache } from 'cache-manager';
 
 import { ValidationException } from '@/common/exceptions/validation.exception';
-import { CacheKey } from '@/constants/cache.constant';
 import { ErrorCode } from '@/constants/error-code.constant';
 import { StellarService } from '@/infra/stellar/stellar.service';
-import { createCacheKey } from '@/utils/cache.util';
+import { CacheKey, createCacheKey } from '@/utils/cache-key';
 import { atomicToDecimal } from '@/utils/stellar-amount';
 
 const ACCOUNT_STATUS_CACHE_TTL = 5_000;

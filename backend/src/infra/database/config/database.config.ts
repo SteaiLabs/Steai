@@ -12,6 +12,7 @@ import {
 } from 'class-validator';
 import { DatabaseConfig } from './database-config.type';
 
+/** DATABASE_* variables; host, name and credentials are required. */
 class EnvironmentVariablesValidator {
   @ValidateIf((envValues) => envValues.DATABASE_URL)
   @IsString()
@@ -77,28 +78,29 @@ class EnvironmentVariablesValidator {
   DATABASE_CERT: string;
 }
 
+const readInt = (raw: string | undefined, fallback: number): number =>
+  raw ? parseInt(raw, 10) : fallback;
+
 export default registerAs<DatabaseConfig>('database', () => {
   console.info(`Register DatabaseConfig from environment variables`);
   validateConfig(process.env, EnvironmentVariablesValidator);
 
+  const env = process.env;
+
   return {
-    type: process.env.DATABASE_TYPE,
-    host: process.env.DATABASE_HOST,
-    port: process.env.DATABASE_PORT
-      ? parseInt(process.env.DATABASE_PORT, 10)
-      : 5432,
-    password: process.env.DATABASE_PASSWORD,
-    name: process.env.DATABASE_NAME,
-    username: process.env.DATABASE_USERNAME,
-    logging: process.env.DATABASE_LOGGING === 'true',
-    synchronize: process.env.DATABASE_SYNCHRONIZE === 'true',
-    maxConnections: process.env.DATABASE_MAX_CONNECTIONS
-      ? parseInt(process.env.DATABASE_MAX_CONNECTIONS, 10)
-      : 100,
-    sslEnabled: process.env.DATABASE_SSL_ENABLED === 'true',
-    rejectUnauthorized: process.env.DATABASE_REJECT_UNAUTHORIZED === 'true',
-    ca: process.env.DATABASE_CA,
-    key: process.env.DATABASE_KEY,
-    cert: process.env.DATABASE_CERT,
+    type: env.DATABASE_TYPE,
+    host: env.DATABASE_HOST,
+    port: readInt(env.DATABASE_PORT, 5432),
+    name: env.DATABASE_NAME,
+    username: env.DATABASE_USERNAME,
+    password: env.DATABASE_PASSWORD,
+    logging: env.DATABASE_LOGGING === 'true',
+    synchronize: env.DATABASE_SYNCHRONIZE === 'true',
+    maxConnections: readInt(env.DATABASE_MAX_CONNECTIONS, 100),
+    sslEnabled: env.DATABASE_SSL_ENABLED === 'true',
+    rejectUnauthorized: env.DATABASE_REJECT_UNAUTHORIZED === 'true',
+    ca: env.DATABASE_CA,
+    key: env.DATABASE_KEY,
+    cert: env.DATABASE_CERT,
   };
 });

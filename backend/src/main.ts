@@ -14,13 +14,13 @@ import { NestFactory, Reflector } from '@nestjs/core';
 import compression from 'compression';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
-import { ApiAppModule } from './api-app.module';
+import { ApiRootModule } from './api-root.module';
 import { AuthService } from './api/auth/auth.service';
 import { type AllConfigType } from './config/config.type';
 import setupSwagger from './utils/setup-swagger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(ApiAppModule, {
+  const app = await NestFactory.create(ApiRootModule, {
     bufferLogs: true,
   });
 

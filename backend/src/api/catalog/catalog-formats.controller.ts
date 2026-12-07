@@ -1,5 +1,5 @@
+import { Public } from '@/common/decorators/access.decorators';
 import { ApiPublic } from '@/common/decorators/http.decorators';
-import { Public } from '@/common/decorators/public.decorator';
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CatalogService } from './catalog.service';

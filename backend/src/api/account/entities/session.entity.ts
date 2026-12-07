@@ -1,4 +1,4 @@
-import { Uuid } from '@/common/types/common.type';
+import { Uuid } from '@/common/types';
 import { AbstractEntity } from '@/infra/database/entities/abstract.entity';
 import {
   Column,

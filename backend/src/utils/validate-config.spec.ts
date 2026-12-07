@@ -1,8 +1,9 @@
-import validateConfig from '@/utils/validate-config';
-import { IsNumber, IsString } from 'class-validator';
 import 'reflect-metadata';
 
-class EnvVariables {
+import validateConfig from '@/utils/validate-config';
+import { IsNumber, IsString } from 'class-validator';
+
+class DatabaseEnv {
   @IsString()
   DATABASE_HOST: string;
 
@@ -11,41 +12,26 @@ class EnvVariables {
 }
 
 describe('validateConfig', () => {
-  beforeAll(() => {
-    jest.spyOn(console, 'error').mockImplementation();
+  beforeAll(() => jest.spyOn(console, 'error').mockImplementation());
+  afterAll(() => jest.restoreAllMocks());
+
+  it('returns the typed values when every constraint passes', () => {
+    expect(
+      validateConfig(
+        { DATABASE_HOST: 'localhost', DATABASE_PORT: 5432 },
+        DatabaseEnv,
+      ),
+    ).toEqual({ DATABASE_HOST: 'localhost', DATABASE_PORT: 5432 });
   });
 
-  it('should return validated config for valid input', () => {
-    const config = {
-      DATABASE_HOST: 'localhost',
-      DATABASE_PORT: 5432,
-    };
-
-    const result = validateConfig(config, EnvVariables);
-
-    expect(result).toEqual({
-      DATABASE_HOST: 'localhost',
-      DATABASE_PORT: 5432,
-    });
-  });
-
-  it('should throw an error for missing properties', () => {
-    const config = {
-      DATABASE_HOST: 'localhost',
-    };
-
-    expect(() => validateConfig(config, EnvVariables)).toThrow(
-      /Error in DATABASE_PORT:/,
-    );
-  });
-
-  it('should throw an error for incorrect types', () => {
-    const config = {
-      DATABASE_HOST: 'localhost',
-      DATABASE_PORT: 'not-a-number',
-    };
-
-    expect(() => validateConfig(config, EnvVariables)).toThrow(
+  it.each([
+    ['is missing', { DATABASE_HOST: 'localhost' }],
+    [
+      'has the wrong type',
+      { DATABASE_HOST: 'localhost', DATABASE_PORT: 'not-a-number' },
+    ],
+  ])('names the variable that %s', (_case, env) => {
+    expect(() => validateConfig(env, DatabaseEnv)).toThrow(
       /Error in DATABASE_PORT:/,
     );
   });

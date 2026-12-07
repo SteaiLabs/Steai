@@ -1,4 +1,4 @@
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import { NotFoundException } from '@nestjs/common';
 import { ServiceEntity } from '../entities/service.entity';
 import { ProviderServiceService } from './provider-service.service';

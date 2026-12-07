@@ -1,4 +1,4 @@
-import { Constructor } from '@/common/types/types';
+import { Constructor } from '@/common/types';
 import { applyDecorators } from '@nestjs/common';
 import {
   ApiProperty,
@@ -27,8 +27,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { ToBoolean, ToLowerCase, ToUpperCase } from './transform.decorators';
-import { IsNullable } from './validators/is-nullable.decorator';
-import { IsStellarAddress } from './validators/is-stellar-address.decorator';
+import { IsNullable, IsStellarAddress } from './validators';
 
 interface IFieldOptions {
   each?: boolean;

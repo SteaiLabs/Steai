@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import { AbstractEntity } from '@/infra/database/entities/abstract.entity';
 
 @Entity('reconciliation_run')

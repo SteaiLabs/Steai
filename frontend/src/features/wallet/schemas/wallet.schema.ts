@@ -1,74 +1,63 @@
 import { z } from "zod";
 
-export const StellarAddressSchema = z.string().min(1);
+const nonEmpty = z.string().min(1);
 
-const StellarNetworkSchema = z.enum(["TESTNET", "PUBLIC"]);
+export const StellarAddressSchema = nonEmpty;
 
-const StellarUsdcNetworkSchema = z.object({
-  code: z.string().min(1),
-  issuer: z.string().min(1),
-  contractId: z.string().min(1),
-  decimals: z.number().int().positive()
+/** Circle Testnet USDC as both a classic asset (code + issuer) and its SAC contract. */
+const UsdcAssetSchema = z.object({
+  code: nonEmpty,
+  issuer: nonEmpty,
+  contractId: nonEmpty
 });
 
+/** An unsigned XDR envelope plus the passphrase the wallet must sign it for. */
+const UnsignedTransactionSchema = z.object({
+  transaction: nonEmpty,
+  networkPassphrase: nonEmpty
+});
+
+// GET /v1/stellar/network
 export const StellarNetworkResponseSchema = z.object({
-  network: StellarNetworkSchema,
-  networkPassphrase: z.string().min(1),
+  network: z.enum(["TESTNET", "PUBLIC"]),
+  networkPassphrase: nonEmpty,
   explorerUrl: z.url(),
-  usdc: StellarUsdcNetworkSchema,
+  usdc: UsdcAssetSchema.extend({ decimals: z.number().int().positive() }),
   friendbotEnabled: z.boolean()
 });
 
-const StellarXlmStatusSchema = z.object({
-  balance: z.string().min(1),
-  minimumBalance: z.string().min(1)
-});
-
-const StellarUsdcStatusSchema = z.object({
-  code: z.string().min(1),
-  issuer: z.string().min(1),
-  contractId: z.string().min(1),
-  hasTrustline: z.boolean(),
-  authorized: z.boolean(),
-  balance: z.string().min(1)
-});
-
+// GET /v1/stellar/accounts/:address
 export const StellarAccountStatusSchema = z.object({
-  address: z.string().min(1),
+  address: nonEmpty,
   exists: z.boolean(),
-  xlm: StellarXlmStatusSchema.nullable(),
-  usdc: StellarUsdcStatusSchema,
+  xlm: z.object({ balance: nonEmpty, minimumBalance: nonEmpty }).nullable(),
+  usdc: UsdcAssetSchema.extend({
+    hasTrustline: z.boolean(),
+    authorized: z.boolean(),
+    balance: nonEmpty
+  }),
   canReceiveUsdc: z.boolean(),
   explorerUrl: z.url()
 });
 
-export const StellarTrustlineResponseSchema = z.object({
-  transaction: z.string().min(1),
-  networkPassphrase: z.string().min(1)
-});
+// POST /v1/stellar/accounts/me/usdc-trustline
+export const StellarTrustlineResponseSchema = UnsignedTransactionSchema;
 
+// POST /v1/stellar/accounts/me/fund (Friendbot payload is passed through)
 export const StellarFundAccountResponseSchema = z
-  .object({
-    status: z.string().min(1),
-    txHash: z.string().min(1)
-  })
+  .object({ status: nonEmpty, txHash: nonEmpty })
   .passthrough();
 
-export const StellarTransactionRequestSchema = z.object({
-  transaction: z.string().min(1)
-});
-
+// POST /v1/stellar/transactions
+export const StellarTransactionRequestSchema = z.object({ transaction: nonEmpty });
 export const StellarTransactionResponseSchema = z.object({
-  hash: z.string().min(1),
+  hash: nonEmpty,
   status: z.enum(["SUCCESS", "FAILED", "PENDING"]),
   ledger: z.number().int().optional(),
   explorerUrl: z.url()
 });
 
-export const SignAndSubmitInputSchema = z.object({
-  transaction: z.string().min(1),
-  networkPassphrase: z.string().min(1)
-});
+export const SignAndSubmitInputSchema = UnsignedTransactionSchema;
 
 export type StellarNetworkResponse = z.infer<typeof StellarNetworkResponseSchema>;
 export type StellarAccountStatus = z.infer<typeof StellarAccountStatusSchema>;

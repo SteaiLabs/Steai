@@ -1,7 +1,4 @@
-const config = {
-  plugins: {
-    "@tailwindcss/postcss": {}
-  }
-};
+/** Tailwind CSS v4 runs as a single PostCSS plugin. */
+const postcssConfig = { plugins: { "@tailwindcss/postcss": {} } };
 
-export default config;
+export default postcssConfig;

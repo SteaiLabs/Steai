@@ -2,7 +2,7 @@
 
 ## Layout
 
-- `backend/`: NestJS API and background worker (`@steai/backend`)
+- `backend/`: NestJS gateway API and background worker (`@steai/backend`)
 - `frontend/`: Next.js web app (Provider Portal, Service Explorer) (`@steai/frontend`)
 - `packages/provider-kit/` (`@zennomi/steai-provider-kit`): gateway request signing/verification helpers, consumed by the backend through `dist/`; published to npm manually (see `docs/publishing.md`)
 - `packages/wallet-bridge/` (`steai-wallet-bridge`): local stdio MCP server, testnet wallet, durable spending policy and x402 client; published to npm manually (see `docs/publishing.md`)

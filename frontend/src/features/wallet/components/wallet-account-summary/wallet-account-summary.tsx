@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 
 import { CircleCheck, ExternalLink, RefreshCw, WalletCards } from "lucide-react";
 
-import { formatAddress } from "@/lib/format-address";
+import { formatAddress } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { ExplorerLink, StarGlyph } from "@/components/shared";

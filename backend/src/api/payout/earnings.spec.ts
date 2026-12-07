@@ -5,13 +5,13 @@ import { DataSource, type SelectQueryBuilder } from 'typeorm';
 
 import { SessionEntity } from '@/api/account/entities/session.entity';
 import { UserEntity } from '@/api/account/entities/user.entity';
-import type { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
+import type { JwtPayloadType } from '@/api/auth/types/jwt.types';
 import {
   ServiceRequestEntity,
   ServiceRequestStatus,
 } from '@/api/provider/entities/service-request.entity';
 import { ServiceEntity } from '@/api/provider/entities/service.entity';
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import type { AllConfigType } from '@/config/config.type';
 import { Order } from '@/constants/app.constant';
 import { EarningsPageReqDto } from './dto/earnings-page.req.dto';

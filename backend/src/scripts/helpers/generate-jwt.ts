@@ -3,51 +3,41 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 
 import { AuthService } from '@/api/auth/auth.service';
-import { Uuid } from '@/common/types/common.type';
+import { Uuid } from '@/common/types';
 
-import { AppModule } from '../../app.module';
+import { ApiRootModule } from '../../api-root.module';
 import { closeScriptApp, getScriptLogLevel } from '../script-utils';
 
-async function bootstrap() {
-  // Get user UUID from command line arguments
-  const userUuid = process.argv[2];
+const USAGE = 'Usage: pnpm --filter @steai/backend jwt:generate <user-id>';
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  if (!userUuid) {
-    console.error('Error: User UUID is required');
-    console.error('Usage: pnpm jwt:generate <user-uuid>');
+/** Prints an access token for an existing user. Local debugging only. */
+async function main(): Promise<void> {
+  const [userId] = process.argv.slice(2);
+
+  if (!userId || !UUID_PATTERN.test(userId)) {
+    console.error(userId ? `Not a UUID: ${userId}` : 'Missing user id.');
+    console.error(USAGE);
     process.exitCode = 1;
     return;
   }
 
-  // Validate UUID format (basic check)
-  const uuidRegex =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (!uuidRegex.test(userUuid)) {
-    console.error('Error: Invalid UUID format');
-    process.exitCode = 1;
-    return;
-  }
-
-  // Bootstrap NestJS application
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create(ApiRootModule, {
     logger: getScriptLogLevel(),
   });
 
   try {
-    // Get required services
-    const authService = app.get<AuthService>(AuthService);
-
-    // Login as user
-    const { accessToken } = await authService.getUserJwt(userUuid as Uuid);
-
-    // Output access token
+    const { accessToken } = await app
+      .get(AuthService)
+      .getUserJwt(userId as Uuid);
     console.log(accessToken);
   } catch (error) {
-    console.error('Error generating access token:', error);
+    console.error('Could not issue an access token:', error);
     process.exitCode = 1;
   } finally {
     await closeScriptApp(app);
   }
 }
 
-void bootstrap();
+void main();

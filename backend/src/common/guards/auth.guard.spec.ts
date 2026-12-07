@@ -1,222 +1,99 @@
 import { AuthService } from '@/api/auth/auth.service';
+import { IS_AUTH_OPTIONAL, IS_PUBLIC } from '@/constants/app.constant';
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Test, TestingModule } from '@nestjs/testing';
 import { AuthGuard } from './auth.guard';
 
+type Marks = Partial<Record<typeof IS_PUBLIC | typeof IS_AUTH_OPTIONAL, true>>;
+
 describe('AuthGuard', () => {
+  const payload = { id: 'user-1', role: 0, sessionId: 'session-1' };
+  const authService = { verifyAccessToken: jest.fn() };
+  let marks: Marks;
   let guard: AuthGuard;
-  let reflector: Partial<Record<keyof Reflector, jest.Mock>>;
-  let authService: Partial<Record<keyof AuthService, jest.Mock>>;
-  let context: Partial<Record<keyof ExecutionContext, jest.Mock>>;
-  let module: TestingModule;
 
-  beforeAll(async () => {
-    authService = {
-      verifyAccessToken: jest.fn(),
+  const reflector = {
+    getAllAndOverride: jest.fn((key: keyof Marks) => marks[key]),
+  } as unknown as Reflector;
+
+  const run = (authorization?: string) => {
+    const request: { headers: Record<string, string>; user?: unknown } = {
+      headers: authorization ? { authorization } : {},
     };
+    const context = {
+      getHandler: () => undefined,
+      getClass: () => undefined,
+      switchToHttp: () => ({ getRequest: () => request }),
+    } as unknown as ExecutionContext;
+    return { request, result: guard.canActivate(context) };
+  };
 
-    reflector = {
-      getAllAndOverride: jest.fn(),
-    };
-
-    context = {
-      getHandler: jest.fn(),
-      getClass: jest.fn(),
-      switchToHttp: jest.fn().mockReturnValue({
-        getRequest: jest.fn(),
-      }),
-    };
-
-    module = await Test.createTestingModule({
-      providers: [
-        AuthGuard,
-        {
-          provide: AuthService,
-          useValue: authService,
-        },
-        {
-          provide: Reflector,
-          useValue: reflector,
-        },
-      ],
-    }).compile();
-    guard = module.get<AuthGuard>(AuthGuard);
-  });
-
-  afterEach(async () => {
+  beforeEach(() => {
     jest.clearAllMocks();
-    module.close();
+    marks = {};
+    authService.verifyAccessToken.mockResolvedValue(payload);
+    guard = new AuthGuard(reflector, authService as unknown as AuthService);
   });
 
-  it('should be defined', () => {
-    expect(guard).toBeDefined();
+  it('lets @Public() routes through without looking at the token', async () => {
+    marks[IS_PUBLIC] = true;
+
+    await expect(run('Bearer whatever').result).resolves.toBe(true);
+    expect(authService.verifyAccessToken).not.toHaveBeenCalled();
   });
 
-  describe('canActivate', () => {
-    it('should return true if the route is public', async () => {
-      const isPublic = true;
-      reflector.getAllAndOverride.mockReturnValue(isPublic);
+  it('rejects a protected route without a Bearer token', async () => {
+    await expect(run().result).rejects.toThrow(UnauthorizedException);
+    await expect(run('Basic abc').result).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
 
-      const result = await guard.canActivate(context as ExecutionContext);
+  it('verifies the token and exposes the payload as request.user', async () => {
+    const { request, result } = run('Bearer good-token');
 
-      expect(result).toBe(true);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith('isPublic', [
-        context.getHandler(),
-        context.getClass(),
-      ]);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledTimes(1);
-      expect(context.switchToHttp().getRequest).not.toHaveBeenCalled();
-      expect(authService.verifyAccessToken).not.toHaveBeenCalled();
+    await expect(result).resolves.toBe(true);
+    expect(authService.verifyAccessToken).toHaveBeenCalledWith('good-token');
+    expect(request.user).toEqual(payload);
+  });
+
+  it('propagates verification failures', async () => {
+    authService.verifyAccessToken.mockRejectedValue(
+      new UnauthorizedException(),
+    );
+
+    await expect(run('Bearer expired').result).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
+
+  describe('@AuthOptional()', () => {
+    beforeEach(() => {
+      marks[IS_AUTH_OPTIONAL] = true;
     });
 
-    it('should return true if the route is auth optional and no token is provided', async () => {
-      const isPublic = false;
-      reflector.getAllAndOverride.mockReturnValueOnce(isPublic);
+    it('allows anonymous requests', async () => {
+      const { request, result } = run();
 
-      const isAuthOptional = true;
-      reflector.getAllAndOverride.mockReturnValueOnce(isAuthOptional);
-
-      context.switchToHttp().getRequest.mockReturnValue({
-        headers: {},
-      });
-
-      const result = await guard.canActivate(context as ExecutionContext);
-
-      expect(result).toBe(true);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith('isPublic', [
-        context.getHandler(),
-        context.getClass(),
-      ]);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith(
-        'isAuthOptional',
-        [context.getHandler(), context.getClass()],
-      );
-      expect(reflector.getAllAndOverride).toHaveBeenCalledTimes(2);
-      expect(context.switchToHttp().getRequest).toHaveBeenCalledTimes(1);
-      expect(authService.verifyAccessToken).not.toHaveBeenCalled();
+      await expect(result).resolves.toBe(true);
+      expect(request.user).toBeUndefined();
     });
 
-    it('should verify the token and return true if the route is auth optional and the token is valid', async () => {
-      const isPublic = false;
-      reflector.getAllAndOverride.mockReturnValueOnce(isPublic);
+    it('still verifies a token when one is sent', async () => {
+      const { request, result } = run('Bearer good-token');
 
-      const isAuthOptional = true;
-      reflector.getAllAndOverride.mockReturnValueOnce(isAuthOptional);
-
-      context.switchToHttp().getRequest.mockReturnValue({
-        headers: {
-          authorization: 'Bearer accessToken',
-        },
-      });
-
-      authService.verifyAccessToken.mockReturnValueOnce({ id: 'x' });
-
-      const result = await guard.canActivate(context as ExecutionContext);
-
-      expect(result).toBe(true);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith('isPublic', [
-        context.getHandler(),
-        context.getClass(),
-      ]);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith(
-        'isAuthOptional',
-        [context.getHandler(), context.getClass()],
-      );
-      expect(reflector.getAllAndOverride).toHaveBeenCalledTimes(2);
-      expect(context.switchToHttp().getRequest).toHaveBeenCalledTimes(1);
-      expect(authService.verifyAccessToken).toHaveBeenCalledTimes(1);
+      await expect(result).resolves.toBe(true);
+      expect(request.user).toEqual(payload);
     });
 
-    it('should throw an UnauthorizedException if the route is not public and no token is provided', async () => {
-      const isPublic = false;
-      reflector.getAllAndOverride.mockReturnValueOnce(isPublic);
-
-      const isAuthOptional = false;
-      reflector.getAllAndOverride.mockReturnValueOnce(isAuthOptional);
-
-      context.switchToHttp().getRequest.mockReturnValue({
-        headers: {},
-      });
-
-      await expect(
-        guard.canActivate(context as ExecutionContext),
-      ).rejects.toThrow(UnauthorizedException);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith('isPublic', [
-        context.getHandler(),
-        context.getClass(),
-      ]);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith(
-        'isAuthOptional',
-        [context.getHandler(), context.getClass()],
+    it('rejects an invalid token instead of treating it as anonymous', async () => {
+      authService.verifyAccessToken.mockRejectedValue(
+        new UnauthorizedException(),
       );
-      expect(reflector.getAllAndOverride).toHaveBeenCalledTimes(2);
-      expect(context.switchToHttp().getRequest).toHaveBeenCalledTimes(1);
-      expect(authService.verifyAccessToken).not.toHaveBeenCalled();
-    });
 
-    it('should throw an UnauthorizedException if the token is invalid', async () => {
-      const isPublic = false;
-      reflector.getAllAndOverride.mockReturnValueOnce(isPublic);
-
-      const isAuthOptional = false;
-      reflector.getAllAndOverride.mockReturnValueOnce(isAuthOptional);
-
-      context.switchToHttp().getRequest.mockReturnValue({
-        headers: {
-          authorization: 'Bearer accessToken',
-        },
-      });
-
-      authService.verifyAccessToken.mockImplementationOnce(() => {
-        throw new UnauthorizedException();
-      });
-
-      await expect(
-        guard.canActivate(context as ExecutionContext),
-      ).rejects.toThrow(UnauthorizedException);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith('isPublic', [
-        context.getHandler(),
-        context.getClass(),
-      ]);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith(
-        'isAuthOptional',
-        [context.getHandler(), context.getClass()],
+      await expect(run('Bearer bad').result).rejects.toThrow(
+        UnauthorizedException,
       );
-      expect(reflector.getAllAndOverride).toHaveBeenCalledTimes(2);
-      expect(context.switchToHttp().getRequest).toHaveBeenCalledTimes(1);
-      expect(authService.verifyAccessToken).toHaveBeenCalledTimes(1);
-    });
-
-    it('should verify the token and return true if the route is not public and the token is valid', async () => {
-      const isPublic = false;
-      reflector.getAllAndOverride.mockReturnValueOnce(isPublic);
-
-      const isAuthOptional = false;
-      reflector.getAllAndOverride.mockReturnValueOnce(isAuthOptional);
-
-      context.switchToHttp().getRequest.mockReturnValue({
-        headers: {
-          authorization: 'Bearer accessToken',
-        },
-      });
-
-      authService.verifyAccessToken.mockReturnValueOnce({ id: 'x' });
-
-      const result = await guard.canActivate(context as ExecutionContext);
-
-      expect(result).toBe(true);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith('isPublic', [
-        context.getHandler(),
-        context.getClass(),
-      ]);
-      expect(reflector.getAllAndOverride).toHaveBeenCalledWith(
-        'isAuthOptional',
-        [context.getHandler(), context.getClass()],
-      );
-      expect(reflector.getAllAndOverride).toHaveBeenCalledTimes(2);
-      expect(context.switchToHttp().getRequest).toHaveBeenCalledTimes(1);
-      expect(authService.verifyAccessToken).toHaveBeenCalledTimes(1);
     });
   });
 });

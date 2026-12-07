@@ -1,4 +1,4 @@
-import { IsMs } from '@/common/decorators/validators/is-ms.decorator';
+import { IsMs } from '@/common/decorators/validators';
 import validateConfig from '@/utils/validate-config';
 import { registerAs } from '@nestjs/config';
 import { IsInt, IsNotEmpty, IsString, Min } from 'class-validator';

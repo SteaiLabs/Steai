@@ -1,13 +1,11 @@
 import { SessionEntity } from '@/api/account/entities/session.entity';
 import { UserEntity } from '@/api/account/entities/user.entity';
-import { Uuid } from '@/common/types/common.type';
-import { Branded } from '@/common/types/types';
+import { Branded, Uuid } from '@/common/types';
 import type { AllConfigType } from '@/config/config.type';
 import { SYSTEM_USER_ID } from '@/constants/app.constant';
-import { CacheKey } from '@/constants/cache.constant';
-import { UserRole } from '@/constants/role.constant';
+import { UserRole } from '@/constants/user-role';
 import { StellarService } from '@/infra/stellar/stellar.service';
-import { createCacheKey } from '@/utils/cache.util';
+import { CacheKey, createCacheKey } from '@/utils/cache-key';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -29,8 +27,7 @@ import { RefreshResDto } from './dto/refresh.res.dto';
 import { StellarChallengeReqDto } from './dto/stellar-challenge.req.dto';
 import { StellarChallengeResDto } from './dto/stellar-challenge.res.dto';
 import { StellarLoginReqDto } from './dto/stellar-login.req.dto';
-import { JwtPayloadType } from './types/jwt-payload.type';
-import { JwtRefreshPayloadType } from './types/jwt-refresh-payload.type';
+import { JwtPayloadType, JwtRefreshPayloadType } from './types/jwt.types';
 
 const STELLAR_SIGN_IN_FAILED =
   'Stellar wallet sign-in failed. Please try again.';

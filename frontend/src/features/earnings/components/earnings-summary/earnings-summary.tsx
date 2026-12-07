@@ -2,7 +2,7 @@
 
 import type { ReactElement } from "react";
 
-import { formatDuration } from "@/lib/format-duration";
+import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { InfoTip, StarGlyph } from "@/components/shared";

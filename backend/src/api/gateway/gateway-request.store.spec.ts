@@ -4,7 +4,7 @@ import {
   ServiceRequestEntity,
   ServiceRequestStatus as Status,
 } from '@/api/provider/entities/service-request.entity';
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import { GatewayRequestStore } from './gateway-request.store';
 
 function query(row: ServiceRequestEntity | null = null, count = 0) {

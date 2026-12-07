@@ -7,7 +7,7 @@ import {
   stroopsToDecimal,
 } from '@/utils/stellar-amount';
 
-describe('stellar amount utilities', () => {
+describe('stellar-amount', () => {
   describe('atomicToDecimal', () => {
     it.each([
       ['0', '0.0000000'],

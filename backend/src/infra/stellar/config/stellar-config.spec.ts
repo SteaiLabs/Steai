@@ -1,55 +1,50 @@
 import stellarConfig from './stellar.config';
 
-const usdcIssuer = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
-const usdcContractId =
+// Circle Testnet USDC.
+const USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
+const USDC_CONTRACT_ID =
   'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA';
 
-describe('StellarConfig', () => {
-  const originalEnv = { ...process.env };
+const TESTNET_ENV = {
+  STELLAR_NETWORK: 'TESTNET',
+  STELLAR_NETWORK_PASSPHRASE: 'Test SDF Network ; September 2015',
+  STELLAR_RPC_URL: 'https://soroban-testnet.stellar.org',
+  STELLAR_FRIENDBOT_URL: 'https://friendbot.stellar.org',
+  STELLAR_EXPLORER_URL: 'https://stellar.expert/explorer/testnet/',
+  STELLAR_USDC_CODE: 'USDC',
+  STELLAR_USDC_ISSUER: USDC_ISSUER,
+  STELLAR_USDC_CONTRACT_ID: USDC_CONTRACT_ID,
+};
 
-  beforeEach(() => {
-    process.env = {
-      ...originalEnv,
-      STELLAR_NETWORK: 'TESTNET',
-      STELLAR_NETWORK_PASSPHRASE: 'Test SDF Network ; September 2015',
-      STELLAR_RPC_URL: 'https://soroban-testnet.stellar.org',
-      STELLAR_FRIENDBOT_URL: 'https://friendbot.stellar.org',
-      STELLAR_EXPLORER_URL: 'https://stellar.expert/explorer/testnet/',
-      STELLAR_USDC_CODE: 'USDC',
-      STELLAR_USDC_ISSUER: usdcIssuer,
-      STELLAR_USDC_CONTRACT_ID: usdcContractId,
-    };
-  });
-
-  afterEach(() => {
-    process.env = { ...originalEnv };
-  });
+describe('stellar config', () => {
+  const originalEnv = process.env;
 
   beforeAll(() => {
     jest.spyOn(console, 'error').mockImplementation();
     jest.spyOn(console, 'info').mockImplementation();
   });
-
+  beforeEach(() => {
+    process.env = { ...originalEnv, ...TESTNET_ENV };
+  });
   afterAll(() => {
+    process.env = originalEnv;
     jest.restoreAllMocks();
   });
 
-  it('should load Stellar network and USDC settings', async () => {
-    const config = await stellarConfig();
-
-    expect(config).toEqual({
+  it('reads Testnet endpoints and USDC, dropping the explorer trailing slash', async () => {
+    expect(await stellarConfig()).toEqual({
       network: 'TESTNET',
       networkPassphrase: 'Test SDF Network ; September 2015',
       rpcUrl: 'https://soroban-testnet.stellar.org',
       friendbotUrl: 'https://friendbot.stellar.org',
       explorerUrl: 'https://stellar.expert/explorer/testnet',
       usdcCode: 'USDC',
-      usdcIssuer,
-      usdcContractId,
+      usdcIssuer: USDC_ISSUER,
+      usdcContractId: USDC_CONTRACT_ID,
     });
   });
 
-  it('should allow friendbot and contract ID to be disabled', async () => {
+  it('treats empty Friendbot URL and contract id as unset', async () => {
     process.env.STELLAR_FRIENDBOT_URL = '';
     process.env.STELLAR_USDC_CONTRACT_ID = '';
 
@@ -66,15 +61,13 @@ describe('StellarConfig', () => {
     'STELLAR_EXPLORER_URL',
     'STELLAR_USDC_CODE',
     'STELLAR_USDC_ISSUER',
-  ])('should reject missing %s', async (key) => {
+  ])('fails when %s is missing', async (key) => {
     delete process.env[key];
-
-    await expect(async () => await stellarConfig()).rejects.toThrow(Error);
+    await expect(async () => stellarConfig()).rejects.toThrow();
   });
 
-  it('should reject an unsupported network', async () => {
+  it('fails for networks other than TESTNET and PUBLIC', async () => {
     process.env.STELLAR_NETWORK = 'FUTURENET';
-
-    await expect(async () => await stellarConfig()).rejects.toThrow(Error);
+    await expect(async () => stellarConfig()).rejects.toThrow();
   });
 });

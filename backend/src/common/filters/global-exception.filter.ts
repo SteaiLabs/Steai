@@ -1,8 +1,7 @@
-import { ErrorDetailDto } from '@/common/dto/error-detail.dto';
-import { ErrorDto } from '@/common/dto/error.dto';
+import { ErrorDetailDto, ErrorDto } from '@/common/dto/error.dto';
 import { ValidationException } from '@/common/exceptions/validation.exception';
 import { AllConfigType } from '@/config/config.type';
-import { constraintErrors } from '@/constants/constraint-errors';
+import { UNIQUE_CONSTRAINT_MESSAGES } from '@/constants/db-constraints';
 import { ErrorCode } from '@/constants/error-code.constant';
 import {
   type ArgumentsHost,
@@ -138,7 +137,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       ? {
           status: HttpStatus.CONFLICT,
           message: r.constraint
-            ? constraintErrors[r.constraint] || 'Unique constraint violation'
+            ? UNIQUE_CONSTRAINT_MESSAGES[r.constraint] ||
+              'Unique constraint violation'
             : 'Unique constraint violation',
         }
       : {

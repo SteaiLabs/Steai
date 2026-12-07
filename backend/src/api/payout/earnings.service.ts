@@ -6,10 +6,10 @@ import { Repository } from 'typeorm';
 
 import { ServiceRequestEntity } from '@/api/provider/entities/service-request.entity';
 import { OffsetPaginatedDto } from '@/common/dto/offset-pagination/paginated.dto';
-import type { Uuid } from '@/common/types/common.type';
+import type { Uuid } from '@/common/types';
 import type { AllConfigType } from '@/config/config.type';
 import { Order } from '@/constants/app.constant';
-import { paginate } from '@/utils/offset-pagination';
+import { paginate } from '@/utils/paginate';
 import { atomicToDecimal } from '@/utils/stellar-amount';
 import type { EarningsPageReqDto } from './dto/earnings-page.req.dto';
 import { EarningsPayoutResDto } from './dto/earnings-payout.res.dto';

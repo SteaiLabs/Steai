@@ -1,12 +1,9 @@
 import { ErrorCode } from '@/constants/error-code.constant';
 import { BadRequestException } from '@nestjs/common';
 
-/**
- * ValidationException used to throw validation errors with a custom error code and message.
- * ErrorCode default is V000 (Common Validation)
- */
+/** 400 with a machine-readable `errorCode` (defaults to V000, generic validation). */
 export class ValidationException extends BadRequestException {
-  constructor(error: ErrorCode = ErrorCode.V000, message?: string) {
-    super({ errorCode: error, message });
+  constructor(errorCode: ErrorCode = ErrorCode.V000, message?: string) {
+    super({ errorCode, message });
   }
 }

@@ -1,9 +1,9 @@
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
-import { BackgroundAppModule } from './background-app.module';
+import { WorkerRootModule } from './worker-root.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(BackgroundAppModule, {
+  const app = await NestFactory.create(WorkerRootModule, {
     bufferLogs: true,
   });
   app.useLogger(app.get(Logger));

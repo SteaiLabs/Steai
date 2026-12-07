@@ -1,11 +1,18 @@
-import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { Request } from 'express';
+import type { JwtPayloadType } from '@/api/auth/types/jwt.types';
+import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
+import type { Request } from 'express';
 
+/**
+ * Injects the JWT payload that AuthGuard stored on the request, or one of its
+ * fields: `@CurrentUser('id') userId: string`.
+ */
 export const CurrentUser = createParamDecorator(
-  (data: string, ctx: ExecutionContext) => {
-    const request = ctx.switchToHttp().getRequest<Request>();
-    const user = request['user']; // request['user'] is set in the AuthGuard
+  (field: keyof JwtPayloadType | undefined, ctx: ExecutionContext) => {
+    const request = ctx
+      .switchToHttp()
+      .getRequest<Request & { user?: JwtPayloadType }>();
+    const user = request.user;
 
-    return data ? user?.[data] : user;
+    return field ? user?.[field] : user;
   },
 );

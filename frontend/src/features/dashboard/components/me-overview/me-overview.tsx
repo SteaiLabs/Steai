@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import { formatAddress } from "@/lib/format-address";
+import { formatAddress } from "@/lib/format";
 
 import { PageHeader, StarGlyph } from "@/components/shared";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui";

@@ -15,11 +15,10 @@ import {
 import type { Cache } from 'cache-manager';
 
 import { ValidationException } from '@/common/exceptions/validation.exception';
-import { CacheKey } from '@/constants/cache.constant';
 import { ErrorCode } from '@/constants/error-code.constant';
 import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
 import { StellarService } from '@/infra/stellar/stellar.service';
-import { createCacheKey } from '@/utils/cache.util';
+import { CacheKey, createCacheKey } from '@/utils/cache-key';
 import { NetworkAccountService } from './network-account.service';
 
 const TRUSTLINE_TRANSACTION_TIMEOUT = 300;

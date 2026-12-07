@@ -11,7 +11,7 @@ import {
   useProviderDomains,
   useProviderServices
 } from "@/features/provider/hooks/use-provider-services";
-import { useAccountStatus } from "@/features/wallet/hooks/use-account-status";
+import { useAccountStatus } from "@/features/wallet/hooks/use-stellar-account";
 
 export function ProviderReadinessCard() {
   const user = useCurrentUser();

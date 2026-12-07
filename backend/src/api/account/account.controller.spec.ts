@@ -1,4 +1,4 @@
-import { Uuid } from '@/common/types/common.type';
+import { Uuid } from '@/common/types';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AccountController } from './account.controller';
 import { AccountService } from './account.service';

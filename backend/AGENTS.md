@@ -18,8 +18,8 @@ pnpm --filter @steai/backend build
 ## Layout
 
 ```text
-src/main.ts, api-app.module.ts        HTTP entry
-src/background.ts, background/        worker entry: payment recovery, reconciliation, payout jobs
+src/main.ts, api-root.module.ts       HTTP entry
+src/background.ts, worker-root.module.ts, background/   worker entry: payment recovery, reconciliation, payout jobs
 src/api/<feature>/                    controller + service + dto/ + entities/ per feature
                                       (auth, account, catalog, gateway, health, network, payout, provider)
 src/common/                           decorators, guards, filters, exceptions, DTOs, shared types

@@ -16,7 +16,7 @@ import {
   ApiSecurity,
 } from '@nestjs/swagger';
 import { STATUS_CODES } from 'http';
-import { Public } from './public.decorator';
+import { Public } from './access.decorators';
 import { ApiPaginatedResponse } from './swagger.decorators';
 
 type ApiResponseType = number;

@@ -9,8 +9,8 @@ import { routes } from "@/config/routes";
 import { setAuthSession } from "@/lib/auth-store";
 import { connectWallet, signTransaction } from "@/lib/stellar-wallet";
 
+import { getStellarChallenge, stellarSignIn } from "@/features/auth/api/auth.api";
 import { authKeys } from "@/features/auth/api/query-keys";
-import { getStellarChallenge, stellarSignIn } from "@/features/auth/api/stellar-auth.api";
 
 export const useWalletSignIn = () => {
   const router = useRouter();

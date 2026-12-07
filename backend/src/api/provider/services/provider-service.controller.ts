@@ -1,9 +1,9 @@
-import type { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
+import type { JwtPayloadType } from '@/api/auth/types/jwt.types';
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { ApiAuth } from '@/common/decorators/http.decorators';
 import { PageOptionsDto } from '@/common/dto/offset-pagination/page-options.dto';
 import { OffsetPaginatedDto } from '@/common/dto/offset-pagination/paginated.dto';
-import { Uuid } from '@/common/types/common.type';
+import { Uuid } from '@/common/types';
 import {
   Body,
   Controller,

@@ -1,4 +1,4 @@
-import { Uuid } from '@/common/types/common.type';
+import { Uuid } from '@/common/types';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import assert from 'assert';

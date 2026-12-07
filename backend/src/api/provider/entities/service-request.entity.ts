@@ -1,7 +1,7 @@
 import { UserEntity } from '@/api/account/entities/user.entity';
 import { ReconciliationStatus } from '@/api/payout/entities/payout-batch.entity';
 import { PayoutEntity } from '@/api/payout/entities/payout.entity';
-import { Uuid } from '@/common/types/common.type';
+import { Uuid } from '@/common/types';
 import { AbstractEntity } from '@/infra/database/entities/abstract.entity';
 import {
   Column,

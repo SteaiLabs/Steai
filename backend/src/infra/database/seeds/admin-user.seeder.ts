@@ -1,7 +1,7 @@
 import { UserEntity } from '@/api/account/entities/user.entity';
-import { Uuid } from '@/common/types/common.type';
+import { Uuid } from '@/common/types';
 import { SYSTEM_USER_ID } from '@/constants/app.constant';
-import { UserRole } from '@/constants/role.constant';
+import { UserRole } from '@/constants/user-role';
 import { DataSource } from 'typeorm';
 import { Seeder } from 'typeorm-extension';
 
