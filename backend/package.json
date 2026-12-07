@@ -1,8 +1,8 @@
 {
   "name": "@steai/backend",
   "version": "0.0.1",
-  "description": "NestJS Boilerplate, Typescript, Postgres, TypeORM",
-  "author": "vndevteam",
+  "description": "STEAI gateway API and background worker",
+  "author": "Steai",
   "private": true,
   "license": "MIT",
   "scripts": {

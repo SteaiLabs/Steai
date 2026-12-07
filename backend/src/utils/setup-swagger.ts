@@ -9,7 +9,9 @@ function setupSwagger(app: INestApplication) {
 
   const config = new DocumentBuilder()
     .setTitle(appName)
-    .setDescription('A boilerplate project')
+    .setDescription(
+      'STEAI gateway API: service catalog, x402 paid requests, provider portal and payouts.',
+    )
     .setVersion('1.0')
     .addBearerAuth()
     .build();
