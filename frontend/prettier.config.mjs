@@ -1,11 +1,13 @@
-{
-  "singleQuote": false,
-  "trailingComma": "none",
-  "printWidth": 100,
-  "plugins": ["@ianvs/prettier-plugin-sort-imports", "prettier-plugin-tailwindcss"],
-  "tailwindFunctions": ["cn", "clsx", "cva"],
-  "tailwindStylesheet": "./src/styles/tailwind.css",
-  "importOrder": [
+/** @type {import("prettier").Config & import("@ianvs/prettier-plugin-sort-imports").PluginConfig} */
+const config = {
+  printWidth: 100,
+  singleQuote: false,
+  trailingComma: "none",
+  plugins: ["@ianvs/prettier-plugin-sort-imports", "prettier-plugin-tailwindcss"],
+  tailwindStylesheet: "./src/styles/tailwind.css",
+  tailwindFunctions: ["cn", "clsx", "cva"],
+  importOrderParserPlugins: ["typescript", "jsx"],
+  importOrder: [
     "^react$",
     "^next($|/)",
     "^@nextjs($|/)",
@@ -38,6 +40,7 @@
     "",
     "^@/tailwind($|/)",
     "^[./]"
-  ],
-  "importOrderParserPlugins": ["typescript", "jsx"]
-}
+  ]
+};
+
+export default config;

@@ -6,18 +6,14 @@
   "compilerOptions": {
     "builder": "swc",
     "typeCheck": false,
-    "deleteOutDir": true,
-    "assets": [
-      { "include": "**/*.json", "outDir": "dist" }
-    ]
+    "deleteOutDir": true
   },
   "projects": {
     "background": {
       "type": "application",
       "root": "src",
-      "entryFile": "background",
       "sourceRoot": "src",
-      "compilerOptions": {}
+      "entryFile": "background"
     }
   }
 }

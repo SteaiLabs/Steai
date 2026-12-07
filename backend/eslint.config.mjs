@@ -1,14 +1,18 @@
-import eslint from '@eslint/js';
-import prettierRecommended from 'eslint-plugin-prettier/recommended';
-import tsEslint from 'typescript-eslint';
+import js from '@eslint/js';
+import prettier from 'eslint-plugin-prettier/recommended';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
-export default tsEslint.config(
-  {
-    ignores: ['eslint.config.mjs', 'dist/**', 'node_modules/**'],
-  },
-  eslint.configs.recommended,
-  ...tsEslint.configs.recommended,
-  prettierRecommended,
+export default defineConfig([
+  globalIgnores([
+    'dist/**',
+    'coverage/**',
+    'eslint.config.mjs',
+    'prettier.config.mjs',
+  ]),
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  prettier,
   {
     languageOptions: {
       parserOptions: {
@@ -18,10 +22,9 @@ export default tsEslint.config(
       },
     },
     rules: {
-      '@typescript-eslint/interface-name-prefix': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/explicit-module-boundary-types': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': [
         'warn',
         {
@@ -32,4 +35,4 @@ export default tsEslint.config(
       ],
     },
   },
-);
+]);
