@@ -1,13 +1,4 @@
-node_modules
 .next
-build
 out
-dist
-pnpm-lock.yaml
-package-lock.json
-yarn.lock
-.rulesync
-.cursor
-.claude
-.agent
-.agents
+coverage
+next-env.d.ts

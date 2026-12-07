@@ -4,7 +4,7 @@ import tsEslint from 'typescript-eslint';
 
 export default tsEslint.config(
   {
-    ignores: ['eslint.config.mjs', 'dist/**', 'node_modules/**', '.pi/**'],
+    ignores: ['eslint.config.mjs', 'dist/**', 'node_modules/**'],
   },
   eslint.configs.recommended,
   ...tsEslint.configs.recommended,

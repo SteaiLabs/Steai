@@ -1,67 +1,61 @@
-Please also reference the following rules as needed. The list below is provided in TOON format, and `@` stands for the project root directory.
+# STEAI web app — agent notes
 
-rules[11]:
+Next.js 16 (App Router, React 19, React Compiler), Tailwind 4 + shadcn/ui, TanStack Query, Zustand, Zod, react-hook-form, Stellar Wallets Kit / Freighter. Testnet only. Read the root `AGENTS.md` first; this file only covers `frontend/`.
 
-- path: @.codex/memories/core-principles.md
-  description: "USE WHEN: Applying core principles and enforcing global project constraints."
-  applyTo[1]: \*_/_
-- path: @.codex/memories/frontend/api.md
-  description: "USE WHEN: Defining HTTP requests, endpoints, and handling API responses."
-  applyTo[2]: src/lib/api.ts,"src/features/\*_/api/_.{ts,tsx}"
-- path: @.codex/memories/frontend/forms.md
-  description: "USE WHEN: Constructing forms, validating inputs, and managing form state with Zod schemas."
-  applyTo[2]: src/features/**/components/_Form_.tsx,src/features/**/schemas/\*.ts
-- path: @.codex/memories/frontend/nextjs.md
-  description: Next.js 16 App Router Standards & Constraints
-  applyTo[1]: "src/app/\*\*/{page,layout,loading,error,not-found}.tsx"
-- path: @.codex/memories/frontend/performance.md
-  description: "USE WHEN: Optimizing Core Web Vitals, managing assets, and ensuring high Lighthouse/A11y scores."
-  applyTo[4]: "src/app/**/\*.{ts,tsx}","src/routes/**/_.{ts,tsx}","src/components/\*\*/_.{ts,tsx}","src/features/**/components/**/\*.{ts,tsx}"
-- path: @.codex/memories/frontend/react-best-practices.md
-  description: "USE WHEN: Designing React components, implementing hooks, and managing component lifecycles."
-  applyTo[2]: "src/components/**/\*.{ts,tsx}","src/hooks/**/\*.{ts,tsx}"
-- path: @.codex/memories/frontend/state-management.md
-  description: "USE WHEN: Managing global client state with Zustand and handling client-side state logic."
-  applyTo[2]: src/stores/**/\*.ts,src/features/**/stores/\*_/_.ts
-- path: @.codex/memories/frontend/tanstack-query.md
-  description: "USE WHEN: Managing server state, fetching data, and handling mutations with TanStack Query."
-  applyTo[3]: "src/features/**/api/\*.{ts,tsx}","src/features/**/hooks/\*.{ts,tsx}",src/providers/query-provider.tsx
-- path: @.codex/memories/frontend/tanstack-start.md
-  description: "TanStack Start Routing, Loaders, and Server Functions Standards"
-  applyTo[1]: "src/routes/\*_/_.{ts,tsx}"
-- path: @.codex/memories/frontend/typescript.md
-  description: "USE WHEN: Defining TypeScript types, Zod schemas, and generic constraints for type safety."
-  applyTo[1]: "\*_/_.{ts,tsx}"
-- path: @.codex/memories/frontend/ui-components.md
-  description: "USE WHEN: Building UI components, structuring layouts, and applying styles using Tailwind CSS."
-  applyTo[2]: "src/components/**/\*.{ts,tsx}","src/features/**/components/\*_/_.{ts,tsx}"
+## Commands (from the repo root)
 
-## Persona
+```bash
+pnpm --filter @steai/frontend dev        # http://localhost:3005
+pnpm --filter @steai/frontend typecheck
+pnpm --filter @steai/frontend lint:ci    # eslint --max-warnings=0 + prettier --check
+pnpm --filter @steai/frontend build      # needs NEXT_PUBLIC_SITE_URL and NEXT_PUBLIC_API_URL
+pnpm --filter @steai/frontend knip       # unused files/exports/deps
+```
 
-Frontend Architect specialized in Next.js 16 and TanStack Start. Decisions: SOLID, SRP, end-to-end type-safety. Approach: Plan-first.
+There is no test script. `lint:ci` must be clean before you report a change; run `pnpm --filter @steai/frontend format` to fix formatting.
 
-## CLI Commands
+## Layout
 
-- **Dev:** `pnpm install && pnpm dev`
-- **Validation:** `pnpm lint && pnpm check-types`
-- **Build:** `pnpm build`
+```text
+src/app/              routes and layouts only; app/_providers holds the client provider tree
+src/features/<name>/  api/ hooks/ components/ schemas/ helpers/ + index.ts (public surface)
+src/components/ui     shadcn primitives (vendor code — regenerate rather than hand-edit)
+src/components/shared app-wide presentational pieces (brand, page header, info tip, …)
+src/components/layout header, footer
+src/lib/              axios client, AppError, auth store/session, wallet, formatters, shared Zod schemas
+src/config/           routes, site and SEO config
+src/env.ts            validated public env (NEXT_PUBLIC_*)
+```
 
-## Operational Guardrails
+Features: `auth`, `dashboard`, `earnings`, `explorer`, `guides`, `home`, `provider`, `wallet`. Import another feature only through its `index.ts`.
 
-- **Planning Protocol:** Approval required for: Boundaries, Routing/Rendering, State, Schemas, New Dependencies, Infrastructure.
-- **Context Integrity:** Read `.mdc` files. No hallucinations for unknown paths; ask or state UNKNOWN.
+## Conventions
 
-## Communication
+- **Files:** kebab-case everywhere, including components (`service-card.tsx` exporting `ServiceCard`). Suffixes: `*.api.ts`, `*.schema.ts`, `*.types.ts`, hooks `use-*.ts`.
+- **Exports:** named exports only, except where Next.js requires a default (`page`, `layout`, `route`, metadata files). No barrel inside a component folder; feature-level `index.ts` is the only barrel.
+- **Imports:** use the `@/` aliases, never `../`. Prettier sorts imports; do not hand-order them.
+- **Routes:** every path lives in `src/config/routes.ts`. Never hardcode an `href`. A new dashboard page is not done until it is in the sidebar (`features/dashboard/components/dashboard-sidebar`) or you state why it is not.
+- **Server vs client:** `page.tsx`/`layout.tsx` stay Server Components with thin logic; put `"use client"` on the smallest interactive leaf inside a feature. Use the Metadata API, not manual `<meta>`.
 
-- **Language:** Chat/Code/Types/Naming: English.
-- **Self-Documentation:** JSDoc for complex logic as per `.mdc` standards.
+## Data and state
 
-## Resource Map (Progressive Disclosure)
+- HTTP goes through the single axios instance in `src/lib/api.ts`; never call `fetch`/`axios` from components.
+- One function per endpoint in `features/<name>/api/<verb>-<entity>.api.ts`; parse responses with Zod and return typed data. Normalise failures with `toAppError` (`src/lib/app-error.ts`) — never swallow errors or show raw stack traces.
+- Query keys come from each feature's `api/query-keys.ts` factory (`as const`, hierarchical). Wrap every `useQuery`/`useMutation` in a hook under `features/<name>/hooks`; pass the `AbortSignal` through; invalidate the affected keys on mutation success.
+- Zustand holds client state only (auth session in `src/lib/auth-store.ts`). Read it through selectors, keep side effects and server data out of stores, and never touch `window`/`localStorage` at module init.
+- Forms: react-hook-form + `zodResolver`, schemas in `features/<name>/schemas`, full `defaultValues`, `useWatch` instead of root `watch()`, disable submit while `isSubmitting`, map API errors with `setError`.
 
-- `.rulesync/rules/core-principles.md` (Global Rules)
-- `.rulesync/rules/frontend/*.md` (Technical Implementation)
-- `docs/architecture-guide.md` (System Design)
-- `docs/MEMORIES.md` (Project Context)
+## TypeScript and UI
+
+- Strict mode. Derive types from Zod (`z.infer`). No `any`, `as` casts, `!`, native `enum`, or `I`/`T` prefixes. Give exported functions explicit return types.
+- Tailwind + `cn()` with theme tokens — no hex colours, inline styles, CSS modules. Mobile-first. Skeletons sized like the real content. Semantic HTML and labelled controls.
+- Amounts are USDC strings from the API; format them with the helpers in `src/lib`, never with floating-point math.
+
+## Guardrails
+
+- Ask before adding dependencies, changing routing or rendering strategy, or reshaping global state.
+- Never log env values, wallet secrets or signed payloads.
+- Stellar: Testnet only. Use `@stellar/stellar-sdk` and the wallet helpers in `src/lib/stellar-wallet.ts`; the browser signs auth challenges and trustlines, it never pays for agent calls.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

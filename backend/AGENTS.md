@@ -1,67 +1,53 @@
-## Essentials
+# STEAI gateway API — agent notes
 
-- NestJS + TypeScript, modular monolith.
-- PostgreSQL with TypeORM; entities extend `AbstractEntity`.
-- Package manager: **pnpm** (avoid npm/yarn).
-- Path aliases: `@/api/*`, `@/common/*`, `@/config/*`, `@/database/*`, etc.
-- Status/type columns are **int** backed by numeric enums (e.g., `UserStatus = 1,2,3`).
-- Use **Context7 MCP** to retrieve up-to-date documentation and code examples for libraries when needed.
+NestJS 10 + TypeScript on Node 24, PostgreSQL via TypeORM, Redis (cache, throttling, BullMQ), `@stellar/stellar-sdk` and `@x402/*` for paid requests on Stellar Testnet. Read the root `AGENTS.md` first; this file only covers `backend/`.
 
-## Commands
+## Commands (from the repo root)
 
-- Install deps: `pnpm i` (run after adding packages to `package.json`).
-- Type-check/build: `pnpm build --type-check`.
-- Migrations: `pnpm migration:generate src/database/migrations/name-of-migration`; apply with `pnpm migration:up`; revert with `pnpm migration:down`. **Important**: Always use this command to generate migrations, do not generate migrations manually.
-- Seeding: `pnpm seed:create`, `pnpm seed:run`.
-- After changing code (e.g., .ts files), run `pnpm build --type-check` (typecheck) and `pnpm lint`.
+```bash
+pnpm --filter @steai/backend dev                 # API on APP_PORT (3004 locally)
+pnpm --filter @steai/backend start:bg:dev        # background worker
+pnpm --filter @steai/backend typecheck
+pnpm --filter @steai/backend lint:ci
+pnpm --filter @steai/backend test -- src/api/gateway/gateway.service.spec.ts
+pnpm --filter @steai/backend build
+```
 
-## Scripts
+`@zennomi/steai-provider-kit` is consumed from its `dist/`; build it first after changing `packages/provider-kit/src`.
 
-- Run scripts with `pnpm env-cmd ts-node src/scripts/<path>`.
-- Parse CLI args before creating the Nest app.
-- Use `NestFactory.create(SomeModule, { logger: getScriptLogLevel() })` for Nest-based scripts under `src/scripts/`.
-- Read script log levels from `APP_LOG_LEVEL` via `src/scripts/script-utils.ts`. Supported levels follow Nest order: `error`, `warn`, `log`, `debug`, `verbose`.
-- Do not call `app.init()` in scripts created with `NestFactory.create(...)`.
-- Single required argument: use positional args, for example `pnpm env-cmd ts-node src/scripts/helpers/generate-jwt.ts <uuid>`.
-- Multiple arguments or optional named arguments: use space-separated kebab-case flags, for example `--created-since <iso-date>`. Do not use `--flag=value`.
-- Do not call `process.exit()`. Set `process.exitCode` on failure paths and always close the app in `finally` with `await app.close()`.
+## Layout
 
-## Architecture & structure
+```text
+src/main.ts, api-app.module.ts        HTTP entry
+src/background.ts, background/        worker entry: payment recovery, reconciliation, payout jobs
+src/api/<feature>/                    controller + service + dto/ + entities/ per feature
+                                      (auth, account, catalog, gateway, health, network, payout, provider)
+src/common/                           decorators, guards, filters, exceptions, DTOs, shared types
+src/infra/database/                   TypeORM config, data source, AbstractEntity, migrations, seeds
+src/infra/redis/, infra/stellar/, infra/x402/   infrastructure clients and their typed config
+src/config/, constants/, utils/       app config, enums, pure helpers
+src/scripts/                          CLI scripts (payout, reconcile, testnet, sample provider)
+```
 
-- Feature modules live under `src/api/*` (controllers, services, DTOs, entities).
-- Shared/global pieces: `src/common`, `src/shared`, `src/constants`, `src/utils`.
-- Generated code belongs in `src/generated/` — do not edit manually.
-- Keep business logic in services; controllers stay thin; DTOs handle validation/transform (class-validator/transformer).
+Path aliases (`@/api/*`, `@/common/*`, `@/infra/*`, `@/config/*`, `@/constants/*`, `@/utils/*`, `@/background/*`) are declared in both `tsconfig.json` and `jest.config.ts`; keep them in sync.
 
-## Code style deviations to remember
+## Rules that are easy to miss
 
-- Import order: polyfills → node builtins → externals → internal alias → parent → sibling; alphabetize within groups; use `import type` for type-only imports.
-- Two-space indent, single quotes, semicolons (ESLint/Prettier enforced).
-- Prefer `type` for unions/intersections; `interface` for extends/implements.
-- Use path aliases instead of deep relative imports.
+- **Migrations:** generate them, never write them by hand: `pnpm --filter @steai/backend migration:generate src/infra/database/migrations/<name>`; apply with `migration:up`. Never rename or edit an applied migration — class names are stored in the `migrations` table.
+- **Public contract:** routes, Swagger tags and response shapes are consumed by the web app, the wallet bridge and the public OpenAPI catalog. Internal renames must not change them.
+- **Entities** extend `AbstractEntity`. Status/type columns are `int` columns backed by numeric enums — do not switch to string enums.
+- **Money:** USDC amounts are 7-decimal Stellar strings/bigints; use `src/utils/stellar-amount.ts`, never floats.
+- **Lists:** `GET` list endpoints use offset pagination — request DTO extends `PageOptionsDto`, service calls `paginate(...)` and returns `OffsetPaginatedDto<T>`.
+- **DTOs:** use the field decorators in `@/common/decorators/field.decorators` and the transform decorators (`@ToBoolean()`, `@ToNumber()`, `@ToArray()`, …) for query params. Validate every input in DTOs; authN/authZ belongs to guards, not controllers.
+- **Config:** typed `registerAs` configs validated at startup; read them through `ConfigService<AllConfigType>`. Never log secrets, signing keys or payment payloads.
+- Controllers stay thin; logic lives in services. Prefer `type` for unions, `interface` for `extends`/`implements`; `import type` for type-only imports; aliases instead of deep `../` paths. Prettier (single quotes, trailing commas) and organize-imports run through ESLint.
 
-## Repository etiquette
+## Scripts in `src/scripts/`
 
-- Work on feature branches; keep `main` clean.
-- Conventional Commits required (e.g., `feat(scope): subject`).
-- Avoid force pushes; keep commits scoped and reviewable.
+- Run through the package scripts (`payout:run`, `reconcile:run`, `testnet:*`, `x402:pay`, `provider:sample`) or `pnpm env-cmd ts-node src/scripts/<path>`.
+- Parse CLI args before creating the Nest app. One required argument is positional; anything else uses space-separated kebab-case flags (`--created-since <iso-date>`, not `--flag=value`).
+- Create the app with `NestFactory.create(SomeModule, { logger: getScriptLogLevel() })` (`src/scripts/script-utils.ts`, driven by `APP_LOG_LEVEL`). Do not call `app.init()` or `process.exit()`; set `process.exitCode` on failure and `await app.close()` in `finally`.
 
-## Environment & setup quirks
+## Ledger safety
 
-- Copy `.env` from `.env.example`; use `@nestjs/config` with typed configs.
-- Ensure Postgres is running before migrations/tests.
-- Run migrations after entity/schema changes; rerun seeds if data fixtures are needed.
-
-## Common gotchas
-
-- Use numeric enums for DB statuses (do not switch to strings).
-- Keep `src/generated/` untouched; regenerate instead of editing.
-- Validate all inputs on DTOs; rely on guards for authZ/authN, not controller logic.
-- Prefer pagination DTOs in `src/common/dto/`; avoid ad-hoc pagination shapes.
-- For `GET` list endpoints, default to **offset pagination** unless explicitly requested otherwise:
-  - Request DTO extends `PageOptionsDto` (`src/common/dto/offset-pagination/page-options.dto.ts`).
-  - Controller accepts `@Query() reqDto`, and returns `OffsetPaginatedDto<ResDto>`.
-  - Service uses `paginate(queryBuilder, reqDto, { skipCount: false, takeAll: false })` and returns `new OffsetPaginatedDto(data, pagination)`.
-  - Do not return raw arrays for list endpoints unless explicitly requested.
-- When defining DTO fields, use the shared decorators in `@/decorators/field.decorators` where possible.
-- When defining query parameter DTO fields (e.g., for booleans, enums, numbers, or arrays), remember to use the appropriate transform decorators from `src/decorators/transform.decorators.ts` (e.g., `@ToBoolean()`, `@ToNumber()`, `@ToArray()`, `@ToNumberArray()`, etc.).
+Payouts and settlement recovery run against a durable spend ledger. Never delete or reset ledger rows to unblock a test; recover from the original reservation. Testnet only.
