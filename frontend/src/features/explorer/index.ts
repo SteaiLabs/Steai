@@ -1,4 +1,4 @@
-export { AgentGuide } from "./components/agent-guide/AgentGuide";
-export { ExplorerPage } from "./components/explorer-page/ExplorerPage";
-export { ServiceDetail } from "./components/service-detail/ServiceDetail";
-export { ServiceDetailLoading } from "./components/service-detail/ServiceDetailLoading";
+export { AgentGuide } from "./components/agent-guide/agent-guide";
+export { ExplorerPage } from "./components/explorer-page/explorer-page";
+export { ServiceDetail } from "./components/service-detail/service-detail";
+export { ServiceDetailLoading } from "./components/service-detail/service-detail-loading";

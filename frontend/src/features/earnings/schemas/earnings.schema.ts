@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { OffsetPaginationSchema, orderValues } from "@/schemas/common.schema";
+import { OffsetPaginationSchema, orderValues } from "@/lib/schemas/common";
 
 const AmountSchema = z.string().regex(/^\d+\.\d{7}$/);
 const DateSchema = z.iso.datetime({ offset: true });

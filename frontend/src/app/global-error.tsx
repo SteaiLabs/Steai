@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { routes } from "@/config/routes";
 
-import { BrandMark } from "@/components/shared/brand/BrandMark";
+import { BrandMark } from "@/components/shared/brand/brand-mark";
 
 import "@/styles/tailwind.css";
 

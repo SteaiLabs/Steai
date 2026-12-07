@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { routes } from "@/config/routes";
 
-import { BrandMark } from "@/components/shared/brand/BrandMark";
+import { BrandMark } from "@/components/shared/brand/brand-mark";
 import { Button } from "@/ui";
 
 export default function NotFound() {

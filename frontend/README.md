@@ -23,13 +23,27 @@ The API must be running for sign-in and the portal. See the [operations runbook]
 
 ## Routes
 
+Paths are defined once in `src/config/routes.ts`.
+
+Public:
+
 - `/`: STEAI overview and portal entry.
+- `/services`, `/services/[slug]`: Service Explorer and service detail with agent setup.
+- `/docs/agents`, `/docs/providers`, `/docs/architecture`: guides.
 - `/sign-in`: Stellar wallet sign-in.
+
+Provider Portal (signed in):
+
 - `/dashboard/services`: domains, onboarding readiness, service list and publishing.
 - `/dashboard/services/new`: create a draft with JSON request/response formats.
 - `/dashboard/services/[id]`: edit an owned service; saving an Active service returns it to Draft.
+- `/dashboard/earnings`: revenue summary, paid requests and payout batches with Stellar Expert links.
 - `/dashboard/wallet`: testnet account status, Friendbot and USDC trustline.
 - `/dashboard/me`: current user profile.
+
+## Code layout
+
+`src/app` holds routes, layouts and the client provider tree (`app/_providers`). Each product area lives in `src/features/<name>` with `api/`, `hooks/`, `components/`, `schemas/` and an `index.ts` public surface. Shared pieces are in `src/components` (`ui` is shadcn), `src/lib` and `src/config`. File names are kebab-case. Conventions for contributors and agents are in [AGENTS.md](AGENTS.md).
 
 ## Checks
 
@@ -37,7 +51,7 @@ The API must be running for sign-in and the portal. See the [operations runbook]
 pnpm --filter @steai/frontend typecheck
 pnpm --filter @steai/frontend lint:ci
 pnpm --filter @steai/frontend build
-pnpm --filter @steai/frontend exec knip
+pnpm --filter @steai/frontend knip
 ```
 
 There is no frontend test runner configured. Use the runbook and browser smoke checklist for end-to-end checks.

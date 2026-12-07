@@ -1,1 +1,1 @@
-export { EarningsPage } from "@/features/earnings/components/earnings-page/EarningsPage";
+export { EarningsPage } from "@/features/earnings/components/earnings-page/earnings-page";

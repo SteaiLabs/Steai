@@ -2,7 +2,7 @@
 
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
-import { useAuthStore } from "@/stores/auth.store";
+import { useAuthStore } from "@/lib/auth-store";
 
 import {
   getEarningsPayouts,

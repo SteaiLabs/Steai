@@ -1,2 +1,2 @@
-export { Hero } from "./components/hero/Hero";
-export { HowItWorks } from "./components/how-it-works/HowItWorks";
+export { Hero } from "./components/hero/hero";
+export { HowItWorks } from "./components/how-it-works/how-it-works";

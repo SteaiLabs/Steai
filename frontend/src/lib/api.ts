@@ -4,8 +4,7 @@ import { env } from "@/env";
 
 import { toAppError } from "@/lib/app-error";
 import { getStoredAuthSession, isAccessTokenExpired, type AuthSession } from "@/lib/auth-session";
-
-import { clearAuthSession, setAuthSession, useAuthStore } from "@/stores/auth.store";
+import { clearAuthSession, setAuthSession, useAuthStore } from "@/lib/auth-store";
 
 import { RefreshTokenResponseSchema } from "@/features/auth/schemas/auth.schema";
 

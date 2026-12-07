@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { OffsetPaginationSchema } from "@/schemas/common.schema";
+import { OffsetPaginationSchema } from "@/lib/schemas/common";
 
 export const EXPLORER_PAGE_SIZE = 12;
 export const EXPLORER_MAX_PAGE = 1_000_000;

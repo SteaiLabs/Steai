@@ -3,9 +3,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { AppError } from "@/lib/app-error";
+import { clearAuthSessionAfterLogout } from "@/lib/auth-store";
 import { disconnectWallet } from "@/lib/stellar-wallet";
-
-import { clearAuthSessionAfterLogout } from "@/stores/auth.store";
 
 import { logout } from "@/features/auth/api/logout.api";
 

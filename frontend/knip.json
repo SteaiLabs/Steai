@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,template,default,route,loading,not-found,error,global-error}.{ts,tsx}",
+    "src/app/**/{sitemap,robots,icon,apple-icon,opengraph-image}.{ts,tsx}"
+  ],
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": ["src/components/ui/**"],
+  "ignoreDependencies": [
+    "@svgr/webpack",
+    "eslint-plugin-jsx-a11y",
+    "tailwindcss",
+    "tw-animate-css"
+  ],
+  "ignoreBinaries": ["open"],
+  "rules": {
+    "dependencies": "error",
+    "exports": "warn",
+    "files": "warn"
+  }
+}

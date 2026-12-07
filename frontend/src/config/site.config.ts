@@ -1,4 +1,4 @@
-import type { SiteConfig } from "@/types/site-config.types";
+import type { SiteConfig } from "@/config/site-config.types";
 import { env } from "@/env";
 
 export const siteConfig: SiteConfig = {

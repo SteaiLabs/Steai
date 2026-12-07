@@ -2,8 +2,7 @@ import { z } from "zod";
 
 import { get } from "@/lib/api";
 import { AppError, toAppError } from "@/lib/app-error";
-
-import { useAuthStore } from "@/stores/auth.store";
+import { useAuthStore } from "@/lib/auth-store";
 
 import {
   EarningsListInputSchema,

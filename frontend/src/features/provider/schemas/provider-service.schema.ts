@@ -1,7 +1,7 @@
 import { StrKey } from "@stellar/stellar-sdk";
 import { z } from "zod";
 
-import { OffsetPaginationSchema } from "@/schemas/common.schema";
+import { OffsetPaginationSchema } from "@/lib/schemas/common";
 
 export const ProviderServiceSchema = z.object({
   id: z.string().min(1),

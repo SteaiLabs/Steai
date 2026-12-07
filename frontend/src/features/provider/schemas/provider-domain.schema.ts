@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { OffsetPaginationSchema } from "@/schemas/common.schema";
+import { OffsetPaginationSchema } from "@/lib/schemas/common";
 
 export const ProviderDomainSchema = z.object({
   id: z.string().min(1),

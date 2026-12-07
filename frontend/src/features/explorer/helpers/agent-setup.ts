@@ -1,9 +1,9 @@
-export function quoteShell(value: string): string {
+function quoteShell(value: string): string {
   return `'${value.replaceAll("'", "'\"'\"'")}'`;
 }
 
 /** Version-pinned published wallet bridge; keep in sync with packages/wallet-bridge. */
-export const BRIDGE_PACKAGE = "steai-wallet-bridge@0.1.0";
+const BRIDGE_PACKAGE = "steai-wallet-bridge@0.1.0";
 
 /** `npx` invocation of a bridge CLI subcommand. */
 export function bridgeCli(args: string): string {

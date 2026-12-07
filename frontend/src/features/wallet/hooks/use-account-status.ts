@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { useAuthStore } from "@/stores/auth.store";
+import { useAuthStore } from "@/lib/auth-store";
 
 import { getAccountStatus } from "@/features/wallet/api/get-account-status.api";
 import { walletKeys } from "@/features/wallet/api/query-keys";

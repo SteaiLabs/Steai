@@ -7,8 +7,9 @@ import { seoConfig } from "@/config/seo.config";
 import { siteConfig } from "@/config/site.config";
 import { env } from "@/env";
 
+import { AppProviders } from "@/app/_providers/app-providers";
+
 import { Toaster } from "@/ui";
-import { Providers } from "@/providers";
 
 import "@/tailwind";
 
@@ -42,10 +43,10 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${geistMono.variable} flex min-h-screen w-full flex-col font-sans antialiased`}
       >
-        <Providers>
+        <AppProviders>
           {children}
           <Toaster richColors />
-        </Providers>
+        </AppProviders>
 
         {env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={env.NEXT_PUBLIC_GA_ID} />}
       </body>

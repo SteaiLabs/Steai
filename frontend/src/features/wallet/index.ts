@@ -1,5 +1,5 @@
 export * from "@/features/wallet/api/add-usdc-trustline.api";
-export * from "@/features/wallet/components/wallet-status-card";
+export * from "@/features/wallet/components/wallet-status-card/wallet-status-card";
 export * from "@/features/wallet/api/fund-account.api";
 export * from "@/features/wallet/api/get-account-status.api";
 export * from "@/features/wallet/api/get-network.api";
