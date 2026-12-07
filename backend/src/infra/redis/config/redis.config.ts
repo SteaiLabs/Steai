@@ -1,5 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
+import validateConfig from '@/utils/validate-config';
 import {
   IsBoolean,
   IsInt,
@@ -9,7 +10,6 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import validateConfig from '../../utils/validate-config';
 import { RedisConfig } from './redis-config.type';
 
 class EnvironmentVariablesValidator {

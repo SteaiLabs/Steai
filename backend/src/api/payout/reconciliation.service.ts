@@ -16,13 +16,13 @@ import { SYSTEM_USER_ID } from '@/constants/app.constant';
 import {
   decodeEnvelope,
   extractTransferAuth,
-} from '@/libs/stellar/payment-auth';
-import { StellarService } from '@/libs/stellar/stellar.service';
-import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
+} from '@/infra/stellar/payment-auth';
+import { StellarService } from '@/infra/stellar/stellar.service';
+import { UsdcLedgerService } from '@/infra/stellar/usdc-ledger.service';
 import type {
   TransactionProof,
   TransferProof,
-} from '@/libs/stellar/usdc-ledger.types';
+} from '@/infra/stellar/usdc-ledger.types';
 import {
   PayoutBatchEntity,
   PayoutBatchStatus,

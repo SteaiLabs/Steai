@@ -2,8 +2,11 @@ import {
   ServiceRequestEntity,
   ServiceRequestStatus,
 } from '@/api/provider/entities/service-request.entity';
-import { samePaymentAuth, type PaymentAuth } from '@/libs/stellar/payment-auth';
-import type { TransferAbsenceProof } from '@/libs/stellar/usdc-ledger.types';
+import {
+  samePaymentAuth,
+  type PaymentAuth,
+} from '@/infra/stellar/payment-auth';
+import type { TransferAbsenceProof } from '@/infra/stellar/usdc-ledger.types';
 
 export function paymentAuthFromRequest(
   row: ServiceRequestEntity,

@@ -3,7 +3,7 @@ import { Asset, Keypair } from '@stellar/stellar-sdk';
 import type { Cache } from 'cache-manager';
 
 import { CacheKey } from '@/constants/cache.constant';
-import { StellarService } from '@/libs/stellar/stellar.service';
+import { StellarService } from '@/infra/stellar/stellar.service';
 import { createCacheKey } from '@/utils/cache.util';
 import { StellarAccountService } from './stellar-account.service';
 const usdcIssuer = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';

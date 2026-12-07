@@ -1,9 +1,9 @@
-import { PageOptionsDto } from '@/common/dto/offset-pagination/page-options.dto';
-import { DEFAULT_PAGE_LIMIT, Order } from '@/constants/app.constant';
 import {
   EnumFieldOptional,
   NumberFieldOptional,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
+import { PageOptionsDto } from '@/common/dto/offset-pagination/page-options.dto';
+import { DEFAULT_PAGE_LIMIT, Order } from '@/constants/app.constant';
 
 export class EarningsPageReqDto extends PageOptionsDto {
   @NumberFieldOptional({

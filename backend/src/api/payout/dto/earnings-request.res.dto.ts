@@ -6,7 +6,7 @@ import {
   EnumField,
   StringField,
   UUIDField,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
 import { EarningsStatus } from '../earnings.state';
 import { ReconciliationStatus } from '../entities/payout-batch.entity';
 

@@ -21,11 +21,11 @@ import {
   payerKey,
   paymentFixture,
   treasuryKey,
-} from '@/libs/stellar/__fixtures__/payment';
-import { extractTransferAuth } from '@/libs/stellar/payment-auth';
-import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
-import { buildBazaarExtension } from '@/libs/x402/bazaar';
-import { X402Service } from '@/libs/x402/x402.service';
+} from '@/infra/stellar/__fixtures__/payment';
+import { extractTransferAuth } from '@/infra/stellar/payment-auth';
+import { UsdcLedgerService } from '@/infra/stellar/usdc-ledger.service';
+import { buildBazaarExtension } from '@/infra/x402/bazaar';
+import { X402Service } from '@/infra/x402/x402.service';
 import { isRetryableFailure } from './gateway-request.state';
 import type { RequestIdentity, Reservation } from './gateway-request.store';
 import { GatewayService, transactionHint } from './gateway.service';

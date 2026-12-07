@@ -2,7 +2,7 @@ import {
   StellarAddressField,
   StringField,
   StringFieldOptional,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsObject, IsOptional, IsUrl, Max, Min } from 'class-validator';

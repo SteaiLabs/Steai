@@ -15,7 +15,7 @@ import {
   decodeEnvelope,
   extractTransferAuth,
   type PaymentAuth,
-} from '@/libs/stellar/payment-auth';
+} from '@/infra/stellar/payment-auth';
 import { atomicToDecimal, decimalToAtomic } from '@/utils/stellar-amount';
 import { createSampleProviderServer } from '../dev/sample-provider';
 import {

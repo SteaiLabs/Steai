@@ -1,4 +1,4 @@
-import { StellarAddressField } from '@/decorators/field.decorators';
+import { StellarAddressField } from '@/common/decorators/field.decorators';
 
 export class StellarChallengeReqDto {
   @StellarAddressField()

@@ -20,7 +20,7 @@ import {
   ServiceStatus,
 } from '@/api/provider/entities/service.entity';
 import type { AllConfigType } from '@/config/config.type';
-import { X402Service } from '@/libs/x402/x402.service';
+import { X402Service } from '@/infra/x402/x402.service';
 import { ServiceCatalogResDto } from './dto/service-catalog.res.dto';
 
 @Injectable()

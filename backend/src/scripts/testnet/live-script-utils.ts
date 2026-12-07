@@ -7,9 +7,9 @@ import { ConfigService } from '@nestjs/config';
 import { Asset, Keypair, Networks, WebAuth, xdr } from '@stellar/stellar-sdk';
 
 import type { AllConfigType } from '@/config/config.type';
-import { StellarNetwork } from '@/libs/stellar/config/stellar-config.type';
-import { StellarService } from '@/libs/stellar/stellar.service';
-import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
+import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
+import { StellarService } from '@/infra/stellar/stellar.service';
+import { UsdcLedgerService } from '@/infra/stellar/usdc-ledger.service';
 
 /** Only deliberately authored messages may cross the CLI logging boundary. */
 export class ScriptError extends Error {}

@@ -22,7 +22,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "typeorm": "env-cmd typeorm-ts-node-commonjs -d src/database/data-source.ts",
+    "typeorm": "env-cmd typeorm-ts-node-commonjs -d src/infra/database/data-source.ts",
     "migration:up": "pnpm typeorm migration:run",
     "migration:down": "pnpm typeorm migration:revert",
     "migration:show": "pnpm typeorm migration:show",

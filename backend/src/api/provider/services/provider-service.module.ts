@@ -1,5 +1,5 @@
 import { StellarModule } from '@/api/stellar/stellar.module';
-import { X402Module } from '@/libs/x402/x402.module';
+import { X402Module } from '@/infra/x402/x402.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProviderDomainEntity } from '../entities/provider-domain.entity';

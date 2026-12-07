@@ -14,11 +14,11 @@ import {
 } from '@stellar/stellar-sdk';
 import type { Cache } from 'cache-manager';
 
+import { ValidationException } from '@/common/exceptions/validation.exception';
 import { CacheKey } from '@/constants/cache.constant';
 import { ErrorCode } from '@/constants/error-code.constant';
-import { ValidationException } from '@/exceptions/validation.exception';
-import { StellarNetwork } from '@/libs/stellar/config/stellar-config.type';
-import { StellarService } from '@/libs/stellar/stellar.service';
+import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
+import { StellarService } from '@/infra/stellar/stellar.service';
 import { createCacheKey } from '@/utils/cache.util';
 import { StellarAccountService } from './stellar-account.service';
 

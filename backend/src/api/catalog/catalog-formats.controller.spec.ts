@@ -1,5 +1,5 @@
 import { ServiceEntity } from '@/api/provider/entities/service.entity';
-import { X402Service } from '@/libs/x402/x402.service';
+import { X402Service } from '@/infra/x402/x402.service';
 import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
 import { CatalogFormatsController } from './catalog-formats.controller';

@@ -1,6 +1,6 @@
 import { Uuid } from '@/common/types/common.type';
 import { UserRole } from '@/constants/role.constant';
-import { AbstractEntity } from '@/database/entities/abstract.entity';
+import { AbstractEntity } from '@/infra/database/entities/abstract.entity';
 import {
   Column,
   DeleteDateColumn,

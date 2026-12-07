@@ -1,7 +1,7 @@
 import {
   NumberField,
   StringFieldOptional,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
 
 /** Bazaar uses limit/offset, rather than the application's page/limit wrapper. */
 export class DiscoveryQueryReqDto {

@@ -14,15 +14,18 @@ import {
   ServiceRequestStatus as Status,
 } from '@/api/provider/entities/service-request.entity';
 import type { AllConfigType } from '@/config/config.type';
-import { samePaymentAuth, type PaymentAuth } from '@/libs/stellar/payment-auth';
-import { StellarService } from '@/libs/stellar/stellar.service';
-import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
+import {
+  samePaymentAuth,
+  type PaymentAuth,
+} from '@/infra/stellar/payment-auth';
+import { StellarService } from '@/infra/stellar/stellar.service';
+import { UsdcLedgerService } from '@/infra/stellar/usdc-ledger.service';
 import type {
   ScanCoverage,
   TransferAbsenceProof,
   TransferProof,
-} from '@/libs/stellar/usdc-ledger.types';
-import { X402Service } from '@/libs/x402/x402.service';
+} from '@/infra/stellar/usdc-ledger.types';
+import { X402Service } from '@/infra/x402/x402.service';
 import { ReconciliationStatus } from './entities/payout-batch.entity';
 
 const PAGE_SIZE = 100;

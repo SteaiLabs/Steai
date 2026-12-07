@@ -9,8 +9,8 @@ import {
   payerKey,
   paymentFixture,
   treasuryKey,
-} from '@/libs/stellar/__fixtures__/payment';
-import { ownsPaymentAuth } from '@/libs/stellar/payment-auth';
+} from '@/infra/stellar/__fixtures__/payment';
+import { ownsPaymentAuth } from '@/infra/stellar/payment-auth';
 import { SettlementTimeoutError, X402Service } from './x402.service';
 
 function service() {

@@ -1,4 +1,4 @@
-import { IsStellarAddress } from '@/decorators/validators/is-stellar-address.decorator';
+import { IsStellarAddress } from '@/common/decorators/validators/is-stellar-address.decorator';
 import validateConfig from '@/utils/validate-config';
 import { registerAs } from '@nestjs/config';
 import {

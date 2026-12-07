@@ -1,4 +1,4 @@
-import { NumberField, StringField } from '@/decorators/field.decorators';
+import { NumberField, StringField } from '@/common/decorators/field.decorators';
 
 export class RefreshResDto {
   @StringField()

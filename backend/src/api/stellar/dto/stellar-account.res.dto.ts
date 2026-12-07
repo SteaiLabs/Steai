@@ -5,7 +5,7 @@ import {
   ClassField,
   StellarAddressField,
   StringField,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
 
 @Exclude()
 export class StellarXlmStatusResDto {

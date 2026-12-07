@@ -15,15 +15,15 @@ import { StellarAccountService } from '@/api/stellar/stellar-account.service';
 import type { Uuid } from '@/common/types/common.type';
 import type { AllConfigType } from '@/config/config.type';
 import { SYSTEM_USER_ID } from '@/constants/app.constant';
-import { StellarService } from '@/libs/stellar/stellar.service';
-import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
+import { StellarService } from '@/infra/stellar/stellar.service';
+import { UsdcLedgerService } from '@/infra/stellar/usdc-ledger.service';
 import type {
   BuiltPayout,
   PayoutObservation,
   PayoutOperation,
   ScanCoverage,
   TransferProof,
-} from '@/libs/stellar/usdc-ledger.types';
+} from '@/infra/stellar/usdc-ledger.types';
 import { decimalToAtomic } from '@/utils/stellar-amount';
 import type { PayoutConfig } from './config/payout.config';
 import {

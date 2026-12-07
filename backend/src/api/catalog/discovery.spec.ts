@@ -9,7 +9,7 @@ import {
   ServiceEntity,
   ServiceStatus,
 } from '@/api/provider/entities/service.entity';
-import { X402Service } from '@/libs/x402/x402.service';
+import { X402Service } from '@/infra/x402/x402.service';
 import { DiscoveryController } from './discovery.controller';
 import { DiscoveryService } from './discovery.service';
 import { DiscoveryQueryReqDto } from './dto/discovery-query.req.dto';

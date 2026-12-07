@@ -15,8 +15,8 @@ import {
 import type { Cache } from 'cache-manager';
 
 import { CacheKey } from '@/constants/cache.constant';
-import { StellarNetwork } from '@/libs/stellar/config/stellar-config.type';
-import { StellarService } from '@/libs/stellar/stellar.service';
+import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
+import { StellarService } from '@/infra/stellar/stellar.service';
 import { createCacheKey } from '@/utils/cache.util';
 import { StellarAccountService } from './stellar-account.service';
 import { StellarTransactionService } from './stellar-transaction.service';

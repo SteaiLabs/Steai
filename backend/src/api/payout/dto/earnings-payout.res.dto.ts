@@ -7,7 +7,7 @@ import {
   NumberField,
   StringField,
   UUIDField,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
 import {
   PayoutBatchStatus,
   PayoutTrigger,

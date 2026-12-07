@@ -4,7 +4,7 @@ import type { AllConfigType } from '@/config/config.type';
 import { SYSTEM_USER_ID } from '@/constants/app.constant';
 import { CacheKey } from '@/constants/cache.constant';
 import { UserRole } from '@/constants/role.constant';
-import { StellarService } from '@/libs/stellar/stellar.service';
+import { StellarService } from '@/infra/stellar/stellar.service';
 import { createCacheKey } from '@/utils/cache.util';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';

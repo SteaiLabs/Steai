@@ -10,14 +10,14 @@ import type { Uuid } from '@/common/types/common.type';
 import {
   contractId,
   paymentFixture,
-} from '@/libs/stellar/__fixtures__/payment';
-import { extractTransferAuth } from '@/libs/stellar/payment-auth';
-import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
+} from '@/infra/stellar/__fixtures__/payment';
+import { extractTransferAuth } from '@/infra/stellar/payment-auth';
+import { UsdcLedgerService } from '@/infra/stellar/usdc-ledger.service';
 import type {
   ScanCoverage,
   TransferAbsenceProof,
-} from '@/libs/stellar/usdc-ledger.types';
-import { X402Service } from '@/libs/x402/x402.service';
+} from '@/infra/stellar/usdc-ledger.types';
+import { X402Service } from '@/infra/x402/x402.service';
 import { ReconciliationStatus } from './entities/payout-batch.entity';
 import { SettlementRecoveryService } from './settlement-recovery.service';
 

@@ -1,4 +1,4 @@
-import { Public } from '@/decorators/public.decorator';
+import { Public } from '@/common/decorators/public.decorator';
 import { Controller, Headers, Param, Post, Req, Res } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';

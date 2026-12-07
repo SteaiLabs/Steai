@@ -1,13 +1,13 @@
 import { Exclude, Expose } from 'class-transformer';
 
-import { UserRole } from '@/constants/role.constant';
 import {
   DateField,
   EnumField,
   StringField,
   StringFieldOptional,
   UUIDField,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
+import { UserRole } from '@/constants/role.constant';
 
 @Exclude()
 export class UserResDto {

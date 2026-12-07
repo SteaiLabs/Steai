@@ -4,7 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { ServiceRequestEntity } from '@/api/provider/entities/service-request.entity';
 import { StellarAccountService } from '@/api/stellar/stellar-account.service';
-import { StellarModule } from '@/libs/stellar/stellar.module';
+import { StellarModule } from '@/infra/stellar/stellar.module';
 import { PayoutBatchEntity } from './entities/payout-batch.entity';
 import { PayoutEntity } from './entities/payout.entity';
 import { PayoutService } from './payout.service';

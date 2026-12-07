@@ -1,7 +1,7 @@
-import { CurrentUser } from '@/decorators/current-user.decorator';
-import { ApiAuth, ApiPublic } from '@/decorators/http.decorators';
-import { Throttle } from '@/decorators/throttle.decorator';
-import { AppThrottlerGuard } from '@/guards/throttler.guard';
+import { CurrentUser } from '@/common/decorators/current-user.decorator';
+import { ApiAuth, ApiPublic } from '@/common/decorators/http.decorators';
+import { Throttle } from '@/common/decorators/throttle.decorator';
+import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';

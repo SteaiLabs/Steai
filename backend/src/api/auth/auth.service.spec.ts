@@ -1,6 +1,6 @@
 import { Uuid } from '@/common/types/common.type';
 import { UserRole } from '@/constants/role.constant';
-import { StellarService } from '@/libs/stellar/stellar.service';
+import { StellarService } from '@/infra/stellar/stellar.service';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';

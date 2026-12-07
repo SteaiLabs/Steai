@@ -1,6 +1,6 @@
+import { Public } from '@/common/decorators/public.decorator';
 import { AllConfigType } from '@/config/config.type';
 import { Environment } from '@/constants/app.constant';
-import { Public } from '@/decorators/public.decorator';
 import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';

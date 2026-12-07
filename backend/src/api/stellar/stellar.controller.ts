@@ -1,9 +1,9 @@
-import { CurrentUser } from '@/decorators/current-user.decorator';
-import { ApiAuth, ApiPublic } from '@/decorators/http.decorators';
-import { Throttle } from '@/decorators/throttle.decorator';
-import { AppThrottlerGuard } from '@/guards/throttler.guard';
-import { StellarNetwork } from '@/libs/stellar/config/stellar-config.type';
-import { StellarService } from '@/libs/stellar/stellar.service';
+import { CurrentUser } from '@/common/decorators/current-user.decorator';
+import { ApiAuth, ApiPublic } from '@/common/decorators/http.decorators';
+import { Throttle } from '@/common/decorators/throttle.decorator';
+import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
+import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
+import { StellarService } from '@/infra/stellar/stellar.service';
 import { STELLAR_DECIMAL_PLACES } from '@/utils/stellar-amount';
 import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';

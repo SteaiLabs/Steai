@@ -9,8 +9,8 @@ import {
   ServiceStatus,
 } from '@/api/provider/entities/service.entity';
 import type { AllConfigType } from '@/config/config.type';
-import { buildDiscoveredResource } from '@/libs/x402/bazaar';
-import { X402Service } from '@/libs/x402/x402.service';
+import { buildDiscoveredResource } from '@/infra/x402/bazaar';
+import { X402Service } from '@/infra/x402/x402.service';
 import { DiscoveryQueryReqDto } from './dto/discovery-query.req.dto';
 
 @Injectable()

@@ -1,6 +1,6 @@
 import { Exclude, Expose } from 'class-transformer';
 
-import { StringField } from '@/decorators/field.decorators';
+import { StringField } from '@/common/decorators/field.decorators';
 
 @Exclude()
 export class StellarTrustlineResDto {

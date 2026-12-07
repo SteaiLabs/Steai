@@ -1,6 +1,6 @@
-import { ApiPublic } from '@/decorators/http.decorators';
-import { StellarService } from '@/libs/stellar/stellar.service';
-import { X402Service } from '@/libs/x402/x402.service';
+import { ApiPublic } from '@/common/decorators/http.decorators';
+import { StellarService } from '@/infra/stellar/stellar.service';
+import { X402Service } from '@/infra/x402/x402.service';
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { GatewayInfoResDto } from './dto/gateway-info.res.dto';

@@ -2,7 +2,7 @@ import {
   ServiceEntity,
   ServiceStatus,
 } from '@/api/provider/entities/service.entity';
-import { X402Service } from '@/libs/x402/x402.service';
+import { X402Service } from '@/infra/x402/x402.service';
 import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';

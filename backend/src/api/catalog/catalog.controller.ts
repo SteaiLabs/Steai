@@ -1,5 +1,5 @@
+import { ApiPublic } from '@/common/decorators/http.decorators';
 import { OffsetPaginatedDto } from '@/common/dto/offset-pagination/paginated.dto';
-import { ApiPublic } from '@/decorators/http.decorators';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiParam, ApiTags } from '@nestjs/swagger';
 import { CatalogService } from './catalog.service';

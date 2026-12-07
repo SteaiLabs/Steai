@@ -1,3 +1,6 @@
+import { GlobalExceptionFilter } from '@/common/filters/global-exception.filter';
+import { AuthGuard } from '@/common/guards/auth.guard';
+import { RolesGuard } from '@/common/guards/roles.guard';
 import {
   ClassSerializerInterceptor,
   HttpStatus,
@@ -14,9 +17,6 @@ import { Logger } from 'nestjs-pino';
 import { ApiAppModule } from './api-app.module';
 import { AuthService } from './api/auth/auth.service';
 import { type AllConfigType } from './config/config.type';
-import { GlobalExceptionFilter } from './filters/global-exception.filter';
-import { AuthGuard } from './guards/auth.guard';
-import { RolesGuard } from './guards/roles.guard';
 import setupSwagger from './utils/setup-swagger';
 
 async function bootstrap() {

@@ -10,7 +10,7 @@ import {
   Min,
 } from 'class-validator';
 
-import { IsStellarAddress } from '@/decorators/validators/is-stellar-address.decorator';
+import { IsStellarAddress } from '@/common/decorators/validators/is-stellar-address.decorator';
 import validateConfig from '@/utils/validate-config';
 import type { X402Config, X402Network } from './x402-config.type';
 

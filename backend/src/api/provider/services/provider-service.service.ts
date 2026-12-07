@@ -20,7 +20,7 @@ import { QueryFailedError, Repository } from 'typeorm';
 
 import { StellarAccountService } from '@/api/stellar/stellar-account.service';
 import type { AllConfigType } from '@/config/config.type';
-import { X402Service } from '@/libs/x402/x402.service';
+import { X402Service } from '@/infra/x402/x402.service';
 import {
   ProviderDomainEntity,
   ProviderDomainStatus,

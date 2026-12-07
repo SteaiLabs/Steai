@@ -3,7 +3,7 @@ import { Exclude, Expose } from 'class-transformer';
 import {
   NumberFieldOptional,
   StringField,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
 
 @Exclude()
 export class StellarTransactionResDto {

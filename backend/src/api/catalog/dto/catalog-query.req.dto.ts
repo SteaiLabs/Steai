@@ -1,8 +1,8 @@
-import { PageOptionsDto } from '@/common/dto/offset-pagination/page-options.dto';
 import {
   NumberFieldOptional,
   StringFieldOptional,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
+import { PageOptionsDto } from '@/common/dto/offset-pagination/page-options.dto';
 import { Transform } from 'class-transformer';
 
 export class CatalogQueryReqDto extends PageOptionsDto {

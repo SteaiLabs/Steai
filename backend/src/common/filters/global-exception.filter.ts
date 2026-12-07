@@ -1,9 +1,9 @@
 import { ErrorDetailDto } from '@/common/dto/error-detail.dto';
 import { ErrorDto } from '@/common/dto/error.dto';
+import { ValidationException } from '@/common/exceptions/validation.exception';
 import { AllConfigType } from '@/config/config.type';
 import { constraintErrors } from '@/constants/constraint-errors';
 import { ErrorCode } from '@/constants/error-code.constant';
-import { ValidationException } from '@/exceptions/validation.exception';
 import {
   type ArgumentsHost,
   Catch,

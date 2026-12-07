@@ -1,4 +1,4 @@
-import { StringField, UUIDField } from '@/decorators/field.decorators';
+import { StringField, UUIDField } from '@/common/decorators/field.decorators';
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude, Expose } from 'class-transformer';
 import type { CatalogStats } from '../catalog-stats';

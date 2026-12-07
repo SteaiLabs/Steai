@@ -5,7 +5,7 @@ import {
   StringField,
   StringFieldOptional,
   UUIDField,
-} from '@/decorators/field.decorators';
+} from '@/common/decorators/field.decorators';
 import { Exclude, Expose } from 'class-transformer';
 import { ServiceStatus } from '../../entities/service.entity';
 

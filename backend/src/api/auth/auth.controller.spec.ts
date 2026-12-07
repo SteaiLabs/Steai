@@ -1,4 +1,4 @@
-import { AppThrottlerGuard } from '@/guards/throttler.guard';
+import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthController } from './auth.controller';

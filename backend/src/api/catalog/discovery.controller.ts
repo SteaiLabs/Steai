@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { Public } from '@/decorators/public.decorator';
+import { Public } from '@/common/decorators/public.decorator';
 import { DiscoveryService } from './discovery.service';
 import { DiscoveryQueryReqDto } from './dto/discovery-query.req.dto';
 

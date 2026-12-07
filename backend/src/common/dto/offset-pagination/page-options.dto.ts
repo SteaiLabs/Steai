@@ -1,12 +1,12 @@
 import {
+  EnumFieldOptional,
+  NumberFieldOptional,
+} from '@/common/decorators/field.decorators';
+import {
   DEFAULT_CURRENT_PAGE,
   DEFAULT_PAGE_LIMIT,
   Order,
 } from '@/constants/app.constant';
-import {
-  EnumFieldOptional,
-  NumberFieldOptional,
-} from '@/decorators/field.decorators';
 
 export class PageOptionsDto {
   @NumberFieldOptional({

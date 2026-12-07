@@ -21,18 +21,18 @@ import {
 } from '@/api/provider/entities/service.entity';
 import type { AllConfigType } from '@/config/config.type';
 import { SYSTEM_USER_ID } from '@/constants/app.constant';
-import type { PaymentAuth } from '@/libs/stellar/payment-auth';
-import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
-import type { TransferProof } from '@/libs/stellar/usdc-ledger.types';
+import type { PaymentAuth } from '@/infra/stellar/payment-auth';
+import { UsdcLedgerService } from '@/infra/stellar/usdc-ledger.service';
+import type { TransferProof } from '@/infra/stellar/usdc-ledger.types';
 import {
   bazaarResourceMetadata,
   buildBazaarExtension,
-} from '@/libs/x402/bazaar';
+} from '@/infra/x402/bazaar';
 import {
   assertSameRequestFingerprint,
   requestFingerprint,
-} from '@/libs/x402/request-fingerprint';
-import { X402Service } from '@/libs/x402/x402.service';
+} from '@/infra/x402/request-fingerprint';
+import { X402Service } from '@/infra/x402/x402.service';
 import type { GatewayRequestStatusResDto } from './dto/gateway-request-status.res.dto';
 import {
   isRetryableFailure,

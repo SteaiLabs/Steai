@@ -1,7 +1,7 @@
 import { ApiModule } from '@/api/api.module';
 import { BackgroundModule } from '@/background/background.module';
-import { StellarModule } from '@/libs/stellar/stellar.module';
-import { X402Module } from '@/libs/x402/x402.module';
+import { StellarModule } from '@/infra/stellar/stellar.module';
+import { X402Module } from '@/infra/x402/x402.module';
 import { BullModule } from '@nestjs/bullmq';
 import { CacheModule } from '@nestjs/cache-manager';
 import { type DynamicModule } from '@nestjs/common';

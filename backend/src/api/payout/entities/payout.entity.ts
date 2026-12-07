@@ -10,7 +10,7 @@ import {
 
 import { UserEntity } from '@/api/user/entities/user.entity';
 import type { Uuid } from '@/common/types/common.type';
-import { AbstractEntity } from '@/database/entities/abstract.entity';
+import { AbstractEntity } from '@/infra/database/entities/abstract.entity';
 import { PayoutBatchEntity } from './payout-batch.entity';
 
 export enum PayoutStatus {

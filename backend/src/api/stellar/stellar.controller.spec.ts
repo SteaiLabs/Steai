@@ -4,9 +4,9 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { Asset } from '@stellar/stellar-sdk';
 
 import { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
-import { AppThrottlerGuard } from '@/guards/throttler.guard';
-import { StellarNetwork } from '@/libs/stellar/config/stellar-config.type';
-import { StellarService } from '@/libs/stellar/stellar.service';
+import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
+import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
+import { StellarService } from '@/infra/stellar/stellar.service';
 import { StellarAccountService } from './stellar-account.service';
 import { StellarTransactionService } from './stellar-transaction.service';
 import { StellarController } from './stellar.controller';

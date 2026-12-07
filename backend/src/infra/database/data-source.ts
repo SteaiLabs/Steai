@@ -1,4 +1,4 @@
-import * as path from 'path'; // 1. Import path
+import * as path from 'path';
 import 'reflect-metadata';
 import { DataSource, type DataSourceOptions } from 'typeorm';
 import { type SeederOptions } from 'typeorm-extension';
@@ -17,10 +17,10 @@ export const AppDataSource = new DataSource({
   dropSchema: false,
   keepConnectionAlive: true,
   logging: process.env.NODE_ENV !== 'production',
-  // 2. Use path.join(process.cwd(), ...) instead of __dirname
+  // CLI data source: paths are resolved from the backend package root.
   entities: [path.join(process.cwd(), 'src/**/*.entity{.ts,.js}')],
   migrations: [
-    path.join(process.cwd(), 'src/database/migrations/**/*{.ts,.js}'),
+    path.join(process.cwd(), 'src/infra/database/migrations/**/*{.ts,.js}'),
   ],
   migrationsTableName: 'migrations',
   poolSize: process.env.DATABASE_MAX_CONNECTIONS
@@ -36,7 +36,6 @@ export const AppDataSource = new DataSource({
           cert: process.env.DATABASE_CERT ?? undefined,
         }
       : undefined,
-  seeds: [path.join(process.cwd(), 'src/database/seeds/**/*{.ts,.js}')],
+  seeds: [path.join(process.cwd(), 'src/infra/database/seeds/**/*{.ts,.js}')],
   seedTracking: true,
-  factories: [path.join(process.cwd(), 'src/database/factories/**/*{.ts,.js}')],
 } as DataSourceOptions & SeederOptions);

@@ -21,9 +21,9 @@ import {
   otherKey,
   paymentFixture,
   treasuryKey,
-} from '@/libs/stellar/__fixtures__/payment';
-import { extractTransferAuth } from '@/libs/stellar/payment-auth';
-import { UsdcLedgerService } from '@/libs/stellar/usdc-ledger.service';
+} from '@/infra/stellar/__fixtures__/payment';
+import { extractTransferAuth } from '@/infra/stellar/payment-auth';
+import { UsdcLedgerService } from '@/infra/stellar/usdc-ledger.service';
 import {
   PayoutBatchEntity,
   PayoutBatchStatus,

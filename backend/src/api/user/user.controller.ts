@@ -1,6 +1,6 @@
+import { CurrentUser } from '@/common/decorators/current-user.decorator';
+import { ApiAuth } from '@/common/decorators/http.decorators';
 import { Uuid } from '@/common/types/common.type';
-import { CurrentUser } from '@/decorators/current-user.decorator';
-import { ApiAuth } from '@/decorators/http.decorators';
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { UserResDto } from './dto/user.res.dto';

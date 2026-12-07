@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import axios from 'axios';
 
 import { ServiceEntity } from '@/api/provider/entities/service.entity';
-import { X402Service } from '@/libs/x402/x402.service';
+import { X402Service } from '@/infra/x402/x402.service';
 import { assertSafeProviderUrl } from '@/utils/provider-url';
 
 export type ProviderForwardResult = {

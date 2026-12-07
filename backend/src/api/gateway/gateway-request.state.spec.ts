@@ -7,9 +7,9 @@ import {
 import {
   contractId,
   paymentFixture,
-} from '@/libs/stellar/__fixtures__/payment';
-import { extractTransferAuth } from '@/libs/stellar/payment-auth';
-import type { TransferAbsenceProof } from '@/libs/stellar/usdc-ledger.types';
+} from '@/infra/stellar/__fixtures__/payment';
+import { extractTransferAuth } from '@/infra/stellar/payment-auth';
+import type { TransferAbsenceProof } from '@/infra/stellar/usdc-ledger.types';
 import {
   hasCompleteAbsenceProof,
   isRetryableFailure,

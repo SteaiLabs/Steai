@@ -1,6 +1,6 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 
-import { AppThrottlerGuard } from '@/guards/throttler.guard';
+import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
 import { StellarAccountService } from './stellar-account.service';
 import { StellarTransactionService } from './stellar-transaction.service';
 import { StellarController } from './stellar.controller';

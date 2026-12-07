@@ -1,4 +1,4 @@
-import { TokenField } from '@/decorators/field.decorators';
+import { TokenField } from '@/common/decorators/field.decorators';
 
 export class RefreshReqDto {
   @TokenField()

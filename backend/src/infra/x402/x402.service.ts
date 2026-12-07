@@ -31,8 +31,8 @@ import {
   decodeEnvelope,
   extractTransferAuth,
   type PaymentAuth,
-} from '@/libs/stellar/payment-auth';
-import { StellarService } from '@/libs/stellar/stellar.service';
+} from '@/infra/stellar/payment-auth';
+import { StellarService } from '@/infra/stellar/stellar.service';
 import type { X402Config } from './config/x402-config.type';
 
 const DEFAULT_MAX_TIMEOUT_SECONDS = 120;
