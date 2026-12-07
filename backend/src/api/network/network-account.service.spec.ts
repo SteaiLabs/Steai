@@ -5,15 +5,15 @@ import type { Cache } from 'cache-manager';
 import { CacheKey } from '@/constants/cache.constant';
 import { StellarService } from '@/infra/stellar/stellar.service';
 import { createCacheKey } from '@/utils/cache.util';
-import { StellarAccountService } from './stellar-account.service';
+import { NetworkAccountService } from './network-account.service';
 const usdcIssuer = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 const usdcContractId =
   'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA';
 
 const accountAddress = Keypair.random().publicKey();
 
-describe('StellarAccountService', () => {
-  let service: StellarAccountService;
+describe('NetworkAccountService', () => {
+  let service: NetworkAccountService;
   let getLedgerEntries: jest.Mock;
   let cacheGet: jest.Mock;
   let cacheSet: jest.Mock;
@@ -41,7 +41,7 @@ describe('StellarAccountService', () => {
       set: cacheSet,
     } as unknown as Cache;
 
-    service = new StellarAccountService(stellarService, cacheManager);
+    service = new NetworkAccountService(stellarService, cacheManager);
   });
 
   it('reads account and USDC trustline state with one RPC call', async () => {

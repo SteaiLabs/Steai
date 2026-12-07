@@ -1,21 +1,21 @@
 import { Module } from '@nestjs/common';
+import { AccountModule } from './account/account.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { GatewayModule } from './gateway/gateway.module';
 import { HealthModule } from './health/health.module';
+import { NetworkModule } from './network/network.module';
 import { ProviderModule } from './provider/provider.module';
-import { StellarModule } from './stellar/stellar.module';
-import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
-    UserModule,
+    AccountModule,
     HealthModule,
     AuthModule,
     CatalogModule,
     GatewayModule,
     ProviderModule,
-    StellarModule,
+    NetworkModule,
   ],
 })
 export class ApiModule {}

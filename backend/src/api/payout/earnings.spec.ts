@@ -3,14 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { DataSource, type SelectQueryBuilder } from 'typeorm';
 
+import { SessionEntity } from '@/api/account/entities/session.entity';
+import { UserEntity } from '@/api/account/entities/user.entity';
 import type { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
 import {
   ServiceRequestEntity,
   ServiceRequestStatus,
 } from '@/api/provider/entities/service-request.entity';
 import { ServiceEntity } from '@/api/provider/entities/service.entity';
-import { SessionEntity } from '@/api/user/entities/session.entity';
-import { UserEntity } from '@/api/user/entities/user.entity';
 import type { Uuid } from '@/common/types/common.type';
 import type { AllConfigType } from '@/config/config.type';
 import { Order } from '@/constants/app.constant';

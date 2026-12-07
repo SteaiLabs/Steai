@@ -8,7 +8,7 @@ import {
   type Relation,
 } from 'typeorm';
 
-import { UserEntity } from '@/api/user/entities/user.entity';
+import { UserEntity } from '@/api/account/entities/user.entity';
 import type { Uuid } from '@/common/types/common.type';
 import { AbstractEntity } from '@/infra/database/entities/abstract.entity';
 import { PayoutBatchEntity } from './payout-batch.entity';

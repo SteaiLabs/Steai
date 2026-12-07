@@ -18,7 +18,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { QueryFailedError, Repository } from 'typeorm';
 
-import { StellarAccountService } from '@/api/stellar/stellar-account.service';
+import { NetworkAccountService } from '@/api/network/network-account.service';
 import type { AllConfigType } from '@/config/config.type';
 import { X402Service } from '@/infra/x402/x402.service';
 import {
@@ -35,7 +35,7 @@ export class ProviderServiceService {
   constructor(
     @InjectRepository(ServiceEntity)
     private readonly serviceRepository: Repository<ServiceEntity>,
-    private readonly stellarAccountService: StellarAccountService,
+    private readonly networkAccountService: NetworkAccountService,
     private readonly x402Service: X402Service,
     private readonly configService: ConfigService<AllConfigType>,
   ) {}
@@ -106,7 +106,7 @@ export class ProviderServiceService {
 
   async publish(userId: Uuid, id: Uuid): Promise<ServiceResDto> {
     const service = await this.getOwnedService(userId, id);
-    await this.stellarAccountService.assertCanReceiveUsdc(service.payoutWallet);
+    await this.networkAccountService.assertCanReceiveUsdc(service.payoutWallet);
 
     service.status = ServiceStatus.ACTIVE;
     service.updatedBy = userId;

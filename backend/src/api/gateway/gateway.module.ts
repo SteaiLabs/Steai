@@ -1,6 +1,6 @@
+import { NetworkModule } from '@/api/network/network.module';
 import { ServiceRequestEntity } from '@/api/provider/entities/service-request.entity';
 import { ServiceEntity } from '@/api/provider/entities/service.entity';
-import { StellarModule } from '@/api/stellar/stellar.module';
 import { X402Module } from '@/infra/x402/x402.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -14,7 +14,7 @@ import { ProviderForwarderService } from './provider-forwarder.service';
 @Module({
   imports: [
     TypeOrmModule.forFeature([ServiceEntity, ServiceRequestEntity]),
-    StellarModule,
+    NetworkModule,
     X402Module,
   ],
   controllers: [

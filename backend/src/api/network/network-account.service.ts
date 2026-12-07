@@ -34,7 +34,7 @@ export type StellarAccountStatus = {
 };
 
 @Injectable()
-export class StellarAccountService {
+export class NetworkAccountService {
   constructor(
     private readonly stellarService: StellarService,
     @Inject(CACHE_MANAGER)

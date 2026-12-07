@@ -18,8 +18,8 @@ import { CacheKey } from '@/constants/cache.constant';
 import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
 import { StellarService } from '@/infra/stellar/stellar.service';
 import { createCacheKey } from '@/utils/cache.util';
-import { StellarAccountService } from './stellar-account.service';
-import { StellarTransactionService } from './stellar-transaction.service';
+import { NetworkAccountService } from './network-account.service';
+import { NetworkTransactionService } from './network-transaction.service';
 
 const usdcIssuer = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 const walletKeypair = Keypair.random();
@@ -42,8 +42,8 @@ const accountStatus = {
   explorerUrl: `https://stellar.expert/explorer/testnet/account/${walletAddress}`,
 };
 
-describe('StellarTransactionService', () => {
-  let service: StellarTransactionService;
+describe('NetworkTransactionService', () => {
+  let service: NetworkTransactionService;
   let getAccount: jest.Mock;
   let sendTransaction: jest.Mock;
   let pollTransaction: jest.Mock;
@@ -76,9 +76,9 @@ describe('StellarTransactionService', () => {
       },
     } as unknown as StellarService;
 
-    service = new StellarTransactionService(
+    service = new NetworkTransactionService(
       stellarService,
-      { getAccountStatus } as unknown as StellarAccountService,
+      { getAccountStatus } as unknown as NetworkAccountService,
       { del: cacheDel } as unknown as Cache,
     );
   });

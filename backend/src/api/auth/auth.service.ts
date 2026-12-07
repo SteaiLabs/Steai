@@ -1,3 +1,5 @@
+import { SessionEntity } from '@/api/account/entities/session.entity';
+import { UserEntity } from '@/api/account/entities/user.entity';
 import { Uuid } from '@/common/types/common.type';
 import { Branded } from '@/common/types/types';
 import type { AllConfigType } from '@/config/config.type';
@@ -21,8 +23,6 @@ import {
   QueryFailedError,
   Repository,
 } from 'typeorm';
-import { SessionEntity } from '../user/entities/session.entity';
-import { UserEntity } from '../user/entities/user.entity';
 import { LoginResDto } from './dto/login.res.dto';
 import { RefreshReqDto } from './dto/refresh.req.dto';
 import { RefreshResDto } from './dto/refresh.res.dto';

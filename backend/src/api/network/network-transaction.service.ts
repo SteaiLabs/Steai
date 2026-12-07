@@ -20,7 +20,7 @@ import { ErrorCode } from '@/constants/error-code.constant';
 import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
 import { StellarService } from '@/infra/stellar/stellar.service';
 import { createCacheKey } from '@/utils/cache.util';
-import { StellarAccountService } from './stellar-account.service';
+import { NetworkAccountService } from './network-account.service';
 
 const TRUSTLINE_TRANSACTION_TIMEOUT = 300;
 const TRANSACTION_POLL_ATTEMPTS = 30;
@@ -35,17 +35,17 @@ export type StellarTransactionResult = {
 };
 
 @Injectable()
-export class StellarTransactionService {
+export class NetworkTransactionService {
   constructor(
     private readonly stellarService: StellarService,
-    private readonly stellarAccountService: StellarAccountService,
+    private readonly networkAccountService: NetworkAccountService,
     @Inject(CACHE_MANAGER)
     private readonly cacheManager: Cache,
   ) {}
 
   async buildUsdcTrustlineTx(address: string): Promise<string> {
     const accountStatus =
-      await this.stellarAccountService.getAccountStatus(address);
+      await this.networkAccountService.getAccountStatus(address);
 
     if (!accountStatus.exists) {
       throw new ValidationException(ErrorCode.STELLAR_ACCOUNT_NOT_FOUND);

@@ -1,12 +1,12 @@
 import { Uuid } from '@/common/types/common.type';
 import { Test, TestingModule } from '@nestjs/testing';
-import { UserResDto } from './dto/user.res.dto';
-import { UserController } from './user.controller';
-import { UserService } from './user.service';
+import { AccountController } from './account.controller';
+import { AccountService } from './account.service';
+import { UserResDto } from './dto/account.res.dto';
 
-describe('UserController', () => {
-  let controller: UserController;
-  let userServiceValue: Partial<Record<keyof UserService, jest.Mock>>;
+describe('AccountController', () => {
+  let controller: AccountController;
+  let userServiceValue: Partial<Record<keyof AccountService, jest.Mock>>;
 
   beforeEach(async () => {
     userServiceValue = {
@@ -14,11 +14,11 @@ describe('UserController', () => {
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [UserController],
-      providers: [{ provide: UserService, useValue: userServiceValue }],
+      controllers: [AccountController],
+      providers: [{ provide: AccountService, useValue: userServiceValue }],
     }).compile();
 
-    controller = module.get<UserController>(UserController);
+    controller = module.get<AccountController>(AccountController);
   });
 
   it('should be defined', () => {

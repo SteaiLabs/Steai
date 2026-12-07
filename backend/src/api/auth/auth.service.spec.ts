@@ -1,3 +1,5 @@
+import { SessionEntity } from '@/api/account/entities/session.entity';
+import { UserEntity } from '@/api/account/entities/user.entity';
 import { Uuid } from '@/common/types/common.type';
 import { UserRole } from '@/constants/role.constant';
 import { StellarService } from '@/infra/stellar/stellar.service';
@@ -13,8 +15,6 @@ import {
   WebAuth,
 } from '@stellar/stellar-sdk';
 import { Repository } from 'typeorm';
-import { SessionEntity } from '../user/entities/session.entity';
-import { UserEntity } from '../user/entities/user.entity';
 import { AuthService } from './auth.service';
 import { StellarChallengeReqDto } from './dto/stellar-challenge.req.dto';
 

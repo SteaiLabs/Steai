@@ -3,16 +3,16 @@ import { ApiAuth } from '@/common/decorators/http.decorators';
 import { Uuid } from '@/common/types/common.type';
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { UserResDto } from './dto/user.res.dto';
-import { UserService } from './user.service';
+import { AccountService } from './account.service';
+import { UserResDto } from './dto/account.res.dto';
 
 @ApiTags('users')
 @Controller({
   path: 'users',
   version: '1',
 })
-export class UserController {
-  constructor(private readonly userService: UserService) {}
+export class AccountController {
+  constructor(private readonly accountService: AccountService) {}
 
   @ApiAuth({
     type: UserResDto,
@@ -20,6 +20,6 @@ export class UserController {
   })
   @Get('me')
   async getCurrentUser(@CurrentUser('id') userId: Uuid): Promise<UserResDto> {
-    return await this.userService.findOne(userId);
+    return await this.accountService.findOne(userId);
   }
 }

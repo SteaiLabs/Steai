@@ -7,9 +7,9 @@ import { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
 import { AppThrottlerGuard } from '@/common/guards/throttler.guard';
 import { StellarNetwork } from '@/infra/stellar/config/stellar-config.type';
 import { StellarService } from '@/infra/stellar/stellar.service';
-import { StellarAccountService } from './stellar-account.service';
-import { StellarTransactionService } from './stellar-transaction.service';
-import { StellarController } from './stellar.controller';
+import { NetworkAccountService } from './network-account.service';
+import { NetworkTransactionService } from './network-transaction.service';
+import { NetworkController } from './network.controller';
 
 const walletAddress =
   'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
@@ -17,12 +17,12 @@ const userToken = {
   id: 'user-id',
 } as JwtPayloadType;
 
-describe('StellarController', () => {
-  let controller: StellarController;
-  let stellarAccountService: {
+describe('NetworkController', () => {
+  let controller: NetworkController;
+  let networkAccountService: {
     getAccountStatus: jest.Mock;
   };
-  let stellarTransactionService: {
+  let networkTransactionService: {
     buildUsdcTrustlineTx: jest.Mock;
     fundWithFriendbot: jest.Mock;
     submitSignedTx: jest.Mock;
@@ -32,10 +32,10 @@ describe('StellarController', () => {
   };
 
   beforeEach(async () => {
-    stellarAccountService = {
+    networkAccountService = {
       getAccountStatus: jest.fn(),
     };
-    stellarTransactionService = {
+    networkTransactionService = {
       buildUsdcTrustlineTx: jest.fn(),
       fundWithFriendbot: jest.fn(),
       submitSignedTx: jest.fn(),
@@ -62,14 +62,14 @@ describe('StellarController', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 10 }])],
-      controllers: [StellarController],
+      controllers: [NetworkController],
       providers: [
         { provide: AppThrottlerGuard, useValue: { canActivate: () => true } },
         { provide: StellarService, useValue: stellarService },
-        { provide: StellarAccountService, useValue: stellarAccountService },
+        { provide: NetworkAccountService, useValue: networkAccountService },
         {
-          provide: StellarTransactionService,
-          useValue: stellarTransactionService,
+          provide: NetworkTransactionService,
+          useValue: networkTransactionService,
         },
         { provide: ConfigService, useValue: configService },
         { provide: 'UserEntityRepository', useValue: userRepository },
@@ -79,10 +79,10 @@ describe('StellarController', () => {
       .useValue(userRepository)
       .compile();
 
-    controller = new StellarController(
+    controller = new NetworkController(
       stellarService,
-      stellarAccountService as unknown as StellarAccountService,
-      stellarTransactionService as unknown as StellarTransactionService,
+      networkAccountService as unknown as NetworkAccountService,
+      networkTransactionService as unknown as NetworkTransactionService,
       configService,
       userRepository as never,
     );
@@ -107,24 +107,24 @@ describe('StellarController', () => {
 
   it('delegates account status lookup', async () => {
     const status = { address: walletAddress, exists: false };
-    stellarAccountService.getAccountStatus.mockResolvedValue(status);
+    networkAccountService.getAccountStatus.mockResolvedValue(status);
 
     await expect(
       controller.getAccountStatus({ address: walletAddress }),
     ).resolves.toBe(status);
-    expect(stellarAccountService.getAccountStatus).toHaveBeenCalledWith(
+    expect(networkAccountService.getAccountStatus).toHaveBeenCalledWith(
       walletAddress,
     );
   });
 
   it('resolves the current wallet from the authenticated user', async () => {
-    stellarTransactionService.buildUsdcTrustlineTx.mockResolvedValue(
+    networkTransactionService.buildUsdcTrustlineTx.mockResolvedValue(
       'unsigned-xdr',
     );
-    stellarTransactionService.fundWithFriendbot.mockResolvedValue({
+    networkTransactionService.fundWithFriendbot.mockResolvedValue({
       txHash: 'friendbot-hash',
     });
-    stellarTransactionService.submitSignedTx.mockResolvedValue({
+    networkTransactionService.submitSignedTx.mockResolvedValue({
       hash: 'tx-hash',
       status: 'SUCCESS',
       explorerUrl: 'https://stellar.expert/tx/tx-hash',
@@ -146,13 +146,13 @@ describe('StellarController', () => {
     });
 
     expect(userRepository.findOneOrFail).toHaveBeenCalledTimes(3);
-    expect(stellarTransactionService.fundWithFriendbot).toHaveBeenCalledWith(
+    expect(networkTransactionService.fundWithFriendbot).toHaveBeenCalledWith(
       walletAddress,
     );
-    expect(stellarTransactionService.buildUsdcTrustlineTx).toHaveBeenCalledWith(
+    expect(networkTransactionService.buildUsdcTrustlineTx).toHaveBeenCalledWith(
       walletAddress,
     );
-    expect(stellarTransactionService.submitSignedTx).toHaveBeenCalledWith(
+    expect(networkTransactionService.submitSignedTx).toHaveBeenCalledWith(
       'signed-xdr',
       walletAddress,
     );

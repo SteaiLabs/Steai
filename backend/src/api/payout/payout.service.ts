@@ -6,12 +6,12 @@ import { DataSource, In, IsNull, type QueryRunner } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 import { paymentAuthFromRequest } from '@/api/gateway/gateway-request.state';
+import { NetworkAccountService } from '@/api/network/network-account.service';
 import {
   RequestSnapshotSource,
   ServiceRequestEntity,
   ServiceRequestStatus,
 } from '@/api/provider/entities/service-request.entity';
-import { StellarAccountService } from '@/api/stellar/stellar-account.service';
 import type { Uuid } from '@/common/types/common.type';
 import type { AllConfigType } from '@/config/config.type';
 import { SYSTEM_USER_ID } from '@/constants/app.constant';
@@ -77,7 +77,7 @@ export class PayoutService {
     private readonly reconciliation: ReconciliationService,
     private readonly ledger: UsdcLedgerService,
     private readonly stellar: StellarService,
-    private readonly accounts: StellarAccountService,
+    private readonly accounts: NetworkAccountService,
     config: ConfigService<AllConfigType>,
   ) {
     this.payout = config.getOrThrow('payout', { infer: true });

@@ -12,29 +12,29 @@ import { InjectRepository } from '@nestjs/typeorm';
 import type { rpc } from '@stellar/stellar-sdk';
 import { Repository } from 'typeorm';
 
+import { UserEntity } from '@/api/account/entities/user.entity';
 import type { JwtPayloadType } from '@/api/auth/types/jwt-payload.type';
-import { UserEntity } from '@/api/user/entities/user.entity';
 import type { Uuid } from '@/common/types/common.type';
 import type { AllConfigType } from '@/config/config.type';
-import { StellarAccountReqDto } from './dto/stellar-account.req.dto';
-import { StellarAccountResDto } from './dto/stellar-account.res.dto';
-import { StellarNetworkResDto } from './dto/stellar-network.res.dto';
-import { StellarTransactionReqDto } from './dto/stellar-transaction.req.dto';
-import { StellarTransactionResDto } from './dto/stellar-transaction.res.dto';
-import { StellarTrustlineResDto } from './dto/stellar-trustline.res.dto';
-import { StellarAccountService } from './stellar-account.service';
-import { StellarTransactionService } from './stellar-transaction.service';
+import { StellarAccountReqDto } from './dto/network-account.req.dto';
+import { StellarAccountResDto } from './dto/network-account.res.dto';
+import { StellarNetworkResDto } from './dto/network-info.res.dto';
+import { StellarTransactionReqDto } from './dto/network-transaction.req.dto';
+import { StellarTransactionResDto } from './dto/network-transaction.res.dto';
+import { StellarTrustlineResDto } from './dto/network-trustline.res.dto';
+import { NetworkAccountService } from './network-account.service';
+import { NetworkTransactionService } from './network-transaction.service';
 
 @ApiTags('stellar')
 @Controller({
   path: 'stellar',
   version: '1',
 })
-export class StellarController {
+export class NetworkController {
   constructor(
     private readonly stellarService: StellarService,
-    private readonly stellarAccountService: StellarAccountService,
-    private readonly stellarTransactionService: StellarTransactionService,
+    private readonly networkAccountService: NetworkAccountService,
+    private readonly networkTransactionService: NetworkTransactionService,
     private readonly configService: ConfigService<AllConfigType>,
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
@@ -73,7 +73,7 @@ export class StellarController {
   async getAccountStatus(
     @Param() reqDto: StellarAccountReqDto,
   ): Promise<StellarAccountResDto> {
-    return await this.stellarAccountService.getAccountStatus(reqDto.address);
+    return await this.networkAccountService.getAccountStatus(reqDto.address);
   }
 
   @Post('accounts/me/fund')
@@ -85,7 +85,7 @@ export class StellarController {
   ): Promise<rpc.Api.GetSuccessfulTransactionResponse> {
     const walletAddress = await this.getWalletAddress(userToken);
 
-    return await this.stellarTransactionService.fundWithFriendbot(
+    return await this.networkTransactionService.fundWithFriendbot(
       walletAddress,
     );
   }
@@ -102,7 +102,7 @@ export class StellarController {
 
     return {
       transaction:
-        await this.stellarTransactionService.buildUsdcTrustlineTx(
+        await this.networkTransactionService.buildUsdcTrustlineTx(
           walletAddress,
         ),
       networkPassphrase: this.stellarService.networkPassphrase,
@@ -122,7 +122,7 @@ export class StellarController {
   ): Promise<StellarTransactionResDto> {
     const walletAddress = await this.getWalletAddress(userToken);
 
-    return await this.stellarTransactionService.submitSignedTx(
+    return await this.networkTransactionService.submitSignedTx(
       reqDto.transaction,
       walletAddress,
     );

@@ -2,8 +2,8 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { NetworkAccountService } from '@/api/network/network-account.service';
 import { ServiceRequestEntity } from '@/api/provider/entities/service-request.entity';
-import { StellarAccountService } from '@/api/stellar/stellar-account.service';
 import { StellarModule } from '@/infra/stellar/stellar.module';
 import { PayoutBatchEntity } from './entities/payout-batch.entity';
 import { PayoutEntity } from './entities/payout.entity';
@@ -22,7 +22,7 @@ import { ReconciliationModule } from './reconciliation.module';
     StellarModule,
     ReconciliationModule,
   ],
-  providers: [StellarAccountService, PayoutService],
+  providers: [NetworkAccountService, PayoutService],
   exports: [PayoutService, ReconciliationModule],
 })
 export class PayoutModule {}
