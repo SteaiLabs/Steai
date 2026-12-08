@@ -24,12 +24,15 @@ export function BrandLogo({
       <BrandMark className={sizes[size].mark} />
       <span
         className={cn(
-          "font-extrabold tracking-tight",
+          "font-display font-bold tracking-[-0.04em] lowercase",
           sizes[size].text,
           !showWordmark && "sr-only"
         )}
       >
-        Ste<span className="text-brand">ai</span>
+        steai
+        <span className="text-star" aria-hidden="true">
+          .
+        </span>
       </span>
     </span>
   );

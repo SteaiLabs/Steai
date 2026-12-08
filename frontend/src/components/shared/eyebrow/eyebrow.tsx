@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { StarGlyph } from "@/components/shared/star-glyph/star-glyph";
 
 export function Eyebrow({
-  children = "STELLAR TESTNET · USDC · x402",
+  children = "stellar:testnet · USDC · x402",
   className
 }: {
   children?: ReactNode;
@@ -14,7 +14,7 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "inline-flex max-w-full items-center gap-2 rounded-full border border-brand/15 bg-card/80 px-3 py-1.5 text-[10px] font-semibold tracking-widest text-brand-link sm:text-xs",
+        "inline-flex max-w-full items-center gap-2 rounded-md border border-l-2 border-l-star bg-card/80 px-3 py-1.5 font-mono text-[11px] font-medium tracking-wide text-brand-link sm:text-xs",
         className
       )}
     >

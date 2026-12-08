@@ -6,7 +6,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-geist);
+  --font-display: var(--font-space-grotesk);
   --color-brand: var(--brand);
   --color-brand-start: var(--brand-start);
   --color-brand-deep: var(--brand-deep);
@@ -15,7 +16,7 @@
   --color-star-soft: var(--star-soft);
   --color-lavender: var(--lavender);
   --color-brand-link: var(--brand-link);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-jetbrains-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -52,13 +53,13 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --brand: oklch(0.54134 0.24659 293.009);
   --brand-start: oklch(0.49067 0.24123 292.581);
   --brand-deep: oklch(0.25733 0.08607 281.288);
-  --star: oklch(0.76859 0.16466 70.08);
+  --star: oklch(0.789 0.154 211.53);
   --star-foreground: var(--brand-deep);
-  --star-soft: oklch(0.92428 0.11513 95.746);
+  --star-soft: oklch(0.917 0.08 205.04);
   --lavender: oklch(0.81116 0.10129 293.571);
   --brand-link: var(--brand-start);
   --background: oklch(0.988 0.004 293);
@@ -121,34 +122,45 @@
 @utility bg-hero-glow {
   background-image:
     radial-gradient(
-      ellipse at 80% 30%,
-      color-mix(in oklch, var(--lavender) 22%, transparent),
-      transparent 60%
+      ellipse 70% 60% at 10% 0%,
+      color-mix(in oklch, var(--brand) 12%, transparent),
+      transparent 70%
     ),
     radial-gradient(
-      ellipse at 90% 85%,
-      color-mix(in oklch, var(--star-soft) 14%, transparent),
-      transparent 40%
+      ellipse 50% 45% at 100% 100%,
+      color-mix(in oklch, var(--star) 12%, transparent),
+      transparent 70%
     );
 }
 
+/* Faint blueprint grid; pair with a mask on a decorative layer. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--brand) 9%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--brand) 9%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 44px 44px;
+}
+
 @utility text-brand-gradient {
-  background-image: linear-gradient(100deg, var(--brand-link), var(--brand));
+  background-image: linear-gradient(100deg, var(--brand), oklch(0.52 0.13 228));
   background-clip: text;
   color: transparent;
-}
 
-@utility animate-star-float {
-  animation: star-float 7s ease-in-out infinite;
-}
-
-@keyframes star-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-4deg);
+  .dark & {
+    background-image: linear-gradient(100deg, var(--lavender), var(--star));
   }
-  50% {
-    transform: translateY(-12px) rotate(4deg);
+
+  @media (forced-colors: active) {
+    background: none;
+    color: CanvasText;
   }
 }
 
@@ -164,6 +176,11 @@
   }
   a:focus-visible {
     @apply rounded-sm outline-2 outline-offset-4 outline-ring;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
   }
   ::selection {
     @apply bg-lavender text-brand-deep;

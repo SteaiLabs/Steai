@@ -8,7 +8,8 @@ Steai is a payment and discovery layer for AI agents on Stellar. Agents find thi
 | --- | --- |
 | Web app (Explorer, guides, Provider Portal) | <https://steai.zenno.moe> |
 | Gateway API | <https://api-steai.zenno.moe> · [OpenAPI catalog](https://api-steai.zenno.moe/v1/catalog/openapi.json) · [x402 Bazaar](https://api-steai.zenno.moe/discovery/resources) |
-| SOW 1 evidence for reviewers | [docs/sow-1/](docs/sow-1/README.md) · [evidence](docs/sow-1/evidence.md) · [smoke test report](docs/sow-1/week-4-test-report.md) |
+| Proof of work (Stellar Testnet) | [Provider Portal, Claude Desktop and Stellar Expert screenshots](docs/sow-1/proof-of-work.html) |
+| Archived SOW 1 evidence | [docs/sow-1/](docs/sow-1/README.md) · [evidence](docs/sow-1/evidence.md) · [smoke test report](docs/sow-1/week-4-test-report.md) |
 
 ## How it works
 

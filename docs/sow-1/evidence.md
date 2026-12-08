@@ -19,7 +19,7 @@ Reviewer entry point. Everything below runs on **Stellar Testnet**; every paymen
 | | MCP and catalog links | [OpenAPI](https://api-steai.zenno.moe/v1/catalog/openapi.json) · [x402 Bazaar](https://api-steai.zenno.moe/discovery/resources) · [agent guide](https://steai.zenno.moe/docs/agents) |
 | | Agent paying for a service; spending limit blocking a call | Claude Code model run [7918f0fa…](https://stellar.expert/explorer/testnet/tx/7918f0faeed8645c2b9fde40cba03ad6ad805d8d80154e4fa43f9fa928e99a17); three limit blocks ([report](week-4-test-report.md#sow-smoke-scenarios)) |
 | | Live web app; provider managing services and payouts | <https://steai.zenno.moe> — Provider Portal (Freighter sign-in, domains, services, earnings with Stellar Expert links), Explorer, guides; [Week 3 browser evidence](week-3-browser-evidence.md) |
-| | Claude Desktop and Provider Portal screenshots | [Walkthrough](screenshot-walkthrough.md): catalog search, one [Desktop payment](https://stellar.expert/explorer/testnet/tx/0fe0327f51cbdd6c0a60a296021d3c30a8e6a6de9b1183af074654d9ed5a59c7), a blocked call, wallet status and provider earnings |
+| | Claude Desktop and Provider Portal screenshots | [Walkthrough](screenshot-walkthrough.md): catalog search, one [Desktop payment](https://stellar.expert/explorer/testnet/tx/5341cbdd6e89194fb6194f8d24033ce1020140bb73655e927846cc97dc341937), a blocked call, wallet status and provider earnings |
 | **4. Testnet deployment, smoke tests & handover** | Live URL | <https://steai.zenno.moe>, <https://api-steai.zenno.moe> |
 | | Sample services in the 19 November smoke test | `demo-echo`, `llm-chat` (real LLM), `demo-provider-outage` |
 | | Smoke test report | [week-4-test-report.md](week-4-test-report.md) |

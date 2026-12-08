@@ -34,7 +34,7 @@ export default async function OpenGraphImage(): Promise<ImageResponse> {
         {siteConfig.tagline}
       </div>
       <div
-        style={{ display: "flex", marginTop: 40, color: "#FDE68A", fontSize: 22, letterSpacing: 4 }}
+        style={{ display: "flex", marginTop: 40, color: "#A5F3FC", fontSize: 22, letterSpacing: 4 }}
       >
         STELLAR TESTNET · USDC · x402
       </div>

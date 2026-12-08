@@ -36,22 +36,17 @@ export function BrandMark({
       </defs>
       <rect width="64" height="64" rx="14" fill={`url(#${id}-bg)`} />
       <path
-        d="M18 52V31a14 14 0 0 1 28 0v21M13 52H51"
+        d="M21 19L10 32L21 45M43 19L54 32L43 45"
         fill="none"
         className="stroke-white"
-        strokeWidth="4"
+        strokeWidth="4.5"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <path
-        d="M32 25Q33.3 33.7 42 35Q33.3 36.3 32 45Q30.7 36.3 22 35Q30.7 33.7 32 25Z"
+        d="M32 21Q33.4 30.6 43 32Q33.4 33.4 32 43Q30.6 33.4 21 32Q30.6 30.6 32 21Z"
         fill={`url(#${id}-star)`}
       />
-      <path
-        d="M49 8Q49.6 12.4 54 13Q49.6 13.6 49 18Q48.4 13.6 44 13Q48.4 12.4 49 8Z"
-        className="fill-star-soft"
-      />
-      <circle cx="18" cy="31" r="3" className="fill-lavender" />
-      <circle cx="46" cy="31" r="3" className="fill-lavender" />
     </svg>
   );
 }

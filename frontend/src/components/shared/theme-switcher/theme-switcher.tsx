@@ -19,7 +19,7 @@ export const ThemeSwitcher = () => {
       <Button
         variant="ghost"
         size="icon-lg"
-        className="size-11 rounded-full text-brand-link"
+        className="size-11 rounded-lg text-brand-link"
         onClick={toggleTheme}
         aria-label="Toggle theme"
       >

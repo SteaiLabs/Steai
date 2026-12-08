@@ -7,16 +7,12 @@
       <stop offset="1" stop-color="#1E1B4B"/>
     </linearGradient>
     <linearGradient id="steai-star" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FDE68A"/>
-      <stop offset="1" stop-color="#F59E0B"/>
+      <stop offset="0" stop-color="#A5F3FC"/>
+      <stop offset="1" stop-color="#22D3EE"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#steai-bg)"/>
-  <path d="M18 52V31a14 14 0 0 1 28 0v21" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-  <path d="M13 52H51" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-  <path d="M32 25Q33.3 33.7 42 35Q33.3 36.3 32 45Q30.7 36.3 22 35Q30.7 33.7 32 25Z" fill="url(#steai-star)"/>
-  <path d="M49 8Q49.6 12.4 54 13Q49.6 13.6 49 18Q48.4 13.6 44 13Q48.4 12.4 49 8Z" fill="#FDE68A"/>
-  <circle cx="18" cy="31" r="3" fill="#C4B5FD"/>
-  <circle cx="46" cy="31" r="3" fill="#C4B5FD"/>
-  <text x="78" y="43" font-family="Inter, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="800" letter-spacing="-0.5"><tspan fill="#FFFFFF">Ste</tspan><tspan fill="#7C3AED">ai</tspan></text>
+  <path d="M21 19L10 32L21 45M43 19L54 32L43 45" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 21Q33.4 30.6 43 32Q33.4 33.4 32 43Q30.6 33.4 21 32Q30.6 30.6 32 21Z" fill="url(#steai-star)"/>
+  <text x="78" y="43" font-family="'Space Grotesk', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="700" letter-spacing="-1.2"><tspan fill="#FFFFFF">steai</tspan><tspan fill="#22D3EE">.</tspan></text>
 </svg>

@@ -111,7 +111,7 @@
 								<strong>1. Gateway core and x402 payments — completed on Testnet</strong>
 							</p>
 							<p style="margin-top:0pt; margin-bottom:1pt; line-height:115%; font-size:10.5pt">
-								Providers sign in with a Stellar wallet and verify their domain and payout wallet before listing a service. The gateway signs the request it forwards to the provider and collects USDC only after a valid response. Retrying the same request does not trigger a second charge.<br>Screenshots: <a href="https://files.catbox.moe/i8mald.png">Provider checklist</a> · <a href="https://files.catbox.moe/m69124.png">Verified domain and active service</a> · <a href="https://files.catbox.moe/bayuk2.png">New service form</a>.
+								Providers sign in with a Stellar wallet and verify their domain and payout wallet before listing a service. The gateway signs the request it forwards to the provider and collects USDC only after a valid response. Retrying the same request does not trigger a second charge.<br>Screenshots: <a href="https://files.catbox.moe/nd4nla.png">Provider checklist</a> · <a href="https://files.catbox.moe/z3cd8h.png">Verified domain and active services</a> · <a href="https://files.catbox.moe/iwqzcn.png">New service form</a>.
 							</p>
 						</td>
 					</tr>
@@ -141,7 +141,7 @@
 								<strong>4. Public Testnet deployment and handover — partially complete</strong>
 							</p>
 							<p style="margin-top:0pt; margin-bottom:1pt; line-height:115%; font-size:10.5pt">
-								The team deployed three sample services, tested the payment and payout flow, and prepared a provider verification kit and onboarding guides. The Week 4 tests used Claude Code and a custom HTTP agent. On 25 November, Claude Desktop paid for one answer and refused a second call above the buyer’s price limit.
+								The team deployed three sample services, tested the payment and payout flow, and prepared a provider verification kit and onboarding guides. The Week 4 tests used Claude Code and a custom HTTP agent. On 7 December, Claude Desktop paid for one answer and refused a second call above the buyer’s price limit.
 							</p>
 						</td>
 					</tr>
@@ -180,7 +180,7 @@
 								<strong>2. Two providers received USDC in one transaction</strong>
 							</p>
 							<p style="margin-top:0pt; margin-bottom:1pt; line-height:115%; font-size:10.5pt">
-								The <a href="https://stellar.expert/explorer/testnet/tx/e01314096a5edae4714bf6d9f9e26200d1e795e844178f2bb922f9415b6c0da4">batch payout</a> paid 0.060 USDC to one provider and 0.020 to the other. Across the Week 4 runs, all 10 settled requests and all 4 payout batches matched their on-chain transfers. None of the 7 failed requests had a payment transaction.<br>Screenshots: <a href="https://files.catbox.moe/ydfdm1.png">Earnings before the Desktop call</a> · <a href="https://files.catbox.moe/nj2m3h.png">Payout history</a> · <a href="https://files.catbox.moe/0tyl12.png">Provider share and platform fee</a> · <a href="https://files.catbox.moe/1tbd2e.png">Two transfers in the 19 November batch</a>.
+								The <a href="https://stellar.expert/explorer/testnet/tx/e01314096a5edae4714bf6d9f9e26200d1e795e844178f2bb922f9415b6c0da4">batch payout</a> paid 0.060 USDC to one provider and 0.020 to the other. Across the Week 4 runs, all 10 settled requests and all 4 payout batches matched their on-chain transfers. None of the 7 failed requests had a payment transaction.<br>Screenshots: <a href="https://files.catbox.moe/20x9ow.png">Earnings summary</a> · <a href="https://files.catbox.moe/hnaoze.png">Payout history</a> · <a href="https://files.catbox.moe/0wnv6t.png">Provider share and platform fee</a> · <a href="https://files.catbox.moe/1tbd2e.png">Two transfers in the 19 November batch</a>.
 							</p>
 						</td>
 					</tr>
@@ -190,7 +190,7 @@
 								<strong>3. Agent payment, spending limits and provider onboarding</strong>
 							</p>
 							<p style="margin-top:0pt; margin-bottom:1pt; line-height:115%; font-size:10.5pt">
-								Claude Code discovered a service and <a href="https://stellar.expert/explorer/testnet/tx/7918f0faeed8645c2b9fde40cba03ad6ad805d8d80154e4fa43f9fa928e99a17">paid for one call</a>. In three separate tests, the bridge refused to sign when the price exceeded the per-call limit, the call would exceed the daily budget, or the category was not allowed. In a local browser test, a provider signed in, verified a domain and published an echo service priced at 0.011 USDC including the fee. On 25 November, Claude Desktop <a href="https://files.catbox.moe/cuyulv.png">discovered the service</a>, <a href="https://files.catbox.moe/dnz1yt.png">paid 0.022 USDC for one answer</a> (<a href="https://stellar.expert/explorer/testnet/tx/0fe0327f51cbdd6c0a60a296021d3c30a8e6a6de9b1183af074654d9ed5a59c7">Stellar Expert receipt</a>; <a href="https://files.catbox.moe/coxiy6.png">receipt screenshot</a>) and <a href="https://files.catbox.moe/ds3ugd.png">blocked a second call above its price limit</a>. The <a href="https://files.catbox.moe/du6tcb.png">final wallet status</a> shows 0.022 USDC spent and nothing pending.
+								Claude Code discovered a service and <a href="https://stellar.expert/explorer/testnet/tx/7918f0faeed8645c2b9fde40cba03ad6ad805d8d80154e4fa43f9fa928e99a17">paid for one call</a>. In three separate tests, the bridge refused to sign when the price exceeded the per-call limit, the call would exceed the daily budget, or the category was not allowed. In a local browser test, a provider signed in, verified a domain and published an echo service priced at 0.011 USDC including the fee. On 7 December, Claude Desktop <a href="https://files.catbox.moe/4qgf62.png">discovered the service</a>, <a href="https://files.catbox.moe/iel6is.png">paid 0.022 USDC for one answer</a> (<a href="https://stellar.expert/explorer/testnet/tx/5341cbdd6e89194fb6194f8d24033ce1020140bb73655e927846cc97dc341937">Stellar Expert receipt</a>; <a href="https://files.catbox.moe/25fj26.png">receipt screenshot</a>) and <a href="https://files.catbox.moe/rgmcd0.png">blocked a second call above its price limit</a>. The <a href="https://files.catbox.moe/tj52ht.png">final wallet status</a> shows 0.022 USDC spent and nothing pending.
 							</p>
 						</td>
 					</tr>
@@ -200,7 +200,7 @@
 								<strong>4. Public deployment and handover</strong>
 							</p>
 							<p style="margin-top:0pt; margin-bottom:1pt; line-height:115%; font-size:10.5pt">
-								On 19 November 2026, the deployment test exercised three services: echo, LLM chat and a simulated provider outage. Both successful services returned paid results; the outage returned no charge. The prices agreed across the public catalog and the gateway’s payment quotes for all three services. On 25 November the outage service was no longer listed. Lookup failed before reaching the provider; the <a href="https://files.catbox.moe/qf5jfw.png">before-and-after wallet comparison</a> shows no change in balance.
+								On 19 November 2026, the deployment test exercised three services: echo, LLM chat and a simulated provider outage. Both successful services returned paid results; the outage returned no charge. The prices agreed across the public catalog and the gateway’s payment quotes for all three services. On 7 December the outage service was no longer listed. Lookup failed before reaching the provider; the <a href="https://files.catbox.moe/f4983g.png">before-and-after wallet comparison</a> shows no change in balance.
 							</p>
 						</td>
 					</tr>
@@ -210,7 +210,7 @@
 								<strong>Public service catalog</strong>
 							</p>
 							<p style="margin-top:0pt; margin-bottom:1pt; line-height:115%; font-size:10.5pt">
-								Buyers can browse services and prices in the <a href="https://steai.zenno.moe/services">Service Explorer</a>. Agents can retrieve the same listings from the <a href="https://api-steai.zenno.moe/v1/services">public catalog API</a> without a provider account.<br>Screenshots: <a href="https://files.catbox.moe/t1srup.png">Gateway home page</a> · <a href="https://files.catbox.moe/t6kqra.png">Listed price including fees</a>.
+								Buyers can browse services and prices in the <a href="https://steai.zenno.moe/services">Service Explorer</a>. Agents can retrieve the same listings from the <a href="https://api-steai.zenno.moe/v1/services">public catalog API</a> without a provider account.<br>Screenshots: <a href="https://files.catbox.moe/t1srup.png">Gateway home page</a> · <a href="https://files.catbox.moe/lpociy.png">Listed prices including fees</a>.
 							</p>
 						</td>
 					</tr>

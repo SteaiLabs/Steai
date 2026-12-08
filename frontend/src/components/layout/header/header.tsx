@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Menu } from "lucide-react";
+import { LayoutDashboard, Menu } from "lucide-react";
 
 import { routes } from "@/config/routes";
 
@@ -20,18 +20,21 @@ import { UserMenu } from "@/features/auth";
 
 export const Header = () => {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl">
-      <div className="container flex h-20 max-w-6xl items-center gap-3">
-        <Link href={routes.home} aria-label="Steai home" className="rounded-lg">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
+      <div className="container flex h-16 max-w-6xl items-center gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <Link href={routes.home} aria-label="Steai home" className="w-fit rounded-lg">
           <BrandLogo />
         </Link>
         <HeaderNav />
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-2 lg:justify-self-end">
           <div className="hidden lg:block">
             <ThemeSwitcher />
           </div>
-          <Button asChild className="hidden lg:inline-flex">
-            <Link href={routes.dashboard.services}>Provider Portal</Link>
+          <Button asChild variant="outline" className="hidden lg:inline-flex">
+            <Link href={routes.dashboard.services}>
+              <LayoutDashboard aria-hidden="true" />
+              Provider Portal
+            </Link>
           </Button>
           <UserMenu variant="compact" />
           <DropdownMenu>

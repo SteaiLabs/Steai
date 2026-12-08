@@ -18,7 +18,10 @@ const links = [
 export function HeaderNav(): ReactElement {
   const pathname = usePathname();
   return (
-    <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:ml-auto lg:flex">
+    <nav
+      aria-label="Primary navigation"
+      className="hidden items-center gap-0.5 rounded-full border bg-muted/60 p-1 lg:flex"
+    >
       {links.map(({ href, label }) => {
         const active =
           !href.includes("#") && (pathname === href || pathname.startsWith(href + "/"));
@@ -28,9 +31,9 @@ export function HeaderNav(): ReactElement {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-accent",
+              "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
               active
-                ? "bg-secondary text-brand-link"
+                ? "bg-card text-foreground shadow-sm ring-1 ring-border"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >

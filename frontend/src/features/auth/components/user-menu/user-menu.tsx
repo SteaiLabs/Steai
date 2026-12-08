@@ -45,7 +45,7 @@ export function UserMenu({ variant = "default" }: UserMenuProps) {
   const isSessionResolving = !hasHydrated || (Boolean(session?.accessToken) && isPending);
 
   if (isCompact && isSessionResolving) {
-    return <div className="size-11 animate-pulse rounded-full bg-muted" aria-hidden="true" />;
+    return <div className="size-11 animate-pulse rounded-lg bg-muted" aria-hidden="true" />;
   }
 
   if (!isCompact && isPending) {
@@ -63,7 +63,7 @@ export function UserMenu({ variant = "default" }: UserMenuProps) {
           <Button
             variant="outline"
             size="icon-lg"
-            className="size-11 rounded-full"
+            className="size-11 rounded-lg"
             aria-label="Open account menu"
           >
             <CircleUserRound className="size-5 text-brand-link" aria-hidden="true" />
@@ -94,7 +94,7 @@ export function UserMenu({ variant = "default" }: UserMenuProps) {
     <span>{initials}</span>
   );
   const avatarContent = (
-    <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full bg-secondary text-sm font-semibold text-brand-link">
+    <span className="relative flex size-8 items-center justify-center overflow-hidden rounded-md bg-brand-gradient font-mono text-xs font-semibold text-white">
       {avatar}
     </span>
   );
@@ -106,7 +106,7 @@ export function UserMenu({ variant = "default" }: UserMenuProps) {
           <Button
             variant="outline"
             size="icon-lg"
-            className="size-11 rounded-full p-0"
+            className="size-11 rounded-lg p-0"
             aria-label="Open account menu"
           >
             {avatarContent}

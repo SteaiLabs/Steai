@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 
 import { GoogleAnalytics } from "@next/third-parties/google";
 
@@ -13,14 +13,20 @@ import { Toaster } from "@/ui";
 
 import "@/tailwind";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geist = Geist({
+  variable: "--font-geist",
   display: "swap",
   subsets: ["latin"]
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  display: "swap",
+  subsets: ["latin"]
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"]
 });
 
@@ -41,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang={siteConfig.locale} suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${geistMono.variable} flex min-h-screen w-full flex-col font-sans antialiased`}
+        className={`${geist.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} flex min-h-screen w-full flex-col font-sans antialiased`}
       >
         <AppProviders>
           {children}
