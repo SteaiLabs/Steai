@@ -67,11 +67,11 @@ CI: [run 44451526423](https://github.com/zennomi/steai/actions/runs/44451526423)
 
 | Week | Evidence |
 | --- | --- |
-| 1 | First x402 settlement [330de16c…](https://stellar.expert/explorer/testnet/tx/330de16ccb64fc5ddf9124023b74b7b90bf17814b6e08266d251e3eaedb934b4); provider failure not charged; signature tampering rejected — [week-1-runbook](week-1-runbook.md#evidence-record) |
-| 2 | Replay/duplicate/409/429/timeout/recovery cases; batch payout to four wallets [6382069e…](https://stellar.expert/explorer/testnet/tx/6382069e37af125c89aaeb84b30260bef7c89c01dec8dbcbe6cef080a5fcd566) — [week-2-runbook](week-2-runbook.md#live-evidence--2026-11-03) |
-| 3 | Real stdio MCP payment [f311419b…](https://stellar.expert/explorer/testnet/tx/f311419b2d3cd56c4ed2ffd706147d899cf9eff15c89f7ffffe1a7876dbdede3), spending blocks, Claude Code model run [90fa9b82…](https://stellar.expert/explorer/testnet/tx/90fa9b823528aafef17d1579a857077a97cab6da4b7adffc1018f68a1c030df8), portal onboarding — [week-3 evidence](week-3-live-evidence.md), [model](week-3-model-evidence.md), [browser](week-3-browser-evidence.md) |
+| 1 | x402 settlement [67661207…](https://stellar.expert/explorer/testnet/tx/67661207c6d7e90ea6b135f52031e912b9868898d8205ed9ecc6bb08a0256851); provider failure not charged; signature tampering rejected — [week-1-runbook](week-1-runbook.md#evidence-record) |
+| 2 | Replay/duplicate/409/429/timeout/recovery cases; batch payout to three wallets [5a953ee1…](https://stellar.expert/explorer/testnet/tx/5a953ee1113c4ef95128ee90165ba7b9f22291c9947c4fbefa221cf36fcf93d8) — [week-2-runbook](week-2-runbook.md#live-evidence--2026-12-08) |
+| 3 | Real stdio MCP payment [5ae05070…](https://stellar.expert/explorer/testnet/tx/5ae050701ef78dee3063fae77702ab320e174335635fffc7c6a7ed73b3277308), spending blocks, Claude Code model run [5a3d857b…](https://stellar.expert/explorer/testnet/tx/5a3d857b888c718e9aa6f823e34237e5396c7fe53021eddb626cb99e4459d10f), portal onboarding — [week-3 evidence](week-3-live-evidence.md), [model](week-3-model-evidence.md), [browser](week-3-browser-evidence.md) |
 
-Note: Weeks 1–2 recorded provider failures as HTTP 502/504; since Week 4 the gateway answers 424 for the same outcome.
+Note: the Week 1–3 rows link to local runs on 2026-12-08; provider failures there return HTTP 424, as in Week 4.
 
 ## Not covered by this automated run
 

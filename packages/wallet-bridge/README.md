@@ -130,7 +130,7 @@ Recovery calls the existing recovery path: known request IDs use status lookup; 
 
 ## Opt-in live Testnet smoke
 
-The real stdio → local API → signed provider → OZ Channels/Testnet RPC loop was verified on 2026-11-05. See [sanitized live evidence](../../docs/sow-1/week-3-live-evidence.md). Claude Code headless was attempted but blocked by missing login; Desktop UI/Cursor interoperability is **not** claimed.
+The real stdio → local API → signed provider → OZ Channels/Testnet RPC loop was verified on 2026-12-08. See [sanitized live evidence](../../docs/sow-1/week-3-live-evidence.md). Claude Code headless was attempted but blocked by missing login; Desktop UI/Cursor interoperability is **not** claimed.
 
 From the repository root, with existing migrated local Postgres/Redis and privately configured `backend/.env`:
 

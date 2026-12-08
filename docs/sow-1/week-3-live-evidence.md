@@ -1,10 +1,10 @@
-# Week 3 live Testnet evidence — 2026-11-05
+# Week 3 live Testnet evidence — 2026-12-08
 
 ## Result
 
 **Real stdio/payment loop passed. Headless model-client invocation is blocked by Claude Code login; Desktop UI is not validated.**
 
-Observed 2026-11-05 **16:57:14–16:59:59 UTC**, run `a74e54f4-1003-484c-8c71-a632b7294fb4`, Node `24.22.1`, pnpm `12.16.1`.
+Observed 2026-12-08 **04:04:21–04:04:58 UTC**, run `3e038baa-0fc7-4319-b45a-38b63a370678`, Node `24.22.1`, pnpm `12.16.1`.
 
 The test used the actual MCP SDK `Client` + `StdioClientTransport` launching the built bridge executable, an independently started API at `http://localhost:3100`, the existing signed sample provider on a unique loopback port, real OZ Channels Testnet, and public Stellar Testnet RPC. No in-memory transport or fake payment network was used for these observations.
 
@@ -26,30 +26,30 @@ The no-signature checks use the real durable ledger's signing-intent invariant: 
 
 ## Public payment evidence
 
-- Payer: `GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN`
-- Balance before: **77.5535875 USDC**
-- Balance after success, recovery and provider failure: **77.5425875 USDC**
+- Payer: `GAC3BDFICYGIUMIVPP2PDTPYSFIO7NGXCV5MRH7SGD3G7HBKMP4PHB2M`
+- Balance before: **21.9089000 USDC**
+- Balance after success, recovery and provider failure: **21.8979000 USDC**
 - Delta: **0.0110000 USDC**, exactly the fee-inclusive successful call
-- Settled request: `839e7b91-1fde-413e-bf9f-536b8d9e0fb7`
-- Original reservation: `c2b905e5-9f0a-476a-ade3-7d40082e9f39`
-- Transaction: [`f311419b2d3cd56c4ed2ffd706147d899cf9eff15c89f7ffffe1a7876dbdede3`](https://stellar.expert/explorer/testnet/tx/f311419b2d3cd56c4ed2ffd706147d899cf9eff15c89f7ffffe1a7876dbdede3)
-- Failed-provider request: `20557865-72b7-4770-a42e-d5848ecf2d48`
+- Settled request: `d84bac98-6a63-44bf-a15e-015676abacca`
+- Original reservation: `b3e6a157-de4c-449c-a6c1-62d17147fbb2`
+- Transaction: [`5ae050701ef78dee3063fae77702ab320e174335635fffc7c6a7ed73b3277308`](https://stellar.expert/explorer/testnet/tx/5ae050701ef78dee3063fae77702ab320e174335635fffc7c6a7ed73b3277308)
+- Failed-provider request: `0505a5d1-c8ce-4b48-9a3d-f3f55a08083f`
 
 The transaction was checked through live Testnet RPC. The Stellar Expert link is supplied for independent inspection; this is not a claim that its browser UI was exercised.
 
 Created service IDs, all left **Draft**:
 
-- Echo: `7a95a2f2-3d2b-493e-b734-7b07b46ee660`
-- Failure: `25a6663c-da42-4aa0-8d61-1611feb5a804`
-- Draft control: `ab809ca4-3413-4d7a-ba9f-775559a817d4`
+- Echo: `5e7752ec-ea60-4251-99de-78c815fbb61d`
+- Failure: `7211a4ed-f3cf-4924-8496-65ad5c554649`
+- Draft control: `86d28573-a1a3-4000-94ed-f2e527c499d6`
 
-Domain `2e1f41fa-05a5-4717-be6b-582372274b92` and request/payment history remain. The successful payment's provider liability is preserved; no payout or history deletion was performed.
+Domain `98aee8c0-123e-4ed8-8bd9-eceb3f9321d2` and request/payment history remain. The successful payment's provider liability is preserved; no payout or history deletion was performed.
 
 ## Headless client blocker
 
-Claude Code **2.1.215** was actually launched with `-p`, an isolated MCP JSON configuration, `--strict-mcp-config`, no built-in tools (`--tools ''`), only the three read-only bridge tools allowed, `call_service` denied, `dontAsk` permissions, hooks/skills/Chrome disabled, no session persistence, and a **$0.50 model-call budget / 120-second deadline**. The bridge's payment limits were first set to **zero** without resetting its ledger.
+Claude Code **2.1.337** was actually launched with `-p`, an isolated MCP JSON configuration, `--strict-mcp-config`, no built-in tools (`--tools ''`), only the three read-only bridge tools allowed, `call_service` denied, `dontAsk` permissions, hooks/skills/Chrome disabled, no session persistence, and a **$0.50 model-call budget / 120-second deadline**. The bridge's payment limits were first set to **zero** without resetting its ledger.
 
-Observed: process exit **1**, authentication-required / **not logged in** response, **zero tool invocations/results**. Therefore an SDK stdio integration is proven, but a Claude Code model-driven tool invocation is **blocked**, not passed. No agent was given shell/file tools or backend secrets. Cursor was present, but its available CLI advertised unrestricted print-mode tools; it was not launched as a less-restricted substitute. No real Claude Desktop/Cursor configuration was changed, and no Desktop UI validation is claimed.
+Observed: process exit **1**, authentication-required / **not logged in** response, **zero tool invocations/results**. Therefore an SDK stdio integration is proven, but a Claude Code model-driven tool invocation is **blocked**, not passed. The driver passes an empty `--setting-sources`, so the CLI did not load the user's login. No agent was given shell/file tools or backend secrets. No real Claude Desktop/Cursor configuration was changed, and no Desktop UI validation is claimed. The model-driven run with user settings is recorded separately in [week-3-model-evidence.md](week-3-model-evidence.md).
 
 ## Reproduction
 
@@ -78,7 +78,7 @@ Each paid tool call is limited to 0.011 USDC; the two calls authorize at most 0.
 
 ## Private evidence and safety
 
-The driver printed an OS-temporary canonical directory containing its private report/home/logs. For this run the directory basename is `steai-week3-tHbeVN`, with `report.json` and `bridge/` inside. The full local path is retained in the execution output, not needed by other machines. Permissions were separately verified: directory/home **0700**, report/key/config/ledger **0600**.
+The driver printed an OS-temporary canonical directory containing its private report/home/logs. For this run the directory basename is `steai-week3-rQ1oQP`, with `report.json` and `bridge/` inside. The directory was later moved intact to private storage outside the repository; its path is not needed by other machines. Permissions were separately verified: directory/home **0700**, report/key/config/ledger **0600**.
 
 Backend `.env` was parsed only inside the observer process. Only the payer seed was extracted to the 0600 import file; it was never passed as a CLI argument or bridge environment variable. Bridge and headless processes received an allowlisted host environment, not backend credentials. Private reports/logs/wallet/replay files remain outside Git. The retained successful-run home has zero payment caps and intact history.
 

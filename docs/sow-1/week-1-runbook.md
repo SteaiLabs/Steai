@@ -192,7 +192,7 @@ pnpm --filter @steai/backend provider:sample -- --port 4100 --token 'steai-verif
 pnpm --filter @steai/backend x402:pay echo
 ```
 
-Expected evidence: the gateway returns `502 {"charged":false}`, no `PAYMENT-RESPONSE` is emitted, and the request row is `PROVIDER_FAILED` with no transaction hash. A direct request with a tampered `X-Steai-Signature` is rejected with HTTP 401 by the sample provider.
+Expected evidence: the gateway returns `424` (not charged), no `PAYMENT-RESPONSE` is emitted, and the request row is `PROVIDER_FAILED` with no transaction hash. A direct request with a tampered `X-Steai-Signature` is rejected with HTTP 401 by the sample provider.
 
 ### Direct smoke test without payment
 
@@ -236,8 +236,8 @@ Verified the cleaned portal against the real API and signed sample provider. Por
 | Optional fields | Created and edited `demo-blank-1103` with blank description/category and blank JSON formats; optional strings were omitted and JSON round-tripped as `{}`. |
 | Recovery | A failed service refetch and successful retry both preserved unsaved edits. Cancel discarded changes without saving. Account-load failure now offers Retry rather than an endless skeleton. |
 | Responsive/navigation | Checked at 390px and desktop width; no horizontal form overflow. Services remained active on New/Edit, authenticated sign-in redirected to Services, and `/dashboard/users` returned 404. Clipboard failure feedback and selectable command text worked in the unfocused automated browser. |
-| Live paid call | `HTTP 200`, `mock-image-v1` response with two image URLs, transaction [`cf368ada…da0ccc67`](https://stellar.expert/explorer/testnet/tx/cf368adaa4bdad3787bd297b306ac9d8e607a5f3e509c212dd9c055cda0ccc67), total 0.011 USDC. |
-| Failure safety | A paid attempt with `mock.fail: true, status: 503` returned `HTTP 502` and `charged: false`, with no settlement header printed. |
+| Live paid call | 2026-12-08, `image-generation` on the sample provider (`localhost:4100/image`): `HTTP 200`, `mock-image-v1` response with two image URLs, transaction [`eb7d0e4a…1444f10f`](https://stellar.expert/explorer/testnet/tx/eb7d0e4ae27eda6e4f20d65b64a0c01ced03a584542b21230b81f43a1444f10f), total 0.0011 USDC paid by `GAC3…HB2M`. |
+| Failure safety | 2026-12-08: a paid attempt with `mock.fail: true, status: 503` returned `HTTP 424`; the row is `PROVIDER_FAILED` with `provider_status_code=503` and no transaction. |
 
 Authentication for these browser checks used a real SEP-10 challenge signed by the configured testnet payer key, with the returned session loaded into the isolated local demo origin. Freighter’s interactive signing prompt was **not** exercised; verify it manually before recording. No private keys or auth tokens were committed. The two temporary demo services were left as Draft, and verification processes were stopped after testing.
 
@@ -245,17 +245,19 @@ Known API limitation: optional description/category may be omitted, but a saved 
 
 ## Evidence record
 
-Live Testnet run on 2026-10-31. The backend ran locally with `GATEWAY_ALLOW_INSECURE_PROVIDER_URLS=true` against the OpenZeppelin Channels testnet facilitator. Onboarding (steps 3.1 to 3.6) was driven through the API with the provider payout key signing the SEP-10 challenge, not through the Freighter UI. Service `echo` was priced at 0.01 USDC, plus a 0.001 USDC platform fee.
+Live Testnet run on 2026-12-08. The backend ran locally on port 3200 with `GATEWAY_ALLOW_INSECURE_PROVIDER_URLS=true` against the OpenZeppelin Channels testnet facilitator, with the background worker running and `PAYOUT_ENABLED=false`. The payer was `GAC3…HB2M`; the signed sample provider ran on `localhost:4100`, an already verified domain. Service `echo` was priced at 0.01 USDC, plus a 0.001 USDC platform fee.
 
-| Check                               | Evidence                                                                                                                                                                                                                                                                     |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unpaid call                         | `HTTP 402` with a `PAYMENT-REQUIRED` header                                                                                                                                                                                                                                  |
-| Payer → treasury settlement         | [`330de16c…edb934b4`](https://stellar.expert/explorer/testnet/tx/330de16ccb64fc5ddf9124023b74b7b90bf17814b6e08266d251e3eaedb934b4), successful in ledger 5479835. The treasury `GAM6…PBFQ` USDC balance went from 0 to 0.0110000                                             |
-| `service_request` settled row       | `status=3 (SETTLED)`, `provider_status_code=200`, `provider_amount=100000`, `fee_amount=10000`, `total_amount=110000`, `payer=GCZH5LHQ…CENN`, `tx_hash=330de16c…`                                                                                                            |
-| Provider failure without settlement | Provider stopped: `502 {"charged":false}`, row `status=4 (PROVIDER_FAILED)`, `failure_reason=connect ECONNREFUSED …:4100`, no `tx_hash`. Provider `--fail`: `502`, row `PROVIDER_FAILED`, `provider_status_code=500`, no `tx_hash`. The treasury balance stayed at 0.0110000 |
-| Insecure endpoint without the flag  | Gateway started without `GATEWAY_ALLOW_INSECURE_PROVIDER_URLS`: payment verified, then forwarding was refused (`Provider endpoint must use HTTPS …`). Row `PROVIDER_FAILED`, not charged                                                                                     |
-| Signature tampering                 | Sample provider returned `401 invalid_signature` for a changed body and `401 invalid_signature_encoding` for a changed signature. A correctly signed request returned `200`                                                                                                  |
-| MCP paid tool                       | `premium_echo` returned `{"echoed":"hello from MCP"}` with `paymentResponse.success=true`, tx [`88dc6e90…f03008`](https://stellar.expert/explorer/testnet/tx/88dc6e90d58b81d58e569432b22b6324f87078b8d4d7396bf93261cad5f03008)                                               |
+| Check | Evidence |
+| --- | --- |
+| Unpaid call | `HTTP 402` with a `PAYMENT-REQUIRED` header |
+| Payer → treasury settlement | [`67661207…0a256851`](https://stellar.expert/explorer/testnet/tx/67661207c6d7e90ea6b135f52031e912b9868898d8205ed9ecc6bb08a0256851), successful in ledger 6135625: `GAC3…HB2M` sent 0.0110000 USDC to the treasury `GAM6…PBFQ`, whose balance went from 0.0020000 to 0.0130000 |
+| `service_request` settled row | `status=3 (SETTLED)`, `provider_status_code=200`, `provider_amount=100000`, `fee_amount=10000`, `total_amount=110000`, `payer=GAC3BDFI…HB2M`, `tx_hash=67661207…` |
+| Provider failure without settlement | Provider stopped: `HTTP 424`, row `status=4 (PROVIDER_FAILED)`, `failure_reason=provider_transport_error`, no `tx_hash`. Provider `--fail`: `HTTP 424`, row `PROVIDER_FAILED`, `provider_status_code=500`, no `tx_hash`. The treasury balance stayed at 0.0130000 |
+| Insecure endpoint without the flag | Gateway started with `GATEWAY_ALLOW_INSECURE_PROVIDER_URLS` absent from both the environment and the env file: the payment was verified, then forwarding to the HTTP endpoint failed. `HTTP 424`, row `PROVIDER_FAILED` (`provider_transport_error`), no `tx_hash`, treasury balance unchanged |
+| Signature tampering | Sample provider returned `401 invalid_signature` for a changed body and `401 invalid_signature_encoding` for a changed signature. A correctly signed request returned `200` |
+| MCP paid tool | `premium_echo` returned `{"echoed":"hello from MCP"}` with `paymentResponse.success=true`, tx [`a2dcc2e9…213811d1`](https://stellar.expert/explorer/testnet/tx/a2dcc2e9211f0795ad76c60d7eb98a612e64240eaf88ec819723787a213811d1) |
+
+Exporting `GATEWAY_ALLOW_INSECURE_PROVIDER_URLS=false` does **not** disable the flag: the boolean config conversion turns the string `false` into `true`. An attempt made that way was forwarded and charged ([`2e2746a0…ad50ac1b`](https://stellar.expert/explorer/testnet/tx/2e2746a03aaca6fb07b443e487ea7b86960031efded50174e4f5b8e9ad50ac1b)), so the check above removed the variable instead.
 
 `env-cmd` lets `backend/.env` override shell variables. To point the scripts at a non-default backend URL, run them with `npx env-cmd --no-override`, for example `APP_URL=http://localhost:3002 npx env-cmd --no-override ts-node src/scripts/x402/pay-service.ts echo`.
 

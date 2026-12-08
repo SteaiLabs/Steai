@@ -92,49 +92,48 @@ Then run the frontend against `http://localhost:3000`, sign in as the provider, 
 
 Do not clear reservations or change unknown settlements to failed manually. RPC errors/retention gaps are not evidence of non-payment. Keep the saved private wallet files for subsequent testing; exports are sanitized, exclusive-create files with mode `0600`.
 
-## Live evidence — 2026-11-03
+## Live evidence — 2026-12-08
 
-Real local APIs on 3000/3002, frontend 3001, Postgres/Redis, signed sample provider, OZ Channels testnet and public Stellar RPC. Recovery worker interval shortened to five seconds for this run; its normal settle-staleness guard remained in effect. No payment/facilitator/ledger response was mocked.
+Real local APIs on 3200/3202 (3000 was taken by another process), frontend 3101, Postgres/Redis, the in-process signed sample provider, OZ Channels testnet and public Stellar RPC. The background recovery worker ran with its default interval and `PAYOUT_ENABLED=false`. The payer was `GAC3…HB2M`; the second payout wallet `GAFM…FLPL` was created fresh for this run. Smoke run `e17736f7-3f35-40e1-8067-30a0064c6ab9`, 03:55–03:59 UTC. No payment/facilitator/ledger response was mocked.
 
 | Scenario | Observed result |
 | --- | --- |
-| Paid call, provider 1 | HTTP 200, exactly one forward/settlement; [transaction](https://stellar.expert/explorer/testnet/tx/3ea0c17c5ca58851ac7e6f502b3f8213ad4719cc516a79273f24d6aad6be9ae4) |
-| Paid call, fresh provider 2 wallet | HTTP 200; [transaction](https://stellar.expert/explorer/testnet/tx/21e1f702ad57b2c15e21e71820f2f47bdf5b13e4d90b9c46ff5815b279ae57a1) |
+| Paid call, provider 1 | HTTP 200, exactly one forward/settlement; [transaction](https://stellar.expert/explorer/testnet/tx/8680d5d8657fae19205afc1be32bf9b179dc10a40e812313e720fbbc888afeed) |
+| Paid call, fresh provider 2 wallet | HTTP 200; [transaction](https://stellar.expert/explorer/testnet/tx/4cccb6a88147300979f700875584825934fc34824a86ed7567c1cea12e8d219e) |
 | Same payment header; same key with fresh header | Both HTTP 200 with replay header and retained result token; no extra provider invocation, DB request or payer debit |
 | Same payment with changed body | HTTP 409; no extra debit |
-| Provider 503 | HTTP 502, `charged:false`, request PROVIDER_FAILED; unchanged balance |
-| Provider timeout | HTTP 504, `charged:false`, request PROVIDER_TIMEOUT; unchanged balance |
+| Provider 503 | HTTP 424, `charged:false`, request PROVIDER_FAILED; unchanged balance |
+| Provider timeout | HTTP 424, `charged:false`, request PROVIDER_TIMEOUT; unchanged balance |
 | Five parallel delayed calls | Three HTTP 200 and two HTTP 429; only three provider invocations and debits |
-| Forced settlement deadline | HTTP 202/unknown → background SETTLED/MATCHED; [recovered transaction](https://stellar.expert/explorer/testnet/tx/954764ffaa44e5d8a047e7ab3c2bc2521edbeb77fb054e4e33a389d6d03eb3be) |
-| Rejected/unused authorizations | Complete independent post-expiration ledger scans established absence, not merely immediate unchanged balances |
-| Payer debit for the passing run | **0.0660000 USDC**, six confirmed calls; fee split 0.0100000 provider + 0.0010000 fee per call |
-| Batch payout | **0.1500000 USDC to four distinct wallets**, one SUCCESS transaction in ledger **5537401** |
+| Forced settlement deadline | HTTP 202/unknown → background SETTLED/MATCHED; [recovered transaction](https://stellar.expert/explorer/testnet/tx/b2574b19e0a22573bee60bd702f6e0874cec4f3666dd0a28ba2fd858d619830f) |
+| Rejected/unused authorizations | Complete independent post-expiration ledger scans established absence for all six cases, not merely immediate unchanged balances |
+| Payer debit for the passing run | **0.0660000 USDC** (21.9739000 → 21.9079000), six confirmed calls; fee split 0.0100000 provider + 0.0010000 fee per call. Signed authorizations totalled 0.1320000 USDC |
+| Batch payout | **0.0810000 USDC to three distinct wallets**, one SUCCESS transaction in ledger **6135793** |
 | Payout restart/resume | First CLI returned pending; second resumed one batch, confirmed it with **zero additional submission attempts** |
-| Reconciliation | 15 settled receipts MATCHED, one confirmed batch MATCHED, no mismatch/not-found/pending receipts, zero unpaid/reserved confirmed liabilities |
-| Browser | Real provider SEP-10 session, correct totals/payout links, independent pagination, desktop and 390px mobile without page overflow |
+| Reconciliation | 9 settled receipts MATCHED, the new batch MATCHED, no mismatch/not-found/pending receipts, zero unpaid/reserved liabilities |
+| Browser | Provider Earnings for both owners with real SEP-10 sessions; correct totals and payout links |
 
 ### Batch payout
 
-[**View successful batch on Stellar Expert**](https://stellar.expert/explorer/testnet/tx/6382069e37af125c89aaeb84b30260bef7c89c01dec8dbcbe6cef080a5fcd566)
+[**View successful batch on Stellar Expert**](https://stellar.expert/explorer/testnet/tx/5a953ee1113c4ef95128ee90165ba7b9f22291c9947c4fbefa221cf36fcf93d8)
 
-The browser displayed **Successful** and all four transfers; RPC independently confirmed the source, USDC issuer, destinations, amounts and balances:
+Horizon independently confirmed the source (treasury `GAM6…PBFQ`), destinations and amounts:
 
 | Destination | USDC |
 | --- | ---: |
-| `GBIF3EX2UWMMMCD2IFNCV2EH6RDSKMKJKHNWOUYUVAE36M5GV4RJNLJS` | 0.1200000 |
-| `GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN` | 0.0100000 |
-| `GBNCAOHDH2XXOZVS7JH4SJSIQHGJMJYQELEVW67UKZWW3GCJ4F5SEPC6` | 0.0100000 |
-| `GDLJEJD25FORNS46HHRRUCTKX2D7ALZULIOOMV5HLSYM62BI3K5SHLUP` | 0.0100000 |
+| `GBIF3EX2UWMMMCD2IFNCV2EH6RDSKMKJKHNWOUYUVAE36M5GV4RJNLJS` | 0.0700000 |
+| `GAC3BDFICYGIUMIVPP2PDTPYSFIO7NGXCV5MRH7SGD3G7HBKMP4PHB2M` | 0.0010000 |
+| `GAFM47QASPJJGV3OKID6MCPMODCGAGECIWMQZFTO4MPVRTSZPUK7FLPL` | 0.0100000 |
 
-It includes existing confirmed Week 1 liabilities and both Week 2 executions. The first execution reached real recovery successfully but its script incorrectly compared the public string status to a numeric DB enum. The assertion was fixed to use the API DTO/string status, and the full script then passed. This was not a gateway recovery failure; both attempts' legitimate receipts remain in accounting.
+It includes the confirmed Week 1 liabilities from the same day (two `echo` calls for `GBIF…NLJS`, one `image-generation` call for `GAC3…HB2M`) and the Week 2 smoke receipts.
 
 ### Explicit remaining legacy uncertainty
 
-The complete database report is **INCOMPLETE**, not falsely green: two Week 1 `SETTLE_FAILED` rows, nominal total **0.0220000 USDC**, lack sufficient historical identity/proof to decide their outcome. They predate these changes, are excluded from payout eligibility and remain clearly unresolved in API/UI/report. Every new confirmed Week 2 receipt and the payout match on-chain.
+The complete database report is **INCOMPLETE**, not falsely green: an older confirmed batch in this local database has no matching request rows, so its **0.1400000 USDC** is reported as unverified and excluded from the paid total. Every receipt from this run and the new payout match on-chain.
 
-Post-payout accounting: confirmed received **0.1650000**, platform fees **0.0150000**, paid **0.1500000**, treasury balance **0.0300000 USDC**. Surplus can include previous deposits/fees; it is not silently allocated to providers or used to resolve those legacy uncertainties.
+Post-payout accounting: confirmed received **0.0891000**, platform fees **0.0081000**, paid **0.0810000**, treasury balance **0.0111000 USDC**. Surplus can include previous deposits/fees; it is not silently allocated to providers.
 
-The browser provider owner saw **0.1400000 USDC paid across 14 requests**; the separate payer/provider owner saw **0.0100000 across one request**, without cross-owner rows. Auth used real SEP-10 signing with configured testnet credentials, not fabricated JWTs. Freighter's interactive signing dialog was **not** exercised. Previous browser storage was restored. Temporary smoke services were left Draft.
+The provider owner `GBIF…NLJS` saw **0.0800000 USDC paid across 8 requests**; the payer/provider owner `GAC3…HB2M` saw **0.0010000 across one request**, without cross-owner rows. Both sessions came from real SEP-10 challenges signed with the configured testnet keys, not fabricated JWTs; a wallet extension's signing dialog was **not** exercised. The sessions were logged out afterwards. Temporary smoke services were left Draft.
 
 ## Quality gates
 
